@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.14.1;nome=Gliese One">
-<title>Gliese One v0.14.1</title>
+<meta name="gliese-app" content="id=one;versao=0.14.2;nome=Gliese One">
+<title>Gliese One v0.14.2</title>
 <!--
-  Gliese One v0.14.1 · 11/12/2026
+  Gliese One v0.14.2 · 11/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -480,7 +480,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.14.1';
+G.VERSAO = '0.14.2';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -4943,7 +4943,7 @@ G.A.ruCSV = function(){
 })();
 
 /* ============================================================
-   GLIESE ONE · NUVEM (v0.14.1)
+   GLIESE ONE · NUVEM (v0.14.2)
    Sincronização entre iMac, iPhone e iPad via Supabase (UE).
    · Cada técnico só vê os seus dados (RLS: user_id = auth.uid()).
    · Offline primeiro: tudo continua a ser gravado no dispositivo;
@@ -5039,7 +5039,10 @@ G.nuvemSair = async function(){
 async function primeiraVez(){
   var f = fila();
   G.D.clientes.forEach(function(c){ if(!f.c[c.id]) f.c[c.id] = c.alterado || c.criado || '2000-01-01T00:00:00Z'; });
-  if(G.D.defs && Object.keys(G.D.defs).length && !f.d) f.d = G.D.defs._alterado || '2000-01-01T00:00:00Z';
+  /* definições: um dispositivo sem clientes (instalação nova, p. ex. a versão web no iPhone)
+     nunca se sobrepõe às da nuvem; um dispositivo com clientes impõe as suas ao entrar */
+  if(!G.D.clientes.length){ delete f.d; if(G.D.defs) delete G.D.defs._alterado; }
+  else if(G.D.defs && Object.keys(G.D.defs).length){ var ag = new Date().toISOString(); G.D.defs._alterado = ag; f.d = ag; try{ await G.db.gravar('meta', { id:'defs', v:G.D.defs }); }catch(e){} }
   por(K_FILA, f); por(K_CUR, null);
   await G.nuvemSincronizar('entrada');
 }
@@ -5096,6 +5099,8 @@ G.foto = async function(id){
 async function aplicar(r, f){
   if(r.tipo === 'defs'){
     if(f.d && ms(f.d) > ms(r.alterado)) return false;
+    /* definições enviadas por um dispositivo vazio não apagam as de um dispositivo com clientes */
+    if(r.dados && r.dados._semClientes && G.D.clientes.length && G.D.defs && G.D.defs.tecnico){ if(!f.d){ f.d = new Date().toISOString(); G.D.defs._alterado = f.d; } return false; }
     if(ms(G.D.defs._alterado) >= ms(r.alterado) && G.D.defs._alterado) { if(f.d && ms(f.d) <= ms(r.alterado)) delete f.d; return false; }
     G.D.defs = Object.assign({}, r.dados || {}, { _alterado:r.alterado }); delete f.d;
     await G.db.gravar('meta', { id:'defs', v:G.D.defs }); return true;
@@ -5133,7 +5138,7 @@ G.nuvemSincronizar = async function(motivo){
     f = fila(); var dev = dispositivo(), lote = [];
     Object.keys(f.c).forEach(function(id){ var c = G.cli(id); if(c) lote.push({ k:'c', id:id, v:f.c[id], row:{ tipo:'cliente', id:id, dados:c, apagado:false, alterado:c.alterado || f.c[id], dispositivo:dev } }); else delete f.c[id]; });
     Object.keys(f.x).forEach(function(id){ lote.push({ k:'x', id:id, v:f.x[id], row:{ tipo:'cliente', id:id, dados:null, apagado:true, alterado:f.x[id], dispositivo:dev } }); });
-    if(f.d) lote.push({ k:'d', id:'defs', v:f.d, row:{ tipo:'defs', id:'defs', dados:G.D.defs, apagado:false, alterado:f.d, dispositivo:dev } });
+    if(f.d) lote.push({ k:'d', id:'defs', v:f.d, row:{ tipo:'defs', id:'defs', dados:Object.assign({}, G.D.defs, { _semClientes:!G.D.clientes.length }), apagado:false, alterado:f.d, dispositivo:dev } });
     for(var j = 0; j < lote.length; j++){
       var L = lote[j];
       await http('/rest/v1/g1_docs?on_conflict=user_id,tipo,id', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:[L.row] });
@@ -5160,6 +5165,7 @@ G.nuvemSincronizar = async function(motivo){
   }finally{ estado.aCorrer = false; marcar(); }
 };
 G.nuvemPendentes = function(){ var f = fila(); return Object.keys(f.c).length + Object.keys(f.x).length + (f.d ? 1 : 0) + f.f.length; };
+G.nuvemLigada = function(){ return !!sessao(); };
 G.nuvemSessao = function(){ var s = sessao(); return s ? s.user : null; };
 
 /* indicador no rodapé da barra lateral e nas Definições */
@@ -5360,11 +5366,15 @@ function blocoSeguir(){
 }
 var hoje1 = G.V.hoje;
 G.V.hoje = function(){
-  var h = hoje1.apply(this, arguments); if(!G.D.clientes.length) return h;
+  var h = hoje1.apply(this, arguments);
   var a = h.indexOf('<h1 class="t">'), s = h.indexOf('<p class="sub">', a), f = s > 0 ? h.indexOf('</p>', s) : -1;
   if(a < 0 || f < 0) return h;
   setTimeout(pedirTempo, 0);
-  return h.slice(0, a) + heroi() + '<!--guia-->' + blocoSeguir() + h.slice(f + 4);
+  /* dispositivo sem clientes (ex.: versão web no iPhone): widgets na mesma e convite para trazer os dados da nuvem */
+  var vazio = !G.D.clientes.length ? '<div class="card vazio-nuvem"><h3 style="margin-top:0">' + I('clientes') + 'Ainda sem clientes neste dispositivo</h3><p class="mini">' +
+    (G.nuvemLigada && G.nuvemLigada() ? 'A nuvem está ligada mas ainda não tem clientes. No iMac, abre a app com os teus dados e entra em Definições › Nuvem com a mesma conta: os clientes sobem e aparecem aqui.' : 'Entra na nuvem com a tua conta para trazer os clientes do iMac.') +
+    '</p><div class="barra"><button class="btn p" data-a="irNuvem">Abrir Nuvem</button></div></div>' : '';
+  return h.slice(0, a) + heroi() + '<!--guia-->' + vazio + blocoSeguir() + h.slice(f + 4);
 };
 /* relógio, data e contagem: atualizam sem redesenhar a página */
 setInterval(function(){

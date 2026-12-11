@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.14.0;nome=Gliese One">
-<title>Gliese One v0.14.0</title>
+<meta name="gliese-app" content="id=one;versao=0.14.1;nome=Gliese One">
+<title>Gliese One v0.14.1</title>
 <!--
-  Gliese One v0.14.0 · 11/12/2026
+  Gliese One v0.14.1 · 11/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -480,7 +480,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.14.0';
+G.VERSAO = '0.14.1';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -4943,7 +4943,7 @@ G.A.ruCSV = function(){
 })();
 
 /* ============================================================
-   GLIESE ONE · NUVEM (v0.14.0)
+   GLIESE ONE · NUVEM (v0.14.1)
    Sincronização entre iMac, iPhone e iPad via Supabase (UE).
    · Cada técnico só vê os seus dados (RLS: user_id = auth.uid()).
    · Offline primeiro: tudo continua a ser gravado no dispositivo;
@@ -4959,8 +4959,34 @@ var G = window.G1, E = G.E, I = G.icon;
 var URL_ = 'https://bribzccttniiuyxysmpl.supabase.co', CHAVE = 'sb_publishable_C-gCk45VNe1gjYKKmYGBhA_VZmE4WrB';
 var K_SES = 'g1-nuvem-sessao', K_FILA = 'g1-nuvem-fila', K_CUR = 'g1-nuvem-cursor', K_ULT = 'g1-nuvem-ultima';
 G.NUVEM = { url:URL_ };
-function ler(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
-function por(k, v){ try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){ G.err(e, 'nuvem.ls'); } }
+/* estado da nuvem: memória + localStorage; se o localStorage estiver cheio
+   (Safari em file:// guarda lá os clientes), passa para o IndexedDB ou fica em memória */
+var MEMN = {}, K_TODAS = [K_SES, K_FILA, K_CUR, K_ULT], avisoCheio = false;
+function ler(k, d){
+  if(Object.prototype.hasOwnProperty.call(MEMN, k)) return MEMN[k] == null ? d : MEMN[k];
+  try{ var v = localStorage.getItem(k); MEMN[k] = v ? JSON.parse(v) : null; }catch(e){ MEMN[k] = null; }
+  return MEMN[k] == null ? d : MEMN[k];
+}
+function lsPor(k, v){ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }
+function por(k, v){
+  MEMN[k] = v == null ? null : v;
+  try{ lsPor(k, v); limparIDB(k, v); return; }catch(e){}
+  try{ localStorage.removeItem('g1-tempo'); lsPor(k, v); limparIDB(k, v); return; }catch(e){}
+  /* localStorage cheio: limpar a cópia antiga desta chave para não ficar desatualizada */
+  try{ localStorage.removeItem(k); }catch(e){}
+  if(!G.semIDB && G.db){ G.db.gravar('meta', { id:'nuvem:' + k, v:v == null ? null : v }).catch(function(x){ G.err(x, 'nuvem.idb'); }); return; }
+  if(!avisoCheio){ avisoCheio = true; G.toast && G.toast('Armazenamento do browser cheio: a sessão da nuvem fica só até fechares a página.'); }
+}
+function limparIDB(k, v){ if(v == null && !G.semIDB && G.db) G.db.apagar('meta', 'nuvem:' + k).catch(function(){}); }
+/* repõe o estado guardado no IndexedDB quando o localStorage não tinha espaço */
+async function carregarIDB(){
+  if(G.semIDB || !G.db) return;
+  for(var i = 0; i < K_TODAS.length; i++){
+    var k = K_TODAS[i];
+    if(ler(k, null) != null) continue;
+    try{ var r = await G.db.por('meta', 'nuvem:' + k); if(r && r.v != null) MEMN[k] = r.v; }catch(e){}
+  }
+}
 function sessao(){ return ler(K_SES, null); }
 function fila(){ var f = ler(K_FILA, null) || {}; f.c = f.c || {}; f.x = f.x || {}; f.f = f.f || []; return f; }
 function ms(t){ var v = Date.parse(t || ''); return isNaN(v) ? 0 : v; }
@@ -5156,6 +5182,7 @@ G.segNuvem = function(){
       '<div class="barra" style="margin-top:12px"><button class="btn p" data-a="nuvemEntrar">Entrar</button><button class="btn" data-a="nuvemConta">Criar conta</button>' +
       (G.passkeyPossivel() ? '<span style="flex:1"></span><button class="btn" data-a="nuvemPasskey">' + I('cadeado') + 'Entrar com Face ID / Touch ID</button>' : '') + '</div>' +
       (G.passkeyPossivel() ? '' : '<p class="mini">Face ID / Touch ID: disponível quando a app é aberta pelo endereço https (iPhone, iPad e Safari). Aberta como ficheiro, usa email e palavra-passe.</p>') +
+      (G.semIDB ? '<p class="mini">Este browser está a usar o armazenamento simples (Safari com a app aberta como ficheiro), que tem pouco espaço. Depois de entrares e sincronizares, usa de preferência o endereço https da app.</p>' : '') +
       (estado.erro ? '<p class="mini" style="color:#d42e12">' + E(estado.erro) + '</p>' : ''));
   }
   return card('Nuvem ligada', '<p style="margin-top:0"><b>' + E(s.user && s.user.email || '') + '</b> · ' + E(dispositivo()) + '</p>' +
@@ -5176,8 +5203,8 @@ G.A.nuvemSair = function(){ G.confirmar('Desligar a nuvem neste dispositivo? Os 
 G.nuvemIniciar = function(){
   var rod = document.querySelector('#side .rodape');
   if(rod && !document.getElementById('nuvem-ind')){ var sp = document.createElement('button'); sp.id = 'nuvem-ind'; sp.className = 'nuvem-ind off'; sp.setAttribute('data-a', 'irNuvem'); sp.innerHTML = '<span></span>Nuvem'; rod.parentNode.insertBefore(sp, rod); }
+  carregarIDB().then(function(){ marcar(); if(sessao()) G.nuvemSincronizar('arranque'); });
   marcar();
-  if(sessao()) G.nuvemSincronizar('arranque');
   setInterval(function(){ if(sessao() && document.visibilityState !== 'hidden') G.nuvemSincronizar('silencio'); }, 120000);
   window.addEventListener('online', function(){ G.nuvemSincronizar('rede'); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') G.nuvemSincronizar('regresso'); });

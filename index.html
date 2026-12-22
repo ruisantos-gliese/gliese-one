@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.63.0;nome=Gliese One">
-<title>Gliese One v0.63.0</title>
+<meta name="gliese-app" content="id=one;versao=0.64.0;nome=Gliese One">
+<title>Gliese One v0.64.0</title>
 <!--
-  Gliese One v0.63.0 · 22/12/2026
+  Gliese One v0.64.0 · 22/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1181,7 +1181,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.63.0';
+G.VERSAO = '0.64.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -1645,25 +1645,41 @@ G.umaVitima = function(risco, perigo){ return /^(contacto eletrico|choque eletri
 G.naEscala = function(v, vals){ var n = Number(v); if(v === '' || v == null || isNaN(n) || vals.indexOf(n) >= 0) return v;
   return vals.reduce(function(m, x){ var a = Math.abs(x - n), b = Math.abs(m - n); return a < b || (a === b && x > m) ? x : m; }, vals[0]); };
 G.valoresCorrigidos = function(v, risco, perigo){ var g = Number(v[0]) === 50 && G.umaVitima(risco, perigo) ? 25 : G.naEscala(v[0], G.FG); return [g, G.naEscala(v[1], G.FE), G.naEscala(v[2], G.FP)]; };
+/* ---------- redução do P com medidas, nas quedas em altura e eletrocussões (v0.64, decisão do Rui a 22/12/2026) ----------
+   Conta a medida mais forte da linha, pela ordem dos princípios gerais de prevenção (Lei 102/2009, artigo 15.º):
+   C · proteção coletiva ou técnica (guarda-corpos, rede, plataforma, diferencial, terra, corte de tensão);
+   I · só EPI, procedimentos, formação, sinalização ou escadote.
+   «Eliminar» e «Substituir» não contam: são propostas; feitas, o risco sai da lista ou muda.
+   P nunca desce de 0,5 enquanto houver exposição. */
+G.RED_P = { C:{ bom:-4, medio:-3, mau:-1 }, I:{ bom:-3, medio:-2, mau:-1 } };
+G.RED_MIN = 0.5;
+var NAO_COL = /^(elimin|nunca|proibi|nao |substitui|verific|inspe|teste|ensaio|formac|procediment|distancia|manutenc|sinaliz|identific)|escadote/,
+  COL = /guarda-?corpos?|redes? de seguranca|plataforma|\bpemp\b|andaime|passadi|tripe|diferencia|\bddr\b|prcd|terra\b|classe (de protecao )?ii|isolament|isolant|isolad|estanque|\bip ?\d\d|24 ?v|baixa tensao|bateria|seccion|corte |loto\b|barreira|interlock|disjuntor|blindad|cobertura|alcapao|escada interna|vrd|homologad|rtiebt|tomadas|60601|cesto|contra contactos|fixacao superior|desligar|consign/;
+G.medidaColetiva = function(m){ var t = G.norm(m).trim(); return COL.test(t) && !NAO_COL.test(t); };
+G.reducaoP = function(risco, perigo, medidas){ return G.umaVitima(risco, perigo) ? ((medidas || []).some(G.medidaColetiva) ? 'C' : 'I') : ''; };
+G.pReduzido = function(p, k, red){ if(p === '' || p == null || !Number(p)) return p; var t = G.RED_P[red], x = Number(G.passoP(p, t[k] == null ? t.medio : t[k])); return Math.max(Math.min(G.RED_MIN, Number(p)), x); };
 function igual(a, b){ return a.join('/') === b.join('/'); }
 G.correcaoDoRisco = function(r){ var v = [r.g, r.e, r.p], i = Array.isArray(r.ini) ? r.ini.slice(0, 3) : null, nv = G.valoresCorrigidos(v, r.risco, r.perigo), ni = i && G.valoresCorrigidos(i, r.risco, r.perigo);
-  return igual(v, nv) && (!i || igual(i, ni)) ? null : { v:nv, ini:ni }; };
+  /* v0.64: risco da base ainda com a redução geral do P (sem r.red). P mudado à mão não se mexe */
+  var k = i && !r.red && r.nv && G.nivelDoRisco(r), red = k ? G.reducaoP(r.risco, r.perigo, r.medidas) : '';
+  if(red) nv[2] = G.pNivel(ni[2], k, red);
+  return igual(v, nv) && (!i || igual(i, ni)) ? null : { v:nv, ini:ni, red:red }; };
 G.riscosPorCorrigir = function(c){ return (c.riscos || []).filter(function(r){ return G.correcaoDoRisco(r); }); };
 /* linha da base já corrigida contra o que o cliente tem gravado: enquanto não aplicar, fica o do cliente */
 G.valoresAntigos = function(r, novos){ return !!r && Array.isArray(r.ini) && !igual(r.ini, novos) && igual(G.valoresCorrigidos(r.ini, r.risco, r.perigo), novos); };
 G.avisoValores = function(c){ var n = G.riscosPorCorrigir(c).length; if(!n) return '';
-  return '<div class="card fn-av"><div style="flex:1;min-width:200px"><b>' + n + (n === 1 ? ' risco com um valor a rever' : ' riscos com valores a rever') + '</b><span class="mini">Eletrocussão ou queda em altura com G = 50, ou valores fora da tabela de Fine. Não mudaram.</span></div><button class="btn sm p" data-a="corrigirValores">Rever</button></div>'; };
+  return '<div class="card fn-av"><div style="flex:1;min-width:200px"><b>' + n + (n === 1 ? ' risco com um valor a rever' : ' riscos com valores a rever') + '</b><span class="mini">Quedas em altura e eletrocussões (G = 25 e menor redução do P com medidas) ou valores fora da tabela de Fine. Não mudaram.</span></div><button class="btn sm p" data-a="corrigirValores">Rever</button></div>'; };
 G.A.corrigirValores = function(){ var c = G.cli(); if(c) G.folhaValores(c); };
 G.folhaValores = function(c){
-  var X = G.riscosPorCorrigir(c).map(function(r){ var k = G.correcaoDoRisco(r); return { r:r, k:k, on:!!(r.bloco || r.fch) }; }); if(!X.length){ G.toast('Sem valores a rever'); return; }
+  var X = G.riscosPorCorrigir(c).map(function(r){ var k = G.correcaoDoRisco(r); var bx = G.umaVitima(r.risco, r.perigo) && G.gp(r) !== '' && G.nivel(k.v[0] * k.v[1] * k.v[2]).k === 'bai'; return { r:r, k:k, bx:bx, on:!!(r.bloco || r.fch) && !bx }; }); if(!X.length){ G.toast('Sem valores a rever'); return; }
   function v(a){ return a.map(function(x){ return x === '' || x == null ? '–' : String(x).replace('.', ','); }).join(' × '); }
   function nivel(a){ var gp = G.gp({ g:a[0], e:a[1], p:a[2] }), n = G.nivel(gp); return gp === '' ? '' : '<span class="nivel" style="--c:' + n.c + '">' + E(n.n) + ' · GP ' + String(gp).replace('.', ',') + '</span>'; }
   function par(t, a, b){ return '<div class="fn-r"><span class="fn-de">' + t + ' ' + v(a) + '</span>' + nivel(a) + (igual(a, b) ? '<span class="fn-de">sem alteração</span>' : '<b class="fn-pa">passa a ' + v(b) + '</b>' + nivel(b)) + '</div>'; }
   function ligadas(){ var ids = {}; X.forEach(function(x){ if(x.on) ids[x.r.id] = 1; }); return G.ncsAbertas(c).filter(function(n){ return ids[n.origemRisco] || (n.riscos || []).some(function(i){ return ids[i]; }); }).length; }
   G.folha({ titulo:'Rever valores dos riscos', larga:true,
-    corpo:'<p class="mini" style="margin-top:0">Eletrocussão e queda em altura passam a G = 25 (acidente mortal); 50 fica para várias mortes. Os valores fora da tabela passam ao mais próximo. Só mudam os riscos marcados, quando carregares em Aplicar. Os que não vieram da base chegam desmarcados.</p><div class="fn" id="vl-l">' +
+    corpo:'<p class="mini" style="margin-top:0">Eletrocussão e queda em altura passam a G = 25 (acidente mortal); 50 fica para várias mortes. Com medidas, o P destes riscos desce menos: 3 degraus com proteção coletiva ou técnica, 2 só com EPI, procedimentos ou formação, e nunca abaixo de 0,5. Os valores fora da tabela passam ao mais próximo. Só mudam os riscos marcados, quando carregares em Aplicar. Os que não vieram da base chegam desmarcados.</p><div class="fn" id="vl-l">' +
       X.map(function(x, i){ var r = x.r; return '<div class="fn-l" data-i="' + i + '"><label class="fn-c"><input type="checkbox"' + (x.on ? ' checked' : '') + '><span><b>' + E(r.perigo || r.risco || 'Risco') + '</b><small>' + E([r.risco, G.nomeAlvo ? G.nomeAlvo(c, r) : ''].filter(Boolean).join(' · ')) + '</small></span></label>' +
-        (x.k.ini ? par('Sem medidas:', r.ini, x.k.ini) + par('Com medidas:', [r.g, r.e, r.p], x.k.v) : par('Valores:', [r.g, r.e, r.p], x.k.v)) + '</div>'; }).join('') + '</div>',
+        (x.k.ini ? par('Sem medidas:', r.ini, x.k.ini) + par('Com medidas:', [r.g, r.e, r.p], x.k.v) : par('Valores:', [r.g, r.e, r.p], x.k.v)) + (x.bx ? '<p class="mini" style="margin:4px 0 0">Pode ser mortal e ficava em Baixo/Aceitável. Vem desmarcado: revê primeiro o P deste risco.</p>' : '') + '</div>'; }).join('') + '</div>',
     rodape:'<span class="mini" id="vl-n" style="flex:1"></span><button class="btn" data-a="fecharFolha">Cancelar</button><button class="btn p" id="vl-ok">Aplicar</button>',
     aoAbrir:function(f){
       function conta(){ var k = X.filter(function(x){ return x.on; }).length, l = ligadas(), b = f.querySelector('#vl-ok'); b.textContent = k ? 'Aplicar a ' + k + (k === 1 ? ' risco' : ' riscos') : 'Aplicar'; b.disabled = !k;
@@ -1672,7 +1688,8 @@ G.folhaValores = function(c){
       f.querySelector('#vl-ok').onclick = function(){
         var antes = {}, cid = c.id, k = 0, ncs = JSON.stringify(c.ncs || []);
         X.forEach(function(x){ if(!x.on) return; var r = x.r, meu = G.fichaMudado && G.fichaMudado(r); antes[r.id] = JSON.stringify(r);
-          r.g = x.k.v[0]; r.e = x.k.v[1]; r.p = x.k.v[2]; if(x.k.ini) r.ini = x.k.ini; if(r.fsig && !meu && G.fichaAssinar) G.fichaAssinar(r); k++; });
+          r.g = x.k.v[0]; r.e = x.k.v[1]; r.p = x.k.v[2]; if(x.k.ini) r.ini = x.k.ini;
+          if(x.k.red){ r.red = x.k.red; if(r.fnc){ r.fnc.a = r.p; r.fnc.p = G.pNivel(r.ini[2], r.fnc.nv || 'medio', r.red); } } if(r.fsig && !meu && G.fichaAssinar) G.fichaAssinar(r); k++; });
         (c.ncs || []).forEach(function(n){ if(n.estado === 'aberta') G.classificarNC(c, n); });
         G.guardar(c); G.fecharFolha(); G.render();
         G.anular(k + (k === 1 ? ' risco corrigido' : ' riscos corrigidos'), function(){ var c = G.cli(cid); if(!c) return;
@@ -2985,7 +3002,7 @@ G.A.aplicarSel = function(){ var c = G.cli(), ids = Object.keys(G.selRiscos); if
   var nv = (document.getElementById('sel-nv') || {}).value, sem = 0;
   if(!Object.keys(v).length && !nv){ G.toast('Escolhe o nível, G, E ou P a aplicar'); return; }
   c.riscos.forEach(function(r){ if(!G.selRiscos[r.id]) return;
-    if(nv){ if(Array.isArray(r.ini) && r.ini[2] !== '' && r.ini[2] != null){ r.g = r.ini[0]; r.e = r.ini[1]; r.p = G.pNivel(r.ini[2], nv); r.nv = nv; delete r.pm; delete r.pc; } else sem++; }
+    if(nv){ if(Array.isArray(r.ini) && r.ini[2] !== '' && r.ini[2] != null){ r.g = r.ini[0]; r.e = r.ini[1]; r.p = G.pNivel(r.ini[2], nv, r.red); r.nv = nv; delete r.pm; delete r.pc; } else sem++; }
     Object.keys(v).forEach(function(k){ r[k] = v[k]; }); });
   G.guardar(c); G.render(); G.toast(ids.length + ' risco(s) atualizados' + (sem ? ' · ' + sem + ' sem nível (não vêm da base)' : '')); };
 G.A.apagarSel = function(){ var c = G.cli(), ids = Object.keys(G.selRiscos); if(!ids.length) return;
@@ -3278,7 +3295,7 @@ function editor(c, r){
     '<label class="f">Risco<input type="text" id="rk-ris" list="rk-rl" value="' + E(r.risco) + '"><datalist id="rk-rl">' + (p.r || []).map(function(x){ return '<option value="' + E(x[0]) + '">'; }).join('') + '</datalist></label>' +
     (r.eixo === 'atividade' ? '<label class="f">Atividade / tarefa<input type="text" id="rk-at" value="' + E(r.atividade || '') + '"></label>' : '') + '</div>' +
     (r.cons ? '<p class="mini" style="margin:8px 0 0">Consequências: ' + E(r.cons) + '</p>' : '') + (r.ini ? '<p class="mini" style="margin:4px 0 0">Risco inicial da base, sem medidas: ' + r.ini.join(' × ').replace(/\./g, ',') + ' = ' + String(G.gp({ g:r.ini[0], e:r.ini[1], p:r.ini[2] })).replace('.', ',') + ' (' + G.nivel(G.gp({ g:r.ini[0], e:r.ini[1], p:r.ini[2] })).n + ').</p>' +
-      '<div class="rk-niv" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><span class="mini">Nível das medidas</span><div class="seg" id="rk-nv">' + G.NIVEIS_MED.map(function(x){ var gp = G.gp({ g:r.ini[0], e:r.ini[1], p:G.pNivel(r.ini[2], x[0]) });
+      '<div class="rk-niv" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><span class="mini">Nível das medidas</span><div class="seg" id="rk-nv">' + G.NIVEIS_MED.map(function(x){ var gp = G.gp({ g:r.ini[0], e:r.ini[1], p:G.pNivel(r.ini[2], x[0], r.red) });
         return '<button data-nv="' + x[0] + '" class="' + (G.nivelDoRisco(r) === x[0] ? 'on' : '') + '">' + x[1] + ' · ' + String(gp).replace('.', ',') + '</button>'; }).join('') + '</div></div>' : '') +
     '<div class="campos" style="margin-top:10px"><label class="f">Gravidade (G)' + sel('rk-g', G.FG, G.FG_T, r.g) + '</label><label class="f">Exposição (E)' + sel('rk-e', G.FE, G.FE_T, r.e) + '</label><label class="f">Probabilidade (P)' + sel('rk-p', G.FP, G.FP_T, r.p) + '</label></div>' +
     '<div class="card" style="margin:12px 0;display:flex;align-items:center;gap:12px" id="rk-res"></div>' +
@@ -3291,11 +3308,11 @@ function editor(c, r){
     aoAbrir:function(f){
       function calc(){ var t = { g:f.querySelector('#rk-g').value, e:f.querySelector('#rk-e').value, p:f.querySelector('#rk-p').value }; var g = G.gp(t), n = G.nivel(g);
         f.querySelector('#rk-res').innerHTML = '<span style="font-size:13px;color:#8e8e93">GP</span><b style="font-size:26px">' + (g === '' ? '–' : String(g).replace('.', ',')) + '</b><span class="nivel" style="--c:' + n.c + '">' + n.n + '</span><span class="mini" style="margin-left:auto">' + (g === '' ? 'Escolhe G, E e P' : 'Prioridade ' + G.PRIO_N[n.prio] + ' · ' + G.txtPrazoNivel(n)) + '</span>'; }
-      function marcaNv(){ var nb = f.querySelector('#rk-nv'); if(!nb || !r.ini) return; var t = { ini:r.ini, nv:r.nv, p:f.querySelector('#rk-p').value }, k = G.nivelDoRisco(t);
+      function marcaNv(){ var nb = f.querySelector('#rk-nv'); if(!nb || !r.ini) return; var t = { ini:r.ini, nv:r.nv, red:r.red, p:f.querySelector('#rk-p').value }, k = G.nivelDoRisco(t);
         Array.prototype.forEach.call(nb.children, function(x){ x.classList.toggle('on', x.getAttribute('data-nv') === k); }); }
       ['rk-g', 'rk-e', 'rk-p'].forEach(function(id){ f.querySelector('#' + id).onchange = function(){ calc(); marcaNv(); }; }); calc();
       var nb = f.querySelector('#rk-nv'); if(nb) nb.onclick = function(ev){ var b = ev.target.closest('[data-nv]'); if(!b) return; ev.preventDefault();
-        var k = b.getAttribute('data-nv'); f.querySelector('#rk-g').value = String(r.ini[0]); f.querySelector('#rk-e').value = String(r.ini[1]); f.querySelector('#rk-p').value = String(G.pNivel(r.ini[2], k)); r.nv = k; calc(); marcaNv(); };
+        var k = b.getAttribute('data-nv'); f.querySelector('#rk-g').value = String(r.ini[0]); f.querySelector('#rk-e').value = String(r.ini[1]); f.querySelector('#rk-p').value = String(G.pNivel(r.ini[2], k, r.red)); r.nv = k; calc(); marcaNv(); };
       f.querySelector('#rk-ok').onclick = function(){
         r.perigo = f.querySelector('#rk-per').value.trim(); r.risco = f.querySelector('#rk-ris').value.trim();
         var at = f.querySelector('#rk-at'); if(at) r.atividade = at.value.trim();
@@ -3305,6 +3322,8 @@ function editor(c, r){
           .concat(f.querySelector('#rk-mx').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean));
         r.epi = Array.prototype.filter.call(f.querySelectorAll('[data-epi]'), function(x){ return x.checked; }).map(function(x){ return epis[Number(x.getAttribute('data-epi'))]; });
         if(!r.perigo){ G.toast('Falta o perigo'); return; }
+        /* v0.64: nas quedas em altura e eletrocussões a redução do P segue as medidas escolhidas (P mudado à mão fica) */
+        if(r.red && kn){ var nr = G.reducaoP(r.risco, r.perigo, r.medidas); if(nr && nr !== r.red){ var pa = r.p; r.red = nr; r.p = G.pNivel(r.ini[2], kn, nr); if(Number(pa) !== Number(r.p)) G.toast('P passou a ' + String(r.p).replace('.', ',') + (nr === 'I' ? ': sem proteção coletiva ou técnica' : ': com proteção coletiva ou técnica')); } }
         delete r.novo;
         var i = c.riscos.findIndex(function(x){ return x.id === r.id; }); if(i >= 0) c.riscos[i] = r; else c.riscos.push(r);
         G.guardar(c); G.fecharFolha(); G.render();
@@ -3350,7 +3369,7 @@ G.A.condicoes = function(el){
   c.riscos.forEach(function(r){
     /* riscos da base: passam ao novo nível, salvo se o P foi mudado à mão */
     if(Array.isArray(r.ini) && r.ini[2] !== '' && r.ini[2] != null && (r.nv ? G.nivelDoRisco(r) : (r.pm != null && Number(r.pc) === Number(r.p) && r.bloco))){
-      var p1 = G.pNivel(r.ini[2], nv); if(Number(p1) !== Number(r.p)) n++; r.p = p1; r.nv = nv; delete r.pm; delete r.pc; return; }
+      var p1 = G.pNivel(r.ini[2], nv, r.red); if(Number(p1) !== Number(r.p)) n++; r.p = p1; r.nv = nv; delete r.pm; delete r.pc; return; }
     if(r.pm == null || r.nv) return; var np = G.passoP(r.pm, d); if(Number(np) !== Number(r.p)) n++; r.p = np; r.pc = np; });
   G.guardar(c); G.render();
   G.toast('Nível ' + el.textContent.trim() + ': ' + n + ' risco(s) com o GP recalculado');
@@ -3358,7 +3377,7 @@ G.A.condicoes = function(el){
 G.barraCondicoes = function(c){
   var k = c.condicoes || 'medias', T = { boas:'Bom', medias:'Médio', mas:'Mau' };
   return '<div class="cond-emp"><span class="mini">Nível das medidas</span><div class="seg">' + G.CONDICOES.map(function(x){
-    return '<button data-a="condicoes" data-k="' + x[0] + '" class="' + (k === x[0] ? 'on' : '') + '" title="' + (x[0] === 'boas' ? 'Medidas eficazes: P −5 níveis sobre o risco inicial da base' : x[0] === 'mas' ? 'Medidas insuficientes: P −2 níveis sobre o risco inicial' : 'Medidas habituais: P −4 níveis sobre o risco inicial (por defeito)') + '">' + T[x[0]] + '</button>'; }).join('') +
+    return '<button data-a="condicoes" data-k="' + x[0] + '" class="' + (k === x[0] ? 'on' : '') + '" title="' + (x[0] === 'boas' ? 'Medidas eficazes: P −5 níveis sobre o risco inicial da base (menos nas quedas em altura e eletrocussões)' : x[0] === 'mas' ? 'Medidas insuficientes: P −2 níveis sobre o risco inicial' : 'Medidas habituais: P −4 níveis sobre o risco inicial (por defeito; menos nas quedas em altura e eletrocussões)') + '">' + T[x[0]] + '</button>'; }).join('') +
     '</div><span class="mini">' + (k === 'boas' ? 'medidas eficazes' : k === 'mas' ? 'medidas insuficientes' : 'medidas habituais (por defeito)') + ' · todos os riscos da base</span></div>';
 };
 })();
@@ -3392,23 +3411,24 @@ G.TIPOS_PAD = [['at', 'Tarefas'], ['eq', 'Equipamentos'], ['ut', 'Utensílios']]
 G.NIVEIS_MED = [['bom', 'Bom', -5], ['medio', 'Médio', -4], ['mau', 'Mau', -2]];
 var COND_NIV = { boas:'bom', medias:'medio', mas:'mau' };
 G.nivelCli = function(c){ return COND_NIV[(c && c.condicoes) || 'medias'] || 'medio'; };
-G.pNivel = function(pIni, k){ var n = G.NIVEIS_MED.filter(function(x){ return x[0] === k; })[0] || G.NIVEIS_MED[1]; return G.passoP(pIni, n[2]); };
+/* red (v0.64): 'C' ou 'I' nas quedas em altura e eletrocussões (G.reducaoP, em fine.js); sem ele, a redução geral */
+G.pNivel = function(pIni, k, red){ if(red && G.RED_P[red]) return G.pReduzido(pIni, k, red); var n = G.NIVEIS_MED.filter(function(x){ return x[0] === k; })[0] || G.NIVEIS_MED[1]; return G.passoP(pIni, n[2]); };
 /* nível em que o risco está (pelo P atual); '' se o P foi mudado à mão */
 G.nivelDoRisco = function(r){ if(!r || !Array.isArray(r.ini) || r.ini[2] === '' || r.ini[2] == null || r.p === '' || r.p == null) return '';
-  var k = r.nv && Number(G.pNivel(r.ini[2], r.nv)) === Number(r.p) ? r.nv : ''; if(k) return k;
-  for(var i = 0; i < G.NIVEIS_MED.length; i++) if(Number(G.pNivel(r.ini[2], G.NIVEIS_MED[i][0])) === Number(r.p)) return G.NIVEIS_MED[i][0];
+  var k = r.nv && Number(G.pNivel(r.ini[2], r.nv, r.red)) === Number(r.p) ? r.nv : ''; if(k) return k;
+  for(var i = 0; i < G.NIVEIS_MED.length; i++) if(Number(G.pNivel(r.ini[2], G.NIVEIS_MED[i][0], r.red)) === Number(r.p)) return G.NIVEIS_MED[i][0];
   return ''; };
-G.gpNivel = function(l, k){ return G.gp({ g:l[4], e:l[5], p:G.pNivel(l[6], k) }); };
+G.gpNivel = function(l, k){ return G.gp({ g:l[4], e:l[5], p:G.pNivel(l[6], k, G.reducaoP(l[2], l[1], l[7])) }); };
 function valores(l, k){ var g = l[4], e = l[5], p = l[6];
   if(G.D.defs.valoresModelo === 'ini') return [g, e, p];
-  return [g, e, G.pNivel(p, k || 'medio')]; }
+  return [g, e, G.pNivel(p, k || 'medio', G.reducaoP(l[2], l[1], l[7]))]; }
 G.valoresModelo = valores;
 function riscosDoBloco(eixo, alvoId, b, k){
   var it = BL[b]; if(!it) return [];
   var ini = G.D.defs.valoresModelo === 'ini';
   return (G.linhasRevistas ? G.linhasRevistas(it.l) : it.l).map(function(l){ var v = valores(l, k);
     var r = { id:G.uid('rsc_'), eixo:eixo, alvoId:alvoId, perigoId:'', bloco:b, atividade:it.n, cat:l[0], perigo:l[1], risco:l[2], cons:l[3], g:v[0], e:v[1], p:v[2], ini:[l[4], l[5], l[6]], medidas:l[7].slice(), epi:l[8].slice(), estimado:true };
-    if(!ini) r.nv = k || 'medio'; return r; });
+    if(!ini){ r.nv = k || 'medio'; var red = G.reducaoP(l[2], l[1], l[7]); if(red) r.red = red; } return r; });
 }
 G.riscosDoBloco = riscosDoBloco;
 /* itens antigos (blocos da v0.16–v0.36) já carregados contam como presentes: não se duplicam */
@@ -3821,7 +3841,7 @@ G.vistaPadroes = function(){
     '<p class="mini">' + ({ cat:'Cada categoria profissional junta as atividades, equipamentos e utensílios habituais. Ao escolhê-la num cliente vem tudo marcado e retira-se o que não existir.',
       at:'O que se faz (tarefas e processos).', eq:'Máquinas e equipamentos de trabalho, fixos, móveis e portáteis.', ut:'Ferramentas manuais, escadas e pequenos utensílios.',
       perigo:'Perigos sugeridos ao tocar em «Perigo»: riscos com a gravidade, medidas, EPI e legislação.' }[F.t] || 'Guardadas a partir de clientes («Guardar na base») ou escritas aqui. G × E × P com as medidas.') +
-    (BASE_T[F.t] ? ' Cada risco tem 3 níveis a partir do risco inicial (sem medidas): Bom P −5, Médio P −4 (por defeito), Mau P −2. A cor mostra o pior risco no nível Médio.' : '') +
+    (BASE_T[F.t] ? ' Cada risco tem 3 níveis a partir do risco inicial (sem medidas): Bom P −5, Médio P −4 (por defeito), Mau P −2. Nas quedas em altura e eletrocussões o P desce menos, conforme as medidas. A cor mostra o pior risco no nível Médio.' : '') +
     ' As alterações só valem para o que se carregar a partir de agora.</p>';
   if(!L.length) return h + '<div class="lista"><div class="vazio">Nada encontrado.</div></div>';
   return h + '<div class="lista">' + L.slice(0, 200).map(function(x){
@@ -3840,7 +3860,7 @@ document.addEventListener('change', function(ev){ if(ev.target && ev.target.id =
 
 /* ---------- editor de avaliação (blocos e base própria) ---------- */
 function selv(cls, vals, v){ return '<select class="inp ' + cls + '"><option value="">–</option>' + G.valoresFine(vals, v).map(function(x){ return '<option value="' + x + '"' + (String(x) === String(v) ? ' selected' : '') + '>' + String(x).replace('.', ',') + '</option>'; }).join('') + '</select>'; }
-function niveisL(l){ if(l[4] === '' || l[5] === '' || l[6] === '') return ''; return G.NIVEIS_MED.map(function(x){ var g = G.gpNivel(l, x[0]), n = G.nivel(g); return '<span class="nivel" style="--c:' + n.c + '" title="' + x[1] + ': P ' + String(G.pNivel(l[6], x[0])).replace('.', ',') + ' · ' + n.n + '">' + x[1] + ' ' + String(g).replace('.', ',') + '</span>'; }).join(' '); }
+function niveisL(l){ if(l[4] === '' || l[5] === '' || l[6] === '') return ''; return G.NIVEIS_MED.map(function(x){ var g = G.gpNivel(l, x[0]), n = G.nivel(g); return '<span class="nivel" style="--c:' + n.c + '" title="' + x[1] + ': P ' + String(G.pNivel(l[6], x[0], G.reducaoP(l[2], l[1], l[7]))).replace('.', ',') + ' · ' + n.n + '">' + x[1] + ' ' + String(g).replace('.', ',') + '</span>'; }).join(' '); }
 function linhaHTML(l, comNiveis){
   var g = gpL(l), n = G.nivel(g);
   return '<div class="pd-l"><div class="pd-l1"><input class="inp pd-cat" placeholder="Categoria" value="' + E(l[0]) + '"><input class="inp pd-per" placeholder="Perigo" value="' + E(l[1]) + '"><input class="inp pd-ris" placeholder="Risco" value="' + E(l[2]) + '">' +
@@ -3857,7 +3877,7 @@ function editorLinhas(o){
   /* o: { titulo, nome, linhas, alterada, propria, aoGuardar(nome, linhas), aoRepor(), aoApagar() } */
   var corpo = '<label class="f">Nome<input type="text" id="pd-n" value="' + E(o.nome) + '"></label>' +
     (o.tipoEq != null ? '<label class="f">Tipo de equipamento (inventário)<select class="inp" id="pd-teq"><option value="">(sem tipo)</option>' + G.CAT.tipos.map(function(t){ return '<option value="' + t.id + '"' + (t.id === o.tipoEq ? ' selected' : '') + '>' + E(t.n) + '</option>'; }).join('') + '</select></label>' : '') +
-    '<p class="mini">' + o.linhas.length + ' risco(s). ' + (o.propria ? 'G × E × P com as medidas.' : 'G × E × P = risco inicial da base, sem medidas. Os 3 níveis calculam-se daí (Bom P −5, Médio P −4, Mau P −2).') + '</p><div id="pd-ls">' + o.linhas.map(function(l){ return linhaHTML(l, !o.propria); }).join('') + '</div>' +
+    '<p class="mini">' + o.linhas.length + ' risco(s). ' + (o.propria ? 'G × E × P com as medidas.' : 'G × E × P = risco inicial da base, sem medidas. Os 3 níveis calculam-se daí (Bom P −5, Médio P −4, Mau P −2; menos nas quedas em altura e eletrocussões).') + '</p><div id="pd-ls">' + o.linhas.map(function(l){ return linhaHTML(l, !o.propria); }).join('') + '</div>' +
     '<button class="btn" id="pd-add">' + I('mais') + 'Acrescentar risco</button>';
   G.folha({ titulo:o.titulo, corpo:corpo, larga:true,
     rodape:(o.aoApagar ? '<button class="btn r" id="pd-apg">' + I('lixo') + 'Apagar</button>' : '') + (o.alterada ? '<button class="btn" id="pd-rep">Repor original</button>' : '') + '<span style="flex:1"></span><button class="btn" data-a="fecharFolha">Cancelar</button><button class="btn p" id="pd-ok">Guardar</button>',
@@ -8803,7 +8823,7 @@ function segAval(){
   h += card('Periodicidade das avaliações (meses)', '<p class="mini" style="margin-top:0">«Alto» aplica-se quando o último resultado atinge o valor de ação superior ou gera NC; «baixo» nos restantes. Daqui sai a data da próxima avaliação no resumo das medições e no relatório anual.</p><table class="t"><tr><th>Avaliação</th><th style="width:100px">Alto</th><th style="width:100px">Baixo</th><th>Base</th></tr>' +
     PER.map(function(p){ return '<tr><td>' + E(p[1]) + '</td>' + ['A', 'B'].map(function(k, i){ var v = d()['m_' + p[0] + k]; return '<td><input class="inp" style="margin:0;width:80px" type="text" inputmode="numeric" data-def="m_' + p[0] + k + '" data-par="1" value="' + E(v == null ? '' : v) + '" placeholder="' + p[2 + i] + '"></td>'; }).join('') + '<td class="mini">' + E(p[4]) + '</td></tr>'; }).join('') + '</table>');
   if(G.segBasePropria) h += card('Base própria (atividades e máquinas guardadas)', G.segBasePropria());
-  h += card('Valores das avaliações padrão (avaliação de riscos)', '<p class="mini" style="margin-top:0">Os riscos da base (atividades, equipamentos e utensílios) vêm com o risco inicial, sem medidas. «Por níveis» mantém G e E e calcula a P pelo nível das medidas: Bom P −5, Médio P −4 (por defeito), Mau P −2; o nível muda-se no cliente (todos os riscos) ou em cada risco. «Inicial» usa o risco sem medidas, tal como está na base. Aplica-se aos riscos carregados a partir de agora.</p><select class="inp" style="max-width:420px" data-def="valoresModelo"><option value="est"' + (d().valoresModelo !== 'ini' ? ' selected' : '') + '>Por níveis: Bom · Médio · Mau (recomendado)</option><option value="ini"' + (d().valoresModelo === 'ini' ? ' selected' : '') + '>Risco inicial da base, sem medidas</option></select>');
+  h += card('Valores das avaliações padrão (avaliação de riscos)', '<p class="mini" style="margin-top:0">Os riscos da base (atividades, equipamentos e utensílios) vêm com o risco inicial, sem medidas. «Por níveis» mantém G e E e calcula a P pelo nível das medidas: Bom P −5, Médio P −4 (por defeito), Mau P −2. Nas quedas em altura e eletrocussões desce menos: Médio P −3 com proteção coletiva ou técnica, P −2 só com EPI, procedimentos ou formação, e nunca abaixo de 0,5. O nível muda-se no cliente (todos os riscos) ou em cada risco. «Inicial» usa o risco sem medidas, tal como está na base. Aplica-se aos riscos carregados a partir de agora.</p><select class="inp" style="max-width:420px" data-def="valoresModelo"><option value="est"' + (d().valoresModelo !== 'ini' ? ' selected' : '') + '>Por níveis: Bom · Médio · Mau (recomendado)</option><option value="ini"' + (d().valoresModelo === 'ini' ? ' selected' : '') + '>Risco inicial da base, sem medidas</option></select>');
   h += '<div class="barra"><button class="btn" data-a="parRepor">' + I('pend') + 'Repor os valores por omissão</button></div>';
   return h;
 }
@@ -9132,7 +9152,7 @@ var CAP = [
  '<li>No fim, a <b>assinatura do acompanhante</b> e <b>Concluir</b>: passa aos Relatórios.</li></ol>'],
 ['riscos', 'Avaliação de riscos',
  '<p><b>Grupos / categoria profissional</b> (a forma mais rápida): junta as funções e os postos com os mesmos riscos, por exemplo todos os administrativos. A app sugere os grupos pelos nomes das funções e dos postos. Escolhes a categoria profissional (ex.: Médico dentista, Cabeleireiro/Barbeiro, Carpinteiro) e vêm logo as atividades, os equipamentos e os utensílios habituais, já avaliados com medidas e EPI a partir da base da RST Avença, tudo marcado: retiras o que não existe e juntas da base o que faltar. Os equipamentos entram também em Equipamentos. Num posto, «Perigo» › «Carregar da base» deixa escolher por categoria, atividade, equipamento ou utensílio, com uma pesquisa única.</p>' +
- '<p><b>Nível das medidas</b>: cada risco da base tem 3 níveis a partir do risco inicial (sem medidas): Bom (P −5), Médio (P −4, por defeito) e Mau (P −2). Muda-se para todos os riscos do cliente na barra «Nível das medidas», num risco no editor, ou em vários com «Editar» › Nível. Um P mudado à mão mantém-se.</p>' +
+ '<p><b>Nível das medidas</b>: cada risco da base tem 3 níveis a partir do risco inicial (sem medidas): Bom (P −5), Médio (P −4, por defeito) e Mau (P −2). Nas quedas em altura e eletrocussões desce menos: Médio P −3 com proteção coletiva ou técnica, P −2 só com EPI, procedimentos ou formação, e nunca abaixo de 0,5. Muda-se para todos os riscos do cliente na barra «Nível das medidas», num risco no editor, ou em vários com «Editar» › Nível. Um P mudado à mão mantém-se.</p>' +
  '<p>Valores de origem: G e E da base e P estimada com as medidas habituais (o risco inicial fica guardado e aparece no editor). Em Definições › Avaliações podes usar o risco inicial. Só alteras o que não bater certo.</p>' +
  '<p><b>Perigos</b>: os sugeridos vêm marcados; «Marcar todos», desmarca os que não interessam e «Adicionar» cria-os já avaliados. O lápis abre um perigo em detalhe. Em postos, funções e máquinas podes também «Carregar uma atividade-tipo». Método W. T. Fine: GP = G × E × P.</p>' +
  '<p><b>Editar na tabela</b> muda G, E e P sem abrir cada risco; seleciona vários para aplicar o mesmo valor ou apagar. <b>Passar ao plano</b> cria as ações dos riscos Alto ou superior com medidas e prazo. <b>Copiar de outro cliente</b> reaproveita grupos já revistos.</p>'],
@@ -12435,10 +12455,12 @@ async function aplicar(r, f){
   var igualAoServidor = G.mesmoConteudo(x.v, c);
   x.v.alterado = igualAoServidor ? r.alterado : new Date().toISOString();
   G.aplicarEm(loc, x.v);
+  /* v0.64: também sem versão comum (primeira vez depois da v0.57) o valor que não ficou vai para «por rever»;
+     e regista-se antes de gravar, para não se perder se a app fechar a meio */
+  if(x.dif.length){ nDif += x.dif.length; await G.registarDiferencas(r.id, loc.nome, x.dif); }
   if(igualAoServidor) delete f.c[r.id]; else f.c[r.id] = loc.alterado;
   await G.db.gravar('clientes', loc); await porBase(r.id, r.dados, r.alterado, r.servidor);
   juntos++;
-  if(b && b.v && x.dif.length){ nDif += x.dif.length; await G.registarDiferencas(r.id, loc.nome, x.dif); }
   return true;
 }
 async function aplicarDefs(r, f){
@@ -15003,7 +15025,9 @@ G.aplicarFicha = function(c, fid, o, op){
     var vb = G.valoresAntigos(x, [l.g, l.e, l.p]) ? x.ini.slice(0, 3) : [l.g, l.e, l.p];
     if(!x){ x = { id:G.uid('rsc_'), eixo:'grupo', alvoId:g.id, perigoId:'', estimado:true }; c.riscos.push(x); r.mais++; }
     delete x.fnc;
-    Object.assign(x, { atividade:l.ativ, cat:l.fa, perigo:l.t, risco:l.k, cons:l.cons, g:vb[0], e:vb[1], p:ini ? vb[2] : G.pNivel(vb[2], nv), ini:vb, medidas:l.m.slice(), epi:l.epi.slice(), fch:l.id, ffi:l.ff || fid, fbl:l.bl || '', fmaq:l.maq || '', fnova:!!l.nova });
+    /* v0.64: num risco que já cá estava, a redução do P só muda na folha «Rever valores» */
+    var red = ini ? '' : novo ? G.reducaoP(l.k, l.t, l.m) : x.red || ''; if(red) x.red = red; else delete x.red;
+    Object.assign(x, { atividade:l.ativ, cat:l.fa, perigo:l.t, risco:l.k, cons:l.cons, g:vb[0], e:vb[1], p:ini ? vb[2] : G.pNivel(vb[2], nv, red), ini:vb, medidas:l.m.slice(), epi:l.epi.slice(), fch:l.id, ffi:l.ff || fid, fbl:l.bl || '', fmaq:l.maq || '', fnova:!!l.nova });
     if(!ini) x.nv = nv; if(novo) x.legal = x.legal || ''; x.fsig = assinatura(x); });
   c.riscos = c.riscos.filter(function(x){ if(!x.fch || quer[x.fch]) return true; if(G.fichaMudado(x) || temLigacao(c, x)){ r.ficam++; return true; } r.menos++; return false; });
   c.grupos = c.grupos.filter(function(g){ return !g.ficha || c.riscos.some(function(x){ return x.eixo === 'grupo' && x.alvoId === g.id; }); });
@@ -15084,7 +15108,7 @@ G.fichaNCs = function(c){
   if(!c || !c.ficha) return false; var M = G.motorCliente(c); if(!M) return false; var liga = {}, mudou = false;
   G.ncsAbertas(c).forEach(function(n){ var id = idDaChave(n.chave); if(!id) return; var q = porId(M.C, id); (q ? q.li : L[id] || []).forEach(function(s){ liga[s] = n.id; }); });
   c.riscos.forEach(function(r){ if(!r.fch || !Array.isArray(r.ini)) return; var b = baseId(r.fch), nc = liga[b] || liga[b.split(':')[1]];
-    if(nc && !r.fnc){ var p = G.pNivel(r.ini[2], 'mau'); if(!G.nivelDoRisco(r) || Number(p) <= Number(r.p)) return; r.fnc = { n:nc, p:r.p, nv:r.nv || '', a:p }; r.p = p; r.nv = 'mau'; mudou = true; }
+    if(nc && !r.fnc){ var p = G.pNivel(r.ini[2], 'mau', r.red); if(!G.nivelDoRisco(r) || Number(p) <= Number(r.p)) return; r.fnc = { n:nc, p:r.p, nv:r.nv || '', a:p }; r.p = p; r.nv = 'mau'; mudou = true; }
     else if(!nc && r.fnc){ if(Number(r.p) === Number(r.fnc.a)){ r.p = r.fnc.p; r.nv = r.fnc.nv; } delete r.fnc; mudou = true; } });
   return mudou; };
 G.riscosDaNC = function(c, n){ return (c.riscos || []).filter(function(r){ return r.fnc && r.fnc.n === n.id; }); };
@@ -15223,7 +15247,7 @@ G.fichaPorRever = function(f){ var l = []; (f.limp || []).forEach(function(x){ n
   return semRever(l, f.id); };
 function folhaRever(o){ /* o: { titulo, fid, lista(), intro, aoFechar } */
   var ed = '';
-  function linha(x){ var y = corr(x.id, o.fid), g = y.g || x.g, e = y.e || x.e, gp = x.chk ? 0 : g * e * G.pNivel(x.p, 'medio'), nv = x.chk ? null : G.nivel(gp);
+  function linha(x){ var y = corr(x.id, o.fid), g = y.g || x.g, e = y.e || x.e, gp = x.chk ? 0 : g * e * G.pNivel(x.p, 'medio', G.reducaoP(x.k, y.t || x.t, y.m || x.m)), nv = x.chk ? null : G.nivel(gp);
     return '<div class="fi-rv"><div class="fi-rv-h"><b>' + E(x.k) + '</b>' + (nv ? '<span class="nivel" style="--c:' + nv.c + '">' + nv.n + '</span>' : '') + '</div><p>' + E(y.t || x.t) + '</p>' + (x.chk ? '' : '<p class="mini">' + E((y.m || x.m).join(' · ')) + '</p>') +
       (ed === x.id ? '<div class="fi-ed"><label class="f">Situação<textarea data-c="t">' + E(y.t || x.t) + '</textarea></label><div class="campos"><label class="f">Gravidade (G)' + sel('g', GS, g) + '</label><label class="f">Exposição (E)' + sel('e', ES, e) + '</label></div><label class="f">Medidas (uma por linha)<textarea data-c="m">' + E((y.m || x.m).join('\n')) + '</textarea></label><div class="barra"><button class="btn" data-rx="">Cancelar</button><button class="btn p" data-rg="' + E(x.id) + '">Guardar na ficha</button></div></div>'
         : '<div class="barra"><button class="btn sm p" data-ro="' + E(x.id) + '">Serve</button>' + (x.chk ? '' : '<button class="btn sm" data-rx="' + E(x.id) + '">Corrigir</button>') + (o.soAqui ? '<button class="btn sm" data-rl="' + E(x.id) + '">Não serve aqui</button>' : '') + '<button class="btn sm" data-rn="' + E(x.id) + '"' + (o.soAqui ? ' title="Sai da base para todos os clientes"' : '') + '>' + (o.soAqui ? 'Nunca serve' : 'Não serve') + '</button></div>') + '</div>'; }
@@ -16046,7 +16070,7 @@ G.pontosDoc = function(c, x, html){
 };
 /* prioridades por rever: usado também nos relatórios de visita (portao.js) */
 G.pontosFine = function(c){ var a = G.ncsAntigas(c).length, s = G.ncsSemFine(c).length, P = []; var v = G.riscosPorCorrigir(c).length; function ir(){ G.ir('clientes', { cli:c.id, sub:'ncs' }); setTimeout(function(){ G.est.cli = c.id; G.A.prazosPlano(); }, 120); }
-  if(v) P.push({ nivel:'aviso', itens:[], t:pl(v, 'risco com um valor a rever', 'riscos com valores a rever') + ' (G = 50 em eletrocussão ou queda em altura, ou fora da tabela de Fine).', ir:function(){ G.ir('clientes', { cli:c.id, sub:'riscos' }); setTimeout(function(){ G.est.cli = c.id; G.A.corrigirValores(); }, 120); } });
+  if(v) P.push({ nivel:'aviso', itens:[], t:pl(v, 'risco com um valor a rever', 'riscos com valores a rever') + ' (quedas em altura e eletrocussões, ou valores fora da tabela de Fine).', ir:function(){ G.ir('clientes', { cli:c.id, sub:'riscos' }); setTimeout(function(){ G.est.cli = c.id; G.A.corrigirValores(); }, 120); } });
   if(a) P.push({ nivel:'aviso', itens:[], t:pl(a, 'ação com a prioridade e o prazo antigos', 'ações com a prioridade e o prazo antigos') + ': revê pela tabela de Fine.', ir:ir });
   else if(s) P.push({ nivel:'aviso', itens:[], t:pl(s, 'ação sem nível de risco', 'ações sem nível de risco') + ': sai com prioridade Média e o prazo mais curto.', ir:ir });
   return P; };

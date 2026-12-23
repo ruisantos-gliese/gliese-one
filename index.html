@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.65.0;nome=Gliese One">
-<title>Gliese One v0.65.0</title>
+<meta name="gliese-app" content="id=one;versao=0.66.0;nome=Gliese One">
+<title>Gliese One v0.66.0</title>
 <!--
-  Gliese One v0.65.0 · 23/12/2026
+  Gliese One v0.66.0 · 23/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1184,7 +1184,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.65.0';
+G.VERSAO = '0.66.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -1648,7 +1648,8 @@ window.GDECV = [
 ["Barras, perfis ou chapas que rolam ou caem da estante.", [50, 10, 6], [25, 10, 6]],
 ["Vapores de solventes das colas e halogenantes. Afetam o sistema nervoso.", [50, 10, 6], [25, 10, 6]],
 ["Viaturas a passar junto à zona de trabalho.", [50, 10, 6], [25, 10, 6]],
-["Nevoeiro de pulverização (overspray) na aplicação à pistola.", [50, 10, 6], [25, 10, 6]]
+["Nevoeiro de pulverização (overspray) na aplicação à pistola.", [50, 10, 6], [25, 10, 6]],
+["Lâmina da fiambreira, ao cortar e ao limpar.", [25, 10, 6], [15, 10, 10]]
 ];
 /* ============================================================
    GLIESE ONE · MÉTODO WILLIAM T. FINE (v0.62.0)
@@ -1835,12 +1836,19 @@ function igual(a, b){ return a.join('/') === b.join('/'); }
 G.correcaoDoRisco = function(r){ var v = [r.g, r.e, r.p], i = Array.isArray(r.ini) ? r.ini.slice(0, 3) : null, nv = G.valoresCorrigidos(v, r.risco, r.perigo), ni = i && G.iniCorrigido(i, r.risco, r.perigo), tab = i && !igual(ni, G.valoresCorrigidos(i, r.risco, r.perigo)),
     d = Number((i || v)[0]) === 50 && G.decisaoG(r.risco, r.perigo), nome = d && d.k && d.k !== r.risco ? d.k : '';
   /* v0.64: risco da base ainda com a redução geral do P (sem r.red). P mudado à mão não se mexe */
-  var k = i && (!r.red || tab) && r.nv && G.nivelDoRisco(r), red = k ? r.red || G.reducaoP(nome || r.risco, r.perigo, r.medidas, ni) : '';
+  var k = i && (!r.red || tab) && r.nv && G.nivelDoRisco(r), red = !k ? '' : tab && !G.mortal(ni) && !G.umaVitima(r.risco, r.perigo) ? '' : r.red || G.reducaoP(nome || r.risco, r.perigo, r.medidas, ni);   /* v0.66: G que desce abaixo de 25 volta à redução geral */
   if(red) nv[2] = G.pNivel(ni[2], k, red);
   /* valor sem medidas revisto: leva G e E, e o P do mesmo nível de medidas; o que foi mudado à mão fica */
   if(tab){ [0, 1].forEach(function(j){ if(Number(v[j]) === Number(i[j])) nv[j] = ni[j]; }); if(k) nv[2] = G.pNivel(ni[2], k, red); else if(Number(v[2]) === Number(i[2])) nv[2] = ni[2]; }
-  return igual(v, nv) && (!i || igual(i, ni)) ? null : { v:nv, ini:ni, red:red, nome:nome, tab:tab }; };
+  return igual(v, nv) && (!i || igual(i, ni)) ? null : { v:nv, ini:ni, red:red, nome:nome, tab:tab, nv:k }; };
 G.riscosPorCorrigir = function(c){ return (c.riscos || []).filter(function(r){ return G.correcaoDoRisco(r); }); };
+/* ---------- riscos em Extremo sem «sem medidas» (v0.66, pedido do Rui a 23/12/2026) ----------
+   Vêm de avaliações antigas ou escritas à mão: não se sabe se o valor já conta com as medidas, e a app não adivinha.
+   O técnico diz como estão hoje as medidas; o valor atual fica como «sem medidas» e o P desce pela regra dos riscos
+   com G ≥ 25 (nunca abaixo de 0,5), para um Extremo não passar a Baixo só por se escolher um nível. */
+G.riscosSemInicial = function(c){ return G.riscosParar(c).filter(function(r){ return !Array.isArray(r.ini) && !G.correcaoDoRisco(r); }); };
+G.propostaSemInicial = function(r, k){ var v = [Number(r.g), Number(r.e), Number(r.p)], red = (r.medidas || []).some(function(m){ return G.medidaColetiva(m) || G.medidaTecnica(m); }) ? 'C' : 'I';
+  return { v:[v[0], v[1], G.pNivel(v[2], k, red)], ini:v, red:red, nome:'', tab:false, nv:k }; };
 /* linha da base já corrigida contra o que o cliente tem gravado: enquanto não aplicar, fica o do cliente */
 G.valoresAntigos = function(r, novos){ return !!r && Array.isArray(r.ini) && !igual(r.ini, novos) && igual(G.iniCorrigido(r.ini, r.risco, r.perigo), novos); };
 G.avisoValores = function(c){ var n = G.riscosPorCorrigir(c).length; if(!n) return '';
@@ -1850,31 +1858,41 @@ G.avisoValores = function(c){ var n = G.riscosPorCorrigir(c).length; if(!n) retu
 G.riscosParar = function(c){ if(G.D.defs.valoresModelo === 'ini') return []; return G.riscosRel(c).filter(function(r){ var g = G.gp(r); return g !== '' && G.nivel(g).k === 'ext'; }); };
 G.avisoParar = function(c){ var T = G.riscosParar(c); if(!T.length) return '';
   /* sem r.ini (avaliações antigas ou escritas à mão) não se sabe se o valor já conta com as medidas */
-  function cartao(L, cls, tit, txt){ var n = L.length; return !n ? '' : '<div class="card fn-av' + cls + '" role="alert"><div style="flex:1;min-width:200px"><b>' + n + (n === 1 ? ' risco em Extremo' : ' riscos em Extremo') + tit + '</b><span class="mini">' + txt + '</span><ul>' +
-    L.slice(0, 5).map(function(r){ return '<li><button class="btn sm l" data-a="editRisco" data-id="' + E(r.id) + '">' + E(r.perigo || r.risco || 'Risco') + '</button></li>'; }).join('') + '</ul>' + (n > 5 ? '<span class="mini">e mais ' + (n - 5) + '.</span>' : '') + '</div></div>'; }
+  function cartao(L, cls, tit, txt, bt){ var n = L.length; return !n ? '' : '<div class="card fn-av' + cls + '" role="alert"><div style="flex:1;min-width:200px"><b>' + n + (n === 1 ? ' risco em Extremo' : ' riscos em Extremo') + tit + '</b><span class="mini">' + txt + '</span><ul>' +
+    L.slice(0, 5).map(function(r){ return '<li><button class="btn sm l" data-a="editRisco" data-id="' + E(r.id) + '">' + E(r.perigo || r.risco || 'Risco') + '</button></li>'; }).join('') + '</ul>' + (n > 5 ? '<span class="mini">e mais ' + (n - 5) + '.</span>' : '') + '</div>' + (bt || '') + '</div>'; }
   return cartao(T.filter(function(r){ return Array.isArray(r.ini); }), ' fn-parar', ' com as medidas atuais', 'Estes trabalhos têm de parar até haver mais medidas e o risco descer de nível.') +
-    cartao(T.filter(function(r){ return !Array.isArray(r.ini); }), ' fn-parar', '', 'Confirma se o valor já conta com as medidas aplicadas. Se contar, estes trabalhos têm de parar até haver mais medidas.'); };
+    cartao(T.filter(function(r){ return !Array.isArray(r.ini); }), ' fn-parar', '', 'Confirma se o valor já conta com as medidas aplicadas. Se contar, estes trabalhos têm de parar até haver mais medidas.', '<button class="btn sm p" data-a="corrigirValores">Rever</button>'); };
 G.A.corrigirValores = function(){ var c = G.cli(); if(c) G.folhaValores(c); };
 G.folhaValores = function(c){
-  var X = G.riscosPorCorrigir(c).map(function(r){ var k = G.correcaoDoRisco(r); var bx = (k.v[0] >= 25 || G.umaVitima(r.risco, r.perigo)) && G.gp(r) !== '' && G.nivel(k.v[0] * k.v[1] * k.v[2]).k === 'bai'; return { r:r, k:k, bx:bx, on:!!(r.bloco || r.fch) && !bx }; }); if(!X.length){ G.toast('Sem valores a rever'); return; }
+  var X = G.riscosPorCorrigir(c).map(function(r){ var k = G.correcaoDoRisco(r); var bx = (k.v[0] >= 25 || G.umaVitima(r.risco, r.perigo)) && G.gp(r) !== '' && G.nivel(k.v[0] * k.v[1] * k.v[2]).k === 'bai'; return { r:r, k:k, bx:bx, on:!!(r.bloco || r.fch) && !bx }; }).concat(G.riscosSemInicial(c).map(function(r){ return { r:r, k:null, sem:true, on:false }; })); if(!X.length){ G.toast('Sem valores a rever'); return; }
   function v(a){ return a.map(function(x){ return x === '' || x == null ? '–' : String(x).replace('.', ','); }).join(' × '); }
   function nivel(a){ var gp = G.gp({ g:a[0], e:a[1], p:a[2] }), n = G.nivel(gp); return gp === '' ? '' : '<span class="nivel" style="--c:' + n.c + '">' + E(n.n) + ' · GP ' + String(gp).replace('.', ',') + '</span>'; }
   function par(t, a, b){ return '<div class="fn-r"><span class="fn-de">' + t + ' ' + v(a) + '</span>' + nivel(a) + (igual(a, b) ? '<span class="fn-de">sem alteração</span>' : '<b class="fn-pa">passa a ' + v(b) + '</b>' + nivel(b)) + '</div>'; }
+  /* Extremo sem valor inicial: só muda depois de se dizer como estão as medidas */
+  function semIni(x){ var r = x.r, k = x.k; return par('Hoje:', [r.g, r.e, r.p], k ? k.v : [r.g, r.e, r.p]) + (k && G.nivel(G.gp({ g:k.v[0], e:k.v[1], p:k.v[2] })).k === 'ext' ? '<p class="mini" style="margin:4px 0 0">Continua em Extremo: os trabalhos têm de parar até haver mais medidas.</p>' : ''); }
+  function linhaSem(x, i){ var r = x.r; return '<div class="fn-l" data-i="' + i + '"><div class="fn-c"><span><b>' + E(r.perigo || r.risco || 'Risco') + '</b><small>' + E([r.risco, r.atividade, G.nomeAlvo ? G.nomeAlvo(c, r) : ''].filter(Boolean).join(' · ')) + '</small></span></div>' +
+    ((r.medidas || []).length ? '<details class="mini fn-med"><summary>Medidas registadas (' + r.medidas.length + ')</summary><ul>' + r.medidas.map(function(m){ return '<li>' + E(m) + '</li>'; }).join('') + '</ul></details>' : '') +
+    '<div class="fn-gep"><select class="inp" data-sem aria-label="Medidas aplicadas hoje"><option value="">Medidas hoje: por decidir</option><option value="bom">Boas</option><option value="medio">Médias</option><option value="mau">Más</option></select></div><div data-res>' + semIni(x) + '</div></div>'; }
+  var S = X.filter(function(x){ return x.sem; });
   function ligadas(){ var ids = {}; X.forEach(function(x){ if(x.on) ids[x.r.id] = 1; }); return G.ncsAbertas(c).filter(function(n){ return ids[n.origemRisco] || (n.riscos || []).some(function(i){ return ids[i]; }); }).length; }
   G.folha({ titulo:'Rever valores dos riscos', larga:true,
     corpo:'<p class="mini" style="margin-top:0">G = 50 fica para várias mortes, 25 para um acidente mortal e 15 para incapacidade permanente. Nos riscos com G = 25 ou mais, o P com medidas desce menos: 3 degraus com proteção coletiva ou técnica, 2 só com EPI, procedimentos ou formação, e nunca abaixo de 0,5. O P ou o E sem medidas foi revisto em alguns riscos que ficavam em Extremo ou em Baixo sem razão. Os valores fora da tabela passam ao mais próximo. Só mudam os riscos marcados, quando carregares em Aplicar. Os que não vieram da base chegam desmarcados.</p><div class="fn" id="vl-l">' +
-      X.map(function(x, i){ var r = x.r; return '<div class="fn-l" data-i="' + i + '"><label class="fn-c"><input type="checkbox"' + (x.on ? ' checked' : '') + '><span><b>' + E(r.perigo || r.risco || 'Risco') + '</b><small>' + E([r.risco, G.nomeAlvo ? G.nomeAlvo(c, r) : ''].filter(Boolean).join(' · ')) + '</small></span></label>' +
-        (x.k.ini ? par('Sem medidas:', r.ini, x.k.ini) + par('Com medidas:', [r.g, r.e, r.p], x.k.v) : par('Valores:', [r.g, r.e, r.p], x.k.v)) + (x.k.nome ? '<p class="mini" style="margin:4px 0 0">O nome do risco passa a «' + E(x.k.nome) + '».</p>' : '') + (x.bx ? '<p class="mini" style="margin:4px 0 0">Pode ser mortal e ficava em Baixo/Aceitável. Vem desmarcado: revê primeiro o P deste risco.</p>' : '') + '</div>'; }).join('') + '</div>',
+      X.map(function(x, i){ if(x.sem) return ''; var r = x.r; return '<div class="fn-l" data-i="' + i + '"><label class="fn-c"><input type="checkbox"' + (x.on ? ' checked' : '') + '><span><b>' + E(r.perigo || r.risco || 'Risco') + '</b><small>' + E([r.risco, G.nomeAlvo ? G.nomeAlvo(c, r) : ''].filter(Boolean).join(' · ')) + '</small></span></label>' +
+        (x.k.ini ? par('Sem medidas:', r.ini, x.k.ini) + par('Com medidas:', [r.g, r.e, r.p], x.k.v) : par('Valores:', [r.g, r.e, r.p], x.k.v)) + (x.k.nome ? '<p class="mini" style="margin:4px 0 0">O nome do risco passa a «' + E(x.k.nome) + '».</p>' : '') + (x.bx ? '<p class="mini" style="margin:4px 0 0">Pode ser mortal e ficava em Baixo/Aceitável. Vem desmarcado: revê primeiro o P deste risco.</p>' : '') + '</div>'; }).join('') +
+      (S.length ? '<h3>Em Extremo, sem valor inicial (' + S.length + ')</h3><p class="mini">Avaliações antigas ou escritas à mão: não se sabe se o valor já conta com as medidas. Diz como estão hoje as medidas. O valor atual fica como «sem medidas» e o P desce, nunca abaixo de 0,5. Medidas por fazer não contam. Os que deixares por decidir não mudam.</p>' +
+        X.map(function(x, i){ return x.sem ? linhaSem(x, i) : ''; }).join('') : '') + '</div>',
     rodape:'<span class="mini" id="vl-n" style="flex:1"></span><button class="btn" data-a="fecharFolha">Cancelar</button><button class="btn p" id="vl-ok">Aplicar</button>',
     aoAbrir:function(f){
       function conta(){ var k = X.filter(function(x){ return x.on; }).length, l = ligadas(), b = f.querySelector('#vl-ok'); b.textContent = k ? 'Aplicar a ' + k + (k === 1 ? ' risco' : ' riscos') : 'Aplicar'; b.disabled = !k;
         f.querySelector('#vl-n').textContent = l ? l + (l === 1 ? ' ação ligada: a prioridade e o prazo podem mudar' : ' ações ligadas: a prioridade e o prazo podem mudar') : ''; }
-      f.querySelector('#vl-l').addEventListener('change', function(ev){ var el = ev.target.closest('.fn-l'); if(!el) return; X[el.getAttribute('data-i')].on = ev.target.checked; conta(); });
+      f.querySelector('#vl-l').addEventListener('change', function(ev){ var el = ev.target.closest('.fn-l'); if(!el) return; var x = X[el.getAttribute('data-i')];
+        if(x.sem){ if(!ev.target.hasAttribute('data-sem')) return; x.k = ev.target.value ? G.propostaSemInicial(x.r, ev.target.value) : null; x.on = !!x.k; el.querySelector('[data-res]').innerHTML = semIni(x); } else x.on = ev.target.checked;
+        conta(); });
       f.querySelector('#vl-ok').onclick = function(){
         var antes = {}, cid = c.id, k = 0, ncs = JSON.stringify(c.ncs || []);
         X.forEach(function(x){ if(!x.on) return; var r = x.r, meu = G.fichaMudado && G.fichaMudado(r); antes[r.id] = JSON.stringify(r);
-          r.g = x.k.v[0]; r.e = x.k.v[1]; r.p = x.k.v[2]; if(x.k.ini) r.ini = x.k.ini; if(x.k.nome) r.risco = x.k.nome;
-          if(x.k.red) r.red = x.k.red; if((x.k.red || x.k.tab) && r.fnc){ r.fnc.a = r.p; r.fnc.p = G.pNivel(r.ini[2], r.fnc.nv || 'medio', r.red); } if(r.fsig && !meu && G.fichaAssinar) G.fichaAssinar(r); k++; });
+          r.g = x.k.v[0]; r.e = x.k.v[1]; r.p = x.k.v[2]; if(x.k.ini) r.ini = x.k.ini; if(x.sem) r.nv = x.k.nv; if(x.k.nome) r.risco = x.k.nome;
+          if(x.k.red) r.red = x.k.red; else if(x.k.tab && x.k.nv) delete r.red; if((x.k.red || x.k.tab) && r.fnc){ r.fnc.a = r.p; r.fnc.p = G.pNivel(r.ini[2], r.fnc.nv || 'medio', r.red); } if(r.fsig && !meu && G.fichaAssinar) G.fichaAssinar(r); k++; });
         (c.ncs || []).forEach(function(n){ if(n.estado === 'aberta') G.classificarNC(c, n); });
         G.guardar(c); G.fecharFolha(); G.render();
         G.anular(k + (k === 1 ? ' risco corrigido' : ' riscos corrigidos'), function(){ var c = G.cli(cid); if(!c) return;
@@ -13985,7 +14003,7 @@ cozinha:{n:'Cozinha',q:[
   ['co','Cozinha','Químicos','Gases não detetáveis','Monóxido de carbono da combustão do carvão em cozinha com pouca extração.',50,6,6,['Extração sempre ligada com o carvão aceso','Entrada de ar novo desobstruída','Detetor de monóxido de carbono','Não guardar brasas em espaço fechado'],[],'carv'],
   ['gas','Cozinha','Emergência','Explosões','Fuga de gás em fogões, mangueiras ou garrafas.',50,6,6,['Inspeção da instalação de gás em dia','Válvula de corte acessível e identificada','Mangueiras dentro da validade','Fechar o gás no fim do serviço'],[],'gas'],
   ['cal','Cozinha','Físicos','Temperaturas altas','Calor junto ao fogão, forno e grelhador durante o serviço.',15,10,6,['Extração e renovação de ar a funcionar','Água disponível','Pausas fora da zona quente'],['Farda leve de algodão'],'fog|fri|carv',[['carv',1,0]]],
-  ['fia','Cozinha','Mecânicos','Cortes / golpes','Lâmina da fiambreira, ao cortar e ao limpar.',25,6,6,['Resguardo da lâmina e empurrador sempre montados','Desligar da tomada antes de limpar','Só pessoal formado a usa'],['Luva anticorte na limpeza'],'fia'],
+  ['fia','Cozinha','Mecânicos','Cortes / golpes','Lâmina da fiambreira, ao cortar e ao limpar.',15,6,10,['Resguardo da lâmina e empurrador sempre montados','Desligar da tomada antes de limpar','Só pessoal formado a usa'],['Luva anticorte na limpeza'],'fia'],
   ['pic','Cozinha','Mecânicos','Entalamentos','Contacto com as lâminas da picadora ou trituradora.',15,6,10,['Usar sempre o calcador, nunca a mão','Bloqueio com a tampa aberta a funcionar','Desligar da tomada antes de desmontar'],[],'pic'],
   ['ama','Cozinha','Mecânicos','Entalamentos','Braço da amassadeira em movimento.',25,6,6,['Grelha de proteção com paragem ao abrir','Sem mangas largas, anéis ou fios','Paragem de emergência acessível'],[],'ama'],
   ['far','Cozinha','Químicos','Poeiras','Inalação de farinha ao carregar a amassadeira. A farinha pode causar asma.',15,6,6,['Despejar a farinha devagar e junto ao fundo','Tampa na cuba','Limpar por aspiração, não a seco com vassoura'],['Máscara FFP2 no carregamento'],'ama'],
@@ -14294,7 +14312,7 @@ MOD.retalho={n:'Loja',q:[
   ['rou','Loja',ER,REP,'Pendurar, dobrar e passar roupa durante todo o turno.',5,10,6,['Alternar tarefas ao longo do turno','Mesa de dobrar à altura do cotovelo'],[],'lj_rou'],
   ['pub','Loja',PS,'Stress organizacional','Furto ou conflito com um cliente.',15,6,6,['Não perseguir nem agarrar','Chamar segurança ou polícia','Regras escritas para furtos e conflitos'],[],'@',[['lj_cc',0,1]]],
   ['fac','Balcão de frescos',M,CORT,'Facas e cutelos a cortar carne ou peixe.',25,10,6,['Facas afiadas e guardadas em suporte','Tábua estável','Nunca deixar facas na bacia'],['Luva anticorte na mão que segura','Avental'],'lj_car|lj_pei|lj_fat',[['lj_car',1,0]]],
-  ['fia','Balcão de frescos',M,CORT,'Lâmina da fiambreira, ao cortar e ao limpar.',25,10,6,['Resguardo e empurrador sempre montados','Desligar da tomada antes de limpar','Só pessoal formado a usa'],['Luva anticorte na limpeza'],'lj_fia'],
+  ['fia','Balcão de frescos',M,CORT,'Lâmina da fiambreira, ao cortar e ao limpar.',15,10,10,['Resguardo e empurrador sempre montados','Desligar da tomada antes de limpar','Só pessoal formado a usa'],['Luva anticorte na limpeza'],'lj_fia'],
   ['ser','Balcão de frescos',M,CORT,'Contacto da mão com a fita da serra de ossos.',15,6,10,['Guia e empurrador em cada corte','Resguardo da fita ajustado à altura da peça','Paragem de emergência a funcionar'],['Avental'],'lj_ser'],
   ['pic','Balcão de frescos',M,'Entalamentos','Mão puxada pela picadora.',15,6,10,['Usar sempre o calcador','Desligar da tomada antes de desmontar'],[],'lj_pic'],
   ['bio','Balcão de frescos',B,'Bactérias','Contacto com carne e peixe crus, espinhas e ossos.',15,10,3,['Lavar e tapar logo qualquer corte','Lavar as mãos entre tarefas','Desinfetar bancadas e facas'],['Luvas de nitrilo'],'lj_car|lj_pei'],
@@ -14988,7 +15006,7 @@ FIC.push(
  r:[['fac','Corte e preparação',M,CORT,'Facas e cutelos a desossar, desmanchar ou amanhar.',25,10,6,['Facas afiadas, com cabo antiderrapante','Suporte ou bainha para as facas','Espaço livre entre colegas'],['Luva de malha de aço na mão que segura','Avental de malha na desossa'],'@'],
   ['ser','Corte e preparação',M,CORT,'Contacto da mão com a fita da serra.',15,10,10,['Guia e empurrador em cada corte','Resguardo ajustado à altura da peça','Paragem de emergência a funcionar'],['Óculos'],'fc_ser'],
   ['pic','Corte e preparação',M,ENT,'Mão puxada pela picadora ou enchedora.',15,6,10,['Usar sempre o calcador','Bandeja fixa que impede chegar ao sem-fim','Desligar antes de desmontar'],[],'fc_pic'],
-  ['fia','Corte e preparação',M,CORT,'Lâmina da fiambreira, ao cortar e ao limpar.',25,10,6,['Resguardo e empurrador montados','Desligar da tomada antes de limpar'],['Luva anticorte na limpeza'],'fc_fia'],
+  ['fia','Corte e preparação',M,CORT,'Lâmina da fiambreira, ao cortar e ao limpar.',15,10,10,['Resguardo e empurrador montados','Desligar da tomada antes de limpar'],['Luva anticorte na limpeza'],'fc_fia'],
   ['bio','Corte e preparação',B,BAC,'Sangue, vísceras, espinhas e ossos que picam (brucelose, erisipeloide).',15,10,6,['Lavar e tapar logo qualquer corte','Desinfetar facas e bancadas','Vacina do tétano em dia'],['Luvas de nitrilo','Avental impermeável'],'@'],
   ['ave','Corte e preparação',B,BAC,'Pó de penas e fezes de aves vivas (psitacose, gripe aviária).',25,6,3,['Molhar antes de limpar','Extração na zona de pendura','Avisar o médico do trabalho de febre ou tosse'],['Máscara FFP2','Luvas'],'fc_ave'],
   ['mar','Corte e preparação',B,PAR,'Alergia a marisco, a peixe e a parasitas do peixe.',15,6,6,['Lavar com pouca pressão, sem fazer névoa','Mostrar as mãos na medicina do trabalho'],['Luvas de nitrilo sem látex'],'fc_pei'],

@@ -1,4 +1,4 @@
-/* Gliese One v0.65.0 · abrir sem rede.
+/* Gliese One v0.66.0 · abrir sem rede.
    A página vai sempre à rede primeiro (a versão nova entra logo); sem rede, ou ao fim de 4 s
    sem resposta, abre a última que ficou guardada. Dados, fotografias e Supabase não passam por aqui. */
 'use strict';

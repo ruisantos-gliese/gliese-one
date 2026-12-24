@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.66.0;nome=Gliese One">
-<title>Gliese One v0.66.0</title>
+<meta name="gliese-app" content="id=one;versao=0.67.0;nome=Gliese One">
+<title>Gliese One v0.67.0</title>
 <!--
-  Gliese One v0.66.0 · 23/12/2026
+  Gliese One v0.67.0 · 24/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1184,7 +1184,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.66.0';
+G.VERSAO = '0.67.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -2770,7 +2770,8 @@ async function aplicarImport(txt){
   if(L.length){ esc = await escolherImport(L); if(!esc){ G.toast('Importação cancelada: nada mudou'); return; } }
   G.escolhaImport = esc; try{ r = await G.importarFicheiro(txt); }finally{ G.escolhaImport = null; }
   await G.gravarJa(); G.D.clientes.sort(function(a, b){ return G.norm(a.nome).localeCompare(G.norm(b.nome)); });
-  G.render(); if(r && r.defs){ G.toast('Definições importadas'); return; } G.toast(r.clientes + ' cliente(s) importado(s)' + (r.atual ? ' · ' + r.atual + ' atualizado(s)' : '') + (r.mantidos ? ' · ' + r.mantidos + ' mantido(s) como estavam' : ''));
+  G.render(); if(r && r.defs){ G.toast('Definições importadas'); return; }
+  if(r && r.anterior){ G.toast('Informação anterior em ' + r.clientes + ' cliente(s)' + (r.iguais ? ' · ' + r.iguais + ' já a tinha(m)' : '') + (r.falta.length ? ' · sem correspondência: ' + r.falta.join('; ') : '')); return; } G.toast(r.clientes + ' cliente(s) importado(s)' + (r.atual ? ' · ' + r.atual + ' atualizado(s)' : '') + (r.mantidos ? ' · ' + r.mantidos + ' mantido(s) como estavam' : ''));
 }
 G.A.sub = function(el){
   var g = el.getAttribute('data-g'), gr = el.getAttribute('data-grupo');
@@ -4742,13 +4743,14 @@ function ecraVisita(c, v){
     var nt = G.CAT.temas.filter(function(t){ return v.pontos.temas[t.id] && G.temaDe(c, v, t).itens.length; }).length, npend = G.pendentesDe(c, v).length;
     html += '<div class="card mv-bloco"><h3>Pontos desta visita</h3><p class="mini">' + nt + ' tema(s) da checklist' + (v.pontos.equipamentos ? ' · equipamentos (' + c.equipamentos.length + ')' : '') + (v.pontos.pendentes ? ' · ' + npend + ' NC anterior(es)' : '') + (v.pontos.riscos ? ' · rever a avaliação de riscos' : '') + '</p>' +
       '<div class="barra"><button class="btn" data-a="pontosVisita">Escolher pontos</button><button class="btn" data-a="dataVisita" data-cli="' + c.id + '" data-vis="' + v.id + '">' + I('cal') + 'Alterar data</button><button class="btn" data-a="prepVisita" data-cli="' + c.id + '" data-vis="' + v.id + '">' + I('exp') + 'Ficha de preparação</button></div></div>' +
-      G.cartaoCarat(c, v) +
+      G.cartaoAnterior(c, v) + G.cartaoCarat(c, v) +
       '<div class="card mv-bloco"><h3>Quem acompanha</h3><div class="campos">' +
       '<label class="f">Acompanhante<input type="text" data-vf="acompanhante" value="' + E(v.acompanhante || '') + '"></label>' +
       '<label class="f">Hora de entrada<input type="time" data-vf="horaE" value="' + E(v.horaE || '') + '"></label></div></div>' +
       (G.servicosComPassos && G.servicosComPassos(v).some(function(x){ return x.tipo !== 'form'; }) ? '<div class="card mv-bloco"><h3>Outros serviços desta visita</h3><div class="barra"><button class="btn" data-a="passosVisita" data-cli="' + c.id + '" data-vis="' + v.id + '">Próximos passos</button></div></div>' : '');
   }
   if(n === 2){
+  html += G.cartaoAnterior(c, v);
   /* pendentes */
     var pend = G.pendentesDe(c, v);
     if(v.pontos.pendentes && pend.length){
@@ -5054,7 +5056,7 @@ function htmlPerguntas(c, v, prefixo, qs){
   return qs.map(function(q){
     var k = prefixo + q.id, r = v.respostas[k] || '', n = r === 'NC' ? G.ncPorChave(c, v, k) : null;
     var h = '<div class="pergunta' + (r === 'NC' ? ' nc' : '') + '"><div class="q"><div class="tx">' + E(q.t) + (q.d ? '<small>' + E(String(q.d).replace(/^💡\s*/, '')) + '</small>' : '') + '</div>' +
-      '<div class="cnc">' + [['C', 'C'], ['NC', 'NC'], ['NA', 'N/A'], ['I', 'Info']].map(function(o){ return '<button class="' + o[0] + (r === o[0] ? ' on' : '') + '" data-a="resp" data-k="' + E(k) + '" data-v="' + o[0] + '" title="' + { C:'Conforme', NC:'Não conforme', NA:'Não aplicável', I:'Informativo: fica registado, sem avaliar a conformidade' }[o[0]] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+      '<div class="cnc">' + [['C', 'C'], ['NC', 'NC'], ['NA', 'N/A'], ['I', 'Info']].map(function(o){ return '<button class="' + o[0] + (r === o[0] ? ' on' : '') + '" data-a="resp" data-k="' + E(k) + '" data-v="' + o[0] + '" title="' + { C:'Conforme', NC:'Não conforme', NA:'Não aplicável', I:'Informativo: fica registado, sem avaliar a conformidade' }[o[0]] + '">' + o[1] + '</button>'; }).join('') + '</div></div>' + G.dicaAnterior(c, k);
     /* v0.43: informativo com a informação a registar (sai como observação nos relatórios) */
     if(r === 'I') h += '<div class="infobox"><label class="f">Informação<textarea data-vinfo="' + E(k) + '" placeholder="O que fica registado (opcional)">' + E((v.info || {})[k] || '') + '</textarea></label></div>';
     if(q.campos && q.campos.length) h += htmlRegisto(c, q);
@@ -5125,6 +5127,7 @@ function recalcMedida(c, n){
   n.medidasSel = (q.medidas || []).map(function(m, i){ return mr[i] === 'NC' ? i : -1; }).filter(function(i){ return i >= 0; });
   n.medida = l.join('\n');
 }
+G.recalcMedida = recalcMedida;
 /* v0.43: texto do ponto informativo */
 document.addEventListener('input', function(ev){
   var k = ev.target.getAttribute && ev.target.getAttribute('data-vinfo'); if(!k) return;
@@ -17477,6 +17480,240 @@ G.subDocs = function(c){
   var L = '<div class="ou-grade">' + G.outputs(c).map(function(g){ return '<div class="card ou-c"><h3>' + E(g.g) + '</h3>' + g.l.map(function(x){
     return '<button class="row ou-l" data-a="output" data-k="' + E(x.k) + '"' + (x.nao ? ' disabled' : '') + '><div class="tx"><b>' + E(x.n) + '</b><span>' + E(x.nao || x.d) + '</span></div>' + (x.nao ? '' : '<span class="chev">' + (x.f ? I('exp') : '›') + '</span>') + '</button>'; }).join('') + '</div>'; }).join('') + '</div>';
   return L + '<h2 class="s" style="margin-top:18px">Outros</h2>' + h;
+};
+})();
+/* ============================================================
+   GLIESE ONE · INFORMAÇÃO ANTERIOR, A CONFIRMAR  (v0.67.0)
+   Pedido do Rui (24/12/2026): preparar as visitas de 2027 com o que já
+   se sabe dos relatórios anteriores de cada cliente.
+   · c.anterior guarda o que veio dos relatórios, com ficheiro e data.
+     Fica à parte: não entra em c.ncs, c.riscos, c.equipamentos nem em
+     nenhum documento do cliente.
+   · Só passa a dado da visita quando o técnico o confirma no local.
+   · Na checklist aparece como «Conforme verificado na última visita».
+   Formato do ficheiro: { _formato:'gliese.one.anterior', clientes:[{ id, nif, nome, estab, anterior }] }
+   ============================================================ */
+(function(){
+'use strict';
+var G = window.G1, E = G.E, I = G.icon;
+
+var CSS = '.an-c{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.an-c>div{flex:1 1 220px;min-width:0}.an-c b{display:block}' +
+  '.an-l{padding:12px 0;border-bottom:1px solid var(--line)}.an-l:last-child{border-bottom:0}.an-l b{display:block;font-weight:600;overflow-wrap:anywhere}.an-l .mini{overflow-wrap:anywhere;white-space:pre-line}' +
+  '.an-l .cnc{margin-top:8px;max-width:100%}.an-l.fe>b,.an-l.fe>.mini{opacity:.55}.an-m{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--tx2)}' +
+  '.an-d{margin-top:10px}.an-d>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}.an-d>summary::-webkit-details-marker{display:none}.an-d>summary:before{content:"›";font-size:18px;transition:transform .15s}.an-d[open]>summary:before{transform:rotate(90deg)}' +
+  '.an-u{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:rgba(15,48,99,.07);font-size:12.5px;color:var(--tx2);overflow-wrap:anywhere}' +
+  '@media (max-width:520px){.an-l .cnc{display:flex;width:100%}.an-l .cnc button{flex:1;padding:9px 4px}}';
+(function(){ var st = document.createElement('style'); st.id = 'an-css'; st.textContent = CSS; document.head.appendChild(st); })();
+
+var EST = { NC:['Não conforme', 'ko'], AM:['A melhorar', 'pe'], O:['Observação', 'bl'], C:['Conforme', 'ok'], I:['Informação', ''], NA:['Não aplicável', ''] };
+function lista(a, k){ return a && Array.isArray(a[k]) ? a[k] : []; }
+function pl(n, s, p){ return n + ' ' + (n === 1 ? s : p); }
+function fonte(a, id){ return lista(a, 'fontes').filter(function(f){ return f.id === id; })[0] || {}; }
+function dataFonte(f){ return f.data ? G.dataPT(f.data) + (f.dataIncerta ? ' (data por confirmar)' : '') : 'sem data'; }
+function abre(c){ var a = c && c.anterior; return a && (lista(a, 'achados').length || lista(a, 'riscos').length) ? a : null; }
+function porVer(a){ return lista(a, 'achados').filter(function(x){ return x.est === 'NC' || x.est === 'AM' || x.est === 'O'; }); }
+function visita(c){ return G.visitaAberta(c); }
+function tema(chave){ var p = String(chave || '').split(':'), t = G.TEMA[p[1]]; return t ? { t:t, it:t.itens.filter(function(i){ return i.id === p[2]; })[0] } : null; }
+
+/* um ponto já respondido na checklist desta visita conta como visto */
+G.antTratado = function(c, v, x){ return !!(x.dec || (v && x.chave && v.respostas[x.chave])); };
+G.antPorConfirmar = function(c, v){ var a = abre(c); return a ? porVer(a).filter(function(x){ return !G.antTratado(c, v, x); }) : []; };
+function riscosPorDecidir(a){ return lista(a, 'riscos').filter(function(r){ return !r.dec; }); }
+function equipPorDecidir(c, a){ return lista(a, 'equip').filter(function(e){ return !e.dec && !c.eqNaoExiste[e.tipo] && !c.equipamentos.some(function(x){ return x.tipoId === e.tipo; }); }); }
+
+/* o texto da NC vai para o cliente: sem referências a relatórios, auditorias ou visitas anteriores */
+var REF = /[úu]ltim[oa]s?\s+(?:relat|audit|visita)|(?:audit|relat[óo]rio|visita)[^\s.;]*\s+(?:de|em|do ano)\s+\d|\b(?:em|de|desde|dado de)\s+20\d\d\b|confirmar\s+(?:a\s+regulariza|se\s)|\bno excel\b/i;
+G.semReferencias = function(t){
+  t = String(t || '').replace(/^\s*[úu]ltimo relat[óo]rio\s*(?:\([^)]*\))?\s*[:.,-]\s*/i, '').replace(/^\s*(?:em\s+)?20\d\d\s*:\s*(?:(?:por corrigir|a melhorar(?:\s*\([^)]*\))?|conforme)\s*[.:]\s*)?/i, '')
+    .replace(/\s*\((?=[^)]*(?:[úu]ltimo relat|previst[ao]|prazo|dado de))[^)]*\)/gi, '').replace(/^\s*(?:n[ãa]o conforme|a melhorar|a corrigir)\s*[:.]\s*/i, '');
+  t = t.replace(/\s*\((?:a (?:melhorar|corrigir)|n[ãa]o conforme|conforme|por corrigir)(?:\s*,\s*(?:alta|m[ée]dia|baixa))?\)/gi, '');
+  t = t.replace(/\s*(?:\(\s*base 20\d\d\s*\)|[—-]\s*base 20\d\d)/gi, '').replace(/^\s*(?:n[ãa]o conforme|a melhorar|a corrigir|por corrigir) em 20\d\d\s*[—:,-]\s*/i, '').replace(/\s*-?\s*\b20\d\d:\s*(?:por corrigir|a melhorar)\b/gi, '').replace(/\s+[—–]\s+/g, ', ')
+    .replace(/\b(c)olaborador(es)?\b/gi, function(m, x, e){ return (x === 'C' ? 'T' : 't') + 'rabalhador' + (e || ''); }).replace(/\b(f)uncion[áa]rio(s)?\b/gi, function(m, x, e){ return (x === 'F' ? 'T' : 't') + 'rabalhador' + (e ? 'es' : ''); });
+  var fr = t.split(/(?<=[.;])\s+|\n+/).filter(function(x){ return x.trim() && !REF.test(x); });
+  t = fr.join(' ').replace(/\s+([.;,])/g, '$1').replace(/[;,]\s*$/, '.').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+};
+function textoDaNC(x){
+  var o = G.semReferencias(x.obs); if(o.length > 12) return o;
+  var i = String(x.item || '').replace(/\s+/g, ' ').replace(/\s+—\s+/g, ', ').replace(/[?.]\s*$/, ''), b = (x.est === 'NC' ? 'Requisito não cumprido: ' : 'Ponto a melhorar: ') + i;
+  b = G.semReferencias(b) || b;
+  return b.replace(/\.$/, '') + (o ? ' (' + o.replace(/\.$/, '') + ')' : '') + '.';
+}
+
+/* ---------- decisões, só com a visita aberta ---------- */
+function anular(c, v, x){
+  if(x.chave && x.decResp && v.respostas[x.chave] === x.decResp){ delete v.respostas[x.chave]; if(x.decResp === 'NC') G.removerNC(c, v, x.chave); }
+  if(x.ncId && !x.decResp) c.ncs = c.ncs.filter(function(n){ return n.id !== x.ncId; });
+  delete x.dec; delete x.decEm; delete x.decVis; delete x.ncId; delete x.decResp;
+}
+G.antDecidir = function(c, v, x, d){
+  if(!v || v.estado !== 'em curso') return false;
+  var antes = x.dec; if(antes){ if(x.decVis && x.decVis !== v.id) return false; anular(c, v, x); if(antes === d){ G.guardar(c); return true; } }
+  var k = x.chave ? tema(x.chave) : null, naCk = !!(k && k.it && v.pontos.temas[k.t.id] && !c.temasNA[k.t.id]);
+  if(d === 'mantem'){
+    var med = (x.med || []).slice();
+    if(naCk){
+      var ja = v.respostas[x.chave];
+      if(ja === 'NC'){ var n0 = G.ncPorChave(c, v, x.chave); x.ncId = n0 && n0.id; }
+      else {
+        if(v.auto) delete v.auto[x.chave];
+        if(k.it.tem){ c.tem = c.tem || {}; c.tem[k.it.tem] = 's'; }
+        v.respostas[x.chave] = 'NC'; x.decResp = 'NC';
+        var mr = {}, resto = [], cat = (k.it.medidas || []).map(function(m){ return G.norm(m); });
+        med.forEach(function(m){ var i = cat.indexOf(G.norm(m)); if(i >= 0) mr[i] = 'NC'; else resto.push(m); });
+        var n = G.criarNC(c, v, x.chave, { texto:textoDaNC(x), medida:'', medResp:mr, medidasSel:[], medidaExtra:resto.join('\n'), legal:k.it.legal || '', local:G.descrOrigem(c, { chave:x.chave }) });
+        G.recalcMedida(c, n); x.ncId = n.id;
+      }
+    } else {
+      var nl = { id:G.uid('nc_'), mt:'F', visId:v.id, chave:'', local:k ? k.t.nome : x.sec || '', texto:textoDaNC(x), medida:med.join('\n'), legal:'', prio:'P2', criada:v.data, prazo:G.maisMeses(v.data, G.mesesPrio('P2')), estado:'aberta', fotos:[], hist:[] };
+      c.ncs.push(nl); x.ncId = nl.id;
+    }
+  } else if(naCk && !v.respostas[x.chave]){ x.decResp = d === 'corrigido' ? 'C' : 'NA'; v.respostas[x.chave] = x.decResp; if(k.it.tem && d === 'corrigido'){ c.tem = c.tem || {}; c.tem[k.it.tem] = c.tem[k.it.tem] || 's'; } }
+  x.dec = d; x.decEm = v.data; x.decVis = v.id; G.guardar(c); return true;
+};
+/* riscos: passam para a avaliação por posto e ficam por validar (r.estimado), como os da base */
+G.antUsarRiscos = function(c, v, posto){
+  var a = abre(c), L = a && v ? riscosPorDecidir(a).filter(function(r){ return r.posto === posto; }) : []; if(!L.length) return 0;
+  var p = c.postos.filter(function(x){ return G.norm(x.nome) === G.norm(posto); })[0];
+  if(!p){ p = { id:G.uid('pst_'), nome:posto, seccaoId:c.seccoes[0].id, funcaoIds:[] }; c.postos.push(p); }
+  L.forEach(function(r){
+    var ja = c.riscos.some(function(x){ return x.alvoId === p.id && G.norm(x.perigo) === G.norm(r.perigo) && G.norm(x.risco) === G.norm(r.risco) && G.norm(x.atividade) === G.norm(r.atividade); });
+    if(!ja) c.riscos.push({ id:G.uid('rsc_'), eixo:'atividade', alvoId:p.id, atividade:r.atividade || '', perigoId:'', perigo:r.perigo, risco:r.risco, g:r.g, e:r.e, p:r.p, medidas:(r.med || []).slice(), epi:r.epi ? [r.epi] : [], estimado:true, antId:r.id });
+    r.dec = 'mantem'; r.decEm = v.data; r.decVis = v.id; });
+  c.eixoRiscos = 'atividade'; G.guardar(c); return L.length;
+};
+function achar(c, k, id){ return lista(c.anterior, k).filter(function(x){ return x.id === id; })[0]; }
+
+/* ---------- cartão (visita, passos 1 e 2, e resumo do cliente) ---------- */
+G.cartaoAnterior = function(c, v){
+  var a = abre(c); if(!a) return '';
+  var f = lista(a, 'fontes')[0] || {}, n = G.antPorConfirmar(c, v).length, r = riscosPorDecidir(a).length, q = equipPorDecidir(c, a).length;
+  var falta = [n ? pl(n, 'ponto', 'pontos') : '', r ? pl(r, 'risco', 'riscos') : '', q ? pl(q, 'equipamento', 'equipamentos') : ''].filter(Boolean);
+  return '<div class="card mv-bloco an-card"><div class="an-c"><div><b>Informação anterior' + (falta.length ? ', a confirmar' : ' confirmada') + '</b><span class="mini">' + (falta.length ? E(falta.join(' · ')) + ' · ' : '') + 'relatório de ' + E(dataFonte(f)) + '</span></div>' +
+    '<button class="btn sm' + (falta.length ? ' p' : '') + '" data-a="antAbrir" data-cli="' + E(c.id) + '">' + (v && falta.length ? 'Confirmar' : 'Ver') + '</button></div></div>';
+};
+/* dica junto a cada pergunta da checklist */
+G.dicaAnterior = function(c, k){
+  var a = c.anterior; if(!a || k.indexOf('tema:') !== 0) return '';
+  var x = lista(a, 'achados').filter(function(y){ return y.chave === k; })[0]; if(!x || x.est === 'I' && !x.obs) return '';
+  return '<div class="an-u">Conforme verificado na última visita: <b>' + E(EST[x.est][0].toLowerCase()) + '</b>' + (x.obs ? '. ' + E(x.obs) : '') + '</div>';
+};
+
+/* ---------- folha ---------- */
+var ab = 'pontos';
+function bts(id, k, dec, ops, on){ return '<div class="cnc">' + ops.map(function(o){ return '<button class="' + o[2] + (dec === o[0] ? ' on' : '') + '" data-an="' + k + '" data-id="' + E(id) + '" data-v="' + o[0] + '"' + (on ? '' : ' disabled') + '>' + o[1] + '</button>'; }).join('') + '</div>'; }
+function linhaPonto(c, a, v, x, ac){
+  var resp = !x.dec && v && x.chave ? v.respostas[x.chave] : '', de = lista(a, 'fontes').length > 1 ? 'Relatório de ' + dataFonte(fonte(a, x.f)) + '. ' : '';
+  return '<div class="an-l' + (ac && G.antTratado(c, v, x) ? ' fe' : '') + '"><span class="pill ' + EST[x.est][1] + '">' + EST[x.est][0] + '</span> <span class="mini">' + E([x.sec, x.sub].filter(Boolean).join(' · ')) + '</span><b>' + E(x.item) + '</b>' +
+    (de || x.obs ? '<div class="mini">' + E(de + (x.obs || '')) + '</div>' : '') + ((x.med || []).length ? '<details class="an-d"><summary>' + pl(x.med.length, 'medida proposta', 'medidas propostas') + '</summary><ul class="an-m">' + x.med.map(function(m){ return '<li>' + E(m) + '</li>'; }).join('') + '</ul></details>' : '') +
+    (ac ? resp ? '<div class="mini">Já respondido na checklist desta visita: ' + E(({ C:'conforme', NC:'não conforme', NA:'não aplicável', I:'informativo' })[resp] || resp) + '.</div>' : bts(x.id, 'ponto', x.dec, [['mantem', 'Mantém-se', 'NC'], ['corrigido', 'Corrigido', 'C'], ['nao', 'Não se aplica', 'NA']], !!v) : '') + '</div>';
+}
+function corpoPontos(c, a, v){
+  var P = porVer(a), R = lista(a, 'achados').filter(function(x){ return P.indexOf(x) < 0; });
+  var ord = { NC:0, AM:1, O:2 }; P = P.slice().sort(function(x, y){ return ord[x.est] - ord[y.est]; });
+  return (P.length ? P.map(function(x){ return linhaPonto(c, a, v, x, true); }).join('') : '<p class="mini">O relatório não tem pontos por corrigir ou a melhorar.</p>') +
+    ['C', 'I', 'NA'].map(function(e){ var L = R.filter(function(x){ return x.est === e; }); return L.length ? '<details class="an-d"><summary>' + EST[e][0] + ' (' + L.length + ')</summary>' + L.map(function(x){ return linhaPonto(c, a, v, x, false); }).join('') + '</details>' : ''; }).join('');
+}
+function corpoRiscos(c, a, v){
+  var L = lista(a, 'riscos'), ps = []; L.forEach(function(r){ if(ps.indexOf(r.posto) < 0) ps.push(r.posto); });
+  if(!L.length) return '<p class="mini">Sem avaliação de riscos no relatório lido.</p>';
+  return '<p class="mini" style="margin-top:0">Os valores são os do relatório. Ao usar um posto, os riscos entram na avaliação do cliente por validar.' + (c.riscos.length ? ' Este cliente já tem ' + pl(c.riscos.length, 'risco avaliado', 'riscos avaliados') + ': vê se não ficam em duplicado.' : '') + '</p>' +
+    ps.map(function(p){ var R = L.filter(function(r){ return r.posto === p; }), f = R.filter(function(r){ return !r.dec; }).length, us = R.some(function(r){ return r.dec === 'mantem'; });
+      return '<details class="an-d" data-p="' + E(p) + '"><summary><span style="flex:1;min-width:0">' + E(p) + '</span><span class="pill ' + (f ? '' : 'ok') + '">' + (f ? pl(f, 'risco', 'riscos') : us ? 'na avaliação' : 'visto') + '</span></summary>' +
+        (f ? '<button class="btn sm p" data-an="posto" data-v="' + E(p) + '"' + (v ? '' : ' disabled') + '>Usar na avaliação (' + f + ')</button>' : '') +
+        R.map(function(r){ var gp = G.gp(r), nv = G.nivel(gp);
+          return '<div class="an-l' + (r.dec ? ' fe' : '') + '"><span class="nivel" style="--c:' + nv.c + '">' + (gp === '' ? E(r.nota || 'Por avaliar') : E(nv.n) + ' · ' + String(gp).replace('.', ',')) + '</span>' + (gp === '' ? '' : ' <span class="mini">G ' + r.g + ' · E ' + String(r.e).replace('.', ',') + ' · P ' + String(r.p).replace('.', ',') + '</span>') +
+            '<b>' + E(r.risco) + '</b><div class="mini">' + E([r.atividade, r.perigo].filter(Boolean).join(' · ')) + '</div>' + (r.dec === 'mantem' ? '' : bts(r.id, 'risco', r.dec, [['nao', 'Já não se aplica', 'NA']], !!v)) + '</div>'; }).join('') + '</details>'; }).join('');
+}
+var CAMPOS = [['interlocutor', 'Interlocutor'], ['ntrab', 'N.º de trabalhadores'], ['cae', 'CAE'], ['morada', 'Morada'], ['cp', 'Código postal e localidade']];
+function corpoDados(c, a, v){
+  var id = a.ident || {}, h = '';
+  var D = CAMPOS.filter(function(k){ return id[k[0]]; });
+  if(D.length) h += '<h3>Identificação no relatório</h3>' + D.map(function(k){ var tem = c[k[0]], ig = G.norm(tem || '') === G.norm(id[k[0]]);
+    return '<div class="an-l"><span class="mini">' + k[1] + '</span><b>' + E(id[k[0]]) + '</b>' + (tem ? '<div class="mini">' + (ig ? 'Igual ao que está na app.' : 'Na app: ' + E(tem) + '. Fica o da app.') + '</div>' : k[0] === 'cp' ? '' : '<button class="btn sm" data-an="campo" data-v="' + k[0] + '" style="margin-top:8px">Usar na ficha</button>') + '</div>'; }).join('') + (id.setor ? '<p class="mini">Setor indicado: ' + E(id.setor) + '</p>' : '');
+  var Q = lista(a, 'equip');
+  if(Q.length) h += '<h3>Equipamentos referidos no relatório</h3><p class="mini">Reconhecidos pelo texto, sem marca, modelo nem quantidade.</p>' + Q.map(function(e){ var ja = c.equipamentos.some(function(x){ return x.tipoId === e.tipo; }), d = e.dec || (ja ? 'sim' : c.eqNaoExiste[e.tipo] ? 'nao' : '');
+    return '<div class="an-l' + (d ? ' fe' : '') + '"><b>' + E(e.nome) + '</b><div class="mini">«' + E(e.ref) + '»</div>' + bts(e.id, 'equip', d, [['sim', 'Existe', 'C'], ['nao', 'Não existe', 'NA']], !!v && !ja) + '</div>'; }).join('');
+  h += '<h3>Origem</h3>' + lista(a, 'fontes').map(function(f){ return '<div class="an-l"><b>' + E(f.ficheiro) + '</b><div class="mini">' + E([dataFonte(f), f.tecnico ? 'Técnico: ' + f.tecnico : ''].filter(Boolean).join(' · ')) + '</div></div>'; }).join('');
+  if(lista(a, 'avisos').length) h += '<h3>A ter em conta</h3><ul class="an-m">' + a.avisos.map(function(x){ return '<li>' + E(x) + '</li>'; }).join('') + '</ul>';
+  if(lista(a, 'notas').length) h += '<h3>Notas do relatório</h3>' + a.notas.map(function(x){ return '<p class="mini" style="white-space:pre-line">' + E(x) + '</p>'; }).join('');
+  return h;
+}
+function corpo(c){
+  var a = c.anterior, v = visita(c), T = [['pontos', 'Pontos', G.antPorConfirmar(c, v).length], ['riscos', 'Riscos', riscosPorDecidir(a).length], ['dados', 'Dados', equipPorDecidir(c, a).length]];
+  return '<div class="seg" style="margin-bottom:12px">' + T.map(function(t){ return '<button data-an="aba" data-v="' + t[0] + '" class="' + (ab === t[0] ? 'on' : '') + '">' + t[1] + (t[2] ? ' (' + t[2] + ')' : '') + '</button>'; }).join('') + '</div>' +
+    (v ? '' : '<p class="mini">Só para consulta. As decisões tomam-se no local, com a visita aberta.</p>') + (ab === 'riscos' ? corpoRiscos : ab === 'dados' ? corpoDados : corpoPontos)(c, a, v);
+}
+G.abrirAnterior = function(c, aba){
+  if(!abre(c)) return; ab = aba || 'pontos'; var id = c.id;
+  G.folha({ titulo:'Informação anterior, a confirmar', larga:true, corpo:'<div id="an-x">' + corpo(c) + '</div>', rodape:'<span style="flex:1"></span><button class="btn p" data-a="fecharFolha">Fechar</button>',
+    aoAbrir:function(el){
+      var cx = el.querySelector('#an-x'), cp = el.querySelector('.corpo');
+      cx.addEventListener('click', function(ev){
+        var b = ev.target.closest('[data-an]'); if(!b || b.disabled) return;
+        var cc = G.cli(id), v = visita(cc), k = b.getAttribute('data-an'), val = b.getAttribute('data-v'), oid = b.getAttribute('data-id'), x, topo = cp ? cp.scrollTop : 0;
+        if(k === 'aba'){ ab = val; topo = 0; }
+        else if(k === 'campo'){ if(!cc[val]){ cc[val] = cc.anterior.ident[val]; G.guardar(cc); } }
+        else if(!v) return;
+        else if(k === 'ponto'){ x = achar(cc, 'achados', oid); if(x && !G.antDecidir(cc, v, x, val)) G.toast('Já decidido noutra visita'); }
+        else if(k === 'posto'){ x = G.antUsarRiscos(cc, v, val); G.toast(pl(x, 'risco na avaliação, por validar', 'riscos na avaliação, por validar')); }
+        else if(k === 'risco'){ x = achar(cc, 'riscos', oid); if(x){ if(x.dec){ delete x.dec; delete x.decEm; delete x.decVis; } else { x.dec = 'nao'; x.decEm = v.data; x.decVis = v.id; } G.guardar(cc); } }
+        else if(k === 'equip'){ x = achar(cc, 'equip', oid); if(x){ if(x.dec === val){ delete x.dec; if(val === 'nao') delete cc.eqNaoExiste[x.tipo]; } else { x.dec = val; if(val === 'sim') G.addEquip(cc, x.tipo, {}); else cc.eqNaoExiste[x.tipo] = true; } G.guardar(cc); } }
+        var ab0 = Array.prototype.map.call(cx.querySelectorAll('details[open][data-p]'), function(d){ return d.getAttribute('data-p'); });
+        cx.innerHTML = corpo(cc);
+        Array.prototype.forEach.call(cx.querySelectorAll('details[data-p]'), function(d){ if(ab0.indexOf(d.getAttribute('data-p')) >= 0) d.open = true; });
+        if(cp) cp.scrollTop = topo;
+      });
+    }, aoFechar:function(){ G.render(); } });
+};
+G.A.antAbrir = function(el){ var c = G.cli(el.getAttribute('data-cli')); if(c) G.abrirAnterior(c); };
+
+/* ---------- onde aparece ---------- */
+var pano0 = G.subPanorama;
+G.subPanorama = function(c){ return G.cartaoAnterior(c, visita(c)) + pano0(c); };
+/* antes de concluir a visita: lembra o que ficou por confirmar (não impede) */
+var pontos0 = G.pontosVisita;
+if(pontos0) G.pontosVisita = function(c, v){
+  var P = pontos0.apply(this, arguments), n = v && v.estado === 'em curso' ? G.antPorConfirmar(c, v).length : 0;
+  if(n) P.push({ t:'Informação anterior: ' + pl(n, 'ponto por confirmar (não vai no relatório)', 'pontos por confirmar (não vão no relatório)'), ir:function(){ G.abrirAnterior(c); } });
+  return P;
+};
+/* ficha de preparação, para uso do técnico */
+var prep0 = G.fichaPreparacao;
+G.fichaPreparacao = function(c, v){
+  var h = prep0.apply(this, arguments), a = abre(c); if(!a) return h;
+  var P = porVer(a).filter(function(x){ return x.est !== 'O' && !x.dec; }).sort(function(x, y){ return (x.est === 'NC' ? 0 : 1) - (y.est === 'NC' ? 0 : 1); }), i = h.indexOf('<h2>Admitidos sem');
+  var R = lista(a, 'riscos'), gr = R.filter(function(r){ var g = G.gp(r); return g !== '' && g >= 200; });
+  var t = '<h2>Conforme verificado na última visita, a confirmar (' + P.length + ')</h2>' +
+    (P.length ? '<table><tr><th style="width:13%">Situação</th><th>Ponto</th><th>Observação</th><th style="width:120px">No local</th></tr>' + P.map(function(x){ return '<tr><td>' + E(EST[x.est][0]) + '</td><td>' + E(x.item) + '</td><td>' + E(x.obs || (x.med || [])[0] || '') + '</td><td>☐ Mantém-se ☐ Corrigido</td></tr>'; }).join('') + '</table>' : '<p class="mini">Nada a assinalar.</p>') +
+    (gr.length ? '<h2>Riscos de nível Alto ou superior, a rever (' + gr.length + ')</h2><table><tr><th>Posto</th><th>Perigo</th><th>Risco</th><th style="width:16%">Nível</th></tr>' + gr.map(function(r){ var g = G.gp(r); return '<tr><td>' + E(r.posto) + '</td><td>' + E(r.perigo) + '</td><td>' + E(r.risco) + '</td><td>' + E(G.nivel(g).n) + ' (' + String(g).replace('.', ',') + ')</td></tr>'; }).join('') + '</table>' : '');
+  return i < 0 ? h : h.slice(0, i) + t + h.slice(i);
+};
+
+/* ---------- importar ---------- */
+/* junta por id: uma decisão já tomada fica; nada fora de c.anterior muda */
+G.juntarAnterior = function(c, nv){
+  var a = c.anterior; if(!a){ c.anterior = nv; return; }
+  ['achados', 'riscos', 'equip'].forEach(function(k){ var V = {}; lista(a, k).forEach(function(x){ V[x.id] = x; });
+    nv[k] = lista(nv, k).map(function(x){ var o = V[x.id]; delete V[x.id]; if(!o || !o.dec) return x; ['dec', 'decEm', 'decVis', 'ncId', 'decResp'].forEach(function(d){ if(o[d] != null) x[d] = o[d]; }); return x; })
+      .concat(Object.keys(V).map(function(i){ return V[i]; }).filter(function(x){ return x.dec; })); });
+  c.anterior = nv;
+};
+var imp0 = G.importarFicheiro;
+G.importarFicheiro = function(txt){
+  var o = null; try{ o = JSON.parse(txt); }catch(e){ return imp0.apply(this, arguments); }
+  if(!o || o._formato !== 'gliese.one.anterior') return imp0.apply(this, arguments);
+  var r = { clientes:0, novos:0, atual:0, iguais:0, anterior:true, falta:[] };
+  (o.clientes || []).forEach(function(x){
+    var nif = String(x.nif || '').replace(/\D/g, ''), c = G.cli(x.id), L;
+    if(!c && nif){ L = G.D.clientes.filter(function(y){ return String(y.nif || '').replace(/\D/g, '') === nif && G.norm(y.estab || '') === G.norm(x.estab || ''); }); if(L.length === 1) c = L[0]; }
+    if(!c || !x.anterior){ r.falta.push([x.nome, x.estab].filter(Boolean).join(' · ')); return; }
+    var antes = JSON.stringify(c.anterior || null), nv = JSON.parse(JSON.stringify(x.anterior));
+    if(c.anterior) G.guardarVersao(c, 'antes de importar');
+    G.juntarAnterior(c, nv);
+    if(JSON.stringify(c.anterior) === antes){ r.iguais++; return; }
+    G.guardar(c); r.clientes++; });
+  return Promise.resolve(r);
 };
 })();
 /* ============================================================

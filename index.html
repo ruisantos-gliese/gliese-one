@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.68.0;nome=Gliese One">
-<title>Gliese One v0.68.0</title>
+<meta name="gliese-app" content="id=one;versao=0.69.0;nome=Gliese One">
+<title>Gliese One v0.69.0</title>
 <!--
-  Gliese One v0.68.0 · 28/12/2026
+  Gliese One v0.69.0 · 28/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1156,6 +1156,13 @@ body.modo-visita #main{margin-left:auto!important;margin-right:auto;max-width:92
 .ou-l .tx span{white-space:normal}
 .ou-l:disabled{opacity:.55;cursor:default}
 .ou-l .chev{font-size:20px;color:#8e8e93;display:flex}
+/* v0.69: vários espaços por grupo e equipamento novo na visita */
+.pe .chips{margin-top:6px} .pe .chip{min-height:36px;white-space:normal;text-align:left} .pe-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px} .pe-r .mini{flex:1;min-width:170px;margin:0}
+.pe > span:first-child,.en-f > span:first-child{font-size:12px;font-weight:600;color:var(--tx3)} .en-novo{width:100%;margin-bottom:18px;justify-content:flex-start;text-align:left;min-height:52px} .en-novo small{display:block;font-weight:400;color:var(--tx3)}
+.en-l{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px} .en-l .chip{min-height:36px;white-space:normal;text-align:left} .en-f{margin-top:14px} .en-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.en-im{position:relative;min-width:88px;min-height:88px} .en-im img{width:88px;height:88px;object-fit:cover;border-radius:10px;display:block} .en-im .ic-x{left:auto;right:0} .en-im .ic-x svg{background:#fff}
+@media (pointer:coarse){.pe .chip,.en-l .chip{min-height:42px;padding:8px 14px} .en-bt .btn{min-height:44px}}
+
 </style>
 </head>
 <body>
@@ -1187,7 +1194,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.68.0';
+G.VERSAO = '0.69.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -1371,7 +1378,7 @@ G.guardarDefs = function(){ return G.db.gravar('meta', { id:'defs', v:G.D.defs }
 G.apagarCliente = async function(id){
   var c = G.cli(id); if(!c) return;
   delete pend[id];
-  var fotos = []; c.ncs.forEach(function(n){ fotos = fotos.concat(n.fotos || []); });
+  var fotos = G.fotosDoCliente(c);
   /* v0.58: fica uma versão guardada; as fotografias só saem quando essa versão expirar */
   if(await G.guardarVersao(c, 'antes de apagar', { fotos:fotos })) fotos = [];
   for(var i = 0; i < fotos.length; i++){ try{ await G.db.apagar('fotos', fotos[i]); }catch(e){ G.err(e, 'apagar.foto'); } }
@@ -2162,7 +2169,7 @@ G.importarDossierRST = function(dos, alvo){
   ((dos.ipar && dos.ipar.postos) || []).forEach(function(p){
     var nm = p.nome || p.cod || 'Posto', ja = c.postos.filter(function(x){ return G.norm(x.nome) === G.norm(nm); })[0];
     var np = ja || { id:G.uid('pst_'), nome:nm, seccaoId:sec(p.seccao), funcaoIds:[], origemId:p.id };
-    if(ja){ ja.seccaoId = sec(p.seccao); ja.origemId = p.id; } else c.postos.push(np); postoMap[p.id] = np.id;
+    if(ja){ if(p.seccao || !(ja.seccaoIds || []).length) G.porEspacos(c, ja, [sec(p.seccao)].concat(ja.seccaoIds || [])); ja.origemId = p.id; } else c.postos.push(np); postoMap[p.id] = np.id;
     if((p.linhas || []).some(function(l){ return /ar livre|exterior|intemp[ée]rie|radia[çc][ãa]o solar/i.test((l.atividade || '') + ' ' + (l.perigo || '')); })) np.exterior = true;
     (p.linhas || []).forEach(function(l){
       c.riscos.push({ id:G.uid('rsc_'), eixo:'atividade', alvoId:np.id, atividade:l.atividade || '', perigoId:'', perigo:l.perigo || '', risco:l.risco || '', g:Number(l.g) || '', e:Number(l.e) || '', p:Number(l.p) || '', medidas:String(l.medidas || '').split(/\s*;\s*/).filter(Boolean), epi:[] });
@@ -2217,7 +2224,7 @@ G.importarFicheiro = function(txt){
 G.exportarTudo = async function(soCliente){
   var cls = soCliente ? [soCliente] : G.D.clientes;
   var fotos = {}; var ids = [];
-  cls.forEach(function(c){ c.ncs.forEach(function(n){ ids = ids.concat(n.fotos || []); }); (c.plantas || []).forEach(function(pl){ if(pl.img) ids.push(pl.img); }); if(c.plantDesigner && c.plantDesigner.pacote) ids.push('plpd_' + c.id); });
+  cls.forEach(function(c){ ids = ids.concat(G.fotosDoCliente(c)); (c.plantas || []).forEach(function(pl){ if(pl.img) ids.push(pl.img); }); if(c.plantDesigner && c.plantDesigner.pacote) ids.push('plpd_' + c.id); });
   for(var i = 0; i < ids.length; i++){ fotos[ids[i]] = await G.foto(ids[i]); }
   return JSON.stringify({ _formato:'gliese.one', _versao:1, _app:'Gliese One ' + G.VERSAO, _gerado:new Date().toISOString(), clientes:cls, fotos:fotos });
 };
@@ -3039,7 +3046,7 @@ function subOrg(c){
     (c.postos.length ? '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">' + c.postos.map(function(p){
       var nt = trab.filter(function(t){ return t.postoId === p.id; }).length;
       return '<div class="card" style="margin:0"><div style="display:flex;gap:8px;align-items:center"><input class="inp" style="flex:1;margin:0;font-weight:600" type="text" data-l="postos" data-id="' + p.id + '" data-k="nome" value="' + E(p.nome) + '"><button class="btn l sm" data-a="delOrg" data-t="postos" data-id="' + p.id + '" aria-label="Apagar">' + I('lixo') + '</button></div>' +
-        '<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><select class="inp" style="flex:1;margin:0" data-l="postos" data-id="' + p.id + '" data-k="seccaoId">' + opts(secs, p.seccaoId) + '</select><span class="pill">' + nt + ' trab.</span></div>' +
+        '<div style="margin:8px 0"><span class="pill">' + nt + ' trab.</span></div><div style="margin:8px 0">' + G.escolherEspacos(c, p) + '</div>' +
         '<div style="margin:0 0 8px"><button class="chip' + (G.postoExterior(p) ? ' on' : '') + '" data-a="togExt" data-id="' + p.id + '" title="Trabalham no exterior, expostos a intempéries? Abre as perguntas e os perigos do trabalho no exterior.">' + I('sol') + 'Trabalho no exterior (intempéries)</button></div>' +
         (G.ATIV_POR_ID && p.cat && G.ATIV_POR_ID[p.cat] ? '<div class="mini" style="margin-bottom:4px">Categoria: ' + E(G.ATIV_POR_ID[p.cat].n) + '</div>' : '') + (funcs.length ? '<div class="mini" style="margin-bottom:4px">Funções neste posto</div><div class="chips">' + funcs.map(function(f){ var on = (p.funcaoIds || []).indexOf(f.id) >= 0;
           return '<button class="chip' + (on ? ' on' : '') + '" data-a="togFun" data-id="' + p.id + '" data-f="' + f.id + '">' + E(f.nome) + '</button>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div>' : '<div class="lista"><div class="vazio">Sem postos de trabalho.</div></div>') +
@@ -3068,13 +3075,13 @@ G.A.delOrg = function(el){
   var c = G.cli(), t = el.getAttribute('data-t'), id = el.getAttribute('data-id');
   c[t] = c[t].filter(function(x){ return x.id !== id; });
   /* nada fica a apontar para o que se apagou */
-  if(t === 'seccoes'){ var g = c.seccoes[0].id; c.postos.forEach(function(p){ if(p.seccaoId === id) p.seccaoId = g; }); c.equipamentos.forEach(function(e){ if(e.seccaoId === id) e.seccaoId = g; }); }
+  if(t === 'seccoes'){ var g = c.seccoes[0].id; c.postos.forEach(function(p){ G.tirarEspaco(c, p, id); }); c.equipamentos.forEach(function(e){ if(e.seccaoId === id) e.seccaoId = g; }); }
   if(t === 'postos'){ c.trabalhadores.forEach(function(x){ if(x.postoId === id) x.postoId = ''; }); c.equipamentos.forEach(function(x){ if(x.postoId === id) x.postoId = ''; }); c.riscos = c.riscos.filter(function(r){ return !(r.eixo === 'atividade' && r.alvoId === id); }); (c.grupos || []).forEach(function(g){ g.postoIds = (g.postoIds || []).filter(function(x){ return x !== id; }); }); }
   if(t === 'funcoes'){ c.trabalhadores.forEach(function(x){ if(x.funcaoId === id) x.funcaoId = ''; }); c.postos.forEach(function(p){ p.funcaoIds = (p.funcaoIds || []).filter(function(f){ return f !== id; }); }); c.riscos = c.riscos.filter(function(r){ return !(r.eixo === 'funcao' && r.alvoId === id); }); (c.grupos || []).forEach(function(g){ g.funcaoIds = (g.funcaoIds || []).filter(function(x){ return x !== id; }); }); }
   G.guardar(c); G.render();
 };
 G.A.csvTrab = function(){ var c = G.cli();
-  var L = [['Nome', 'N.º', 'Função', 'Posto', 'Secção']].concat(c.trabalhadores.map(function(t){ var p = c.postos.filter(function(x){ return x.id === t.postoId; })[0]; return [t.nome, t.numero, nomeDe(c.funcoes, t.funcaoId) || t.funcaoTxt || '', p ? p.nome : '', p ? nomeDe(c.seccoes, p.seccaoId) : '']; }));
+  var L = [['Nome', 'N.º', 'Função', 'Posto', 'Secção']].concat(c.trabalhadores.map(function(t){ var p = c.postos.filter(function(x){ return x.id === t.postoId; })[0]; return [t.nome, t.numero, nomeDe(c.funcoes, t.funcaoId) || t.funcaoTxt || '', p ? p.nome : '', p ? G.nomeEspacos(c, p) : '']; }));
   G.descarregar('Trabalhadores_' + G.slug(c.nome) + '_' + G.hoje() + '.csv', G.csv(L), 'text/csv'); };
 
 /* ---------- equipamentos e máquinas ---------- */
@@ -3094,19 +3101,25 @@ function subEquip(c){
   return html;
 }
 G.A.desmarcarNx = function(el){ var c = G.cli(); delete c.eqNaoExiste[el.getAttribute('data-t')]; G.guardar(c); G.render(); };
-/* escolher tipo: grelha de famílias e tipos, com os sugeridos pelo setor primeiro */
-G.escolherTipo = function(c, cb){
+/* escolher tipo: grelha de famílias e tipos, com os sugeridos pelo setor primeiro.
+   v0.69: com o.novo (na visita), o que não consta da lista abre o formulário curto, e a procura mostra também os que o cliente já tem */
+G.escolherTipo = function(c, cb, o){
+  o = o || {};
   var sug = G.tiposSetor(c.setor).filter(function(t){ return !c.equipamentos.some(function(e){ return e.tipoId === t.id; }); });
   function grelha(lista){ return '<div class="icones">' + lista.map(function(t){ return '<button class="ic" data-tipo="' + t.id + '"><span class="bola"><svg class="i" viewBox="0 0 24 24">' + G.iconFam(t.f) + '</svg></span><b>' + E(t.n) + '</b></button>'; }).join('') + '</div>'; }
-  var corpo = '<div class="procura" style="margin-bottom:12px">' + I('procura') + '<input id="ftipo" placeholder="Procurar tipo de equipamento"></div><div id="ltipos">' +
+  function outro(q){ return o.novo ? '<button class="btn en-novo" data-tipo="">' + I('mais') + '<span>' + (q ? 'Novo: «' + E(q) + '»' : 'Equipamento novo') + '<small>Não consta da lista</small></span></button>' : '<div class="icones"><button class="ic add" data-tipo=""><span class="bola">' + I('mais') + '</span><b>Outro equipamento</b></button></div>'; }
+  function meus(q){ var l = o.abrir ? c.equipamentos.filter(function(e){ return G.norm(e.nome).indexOf(q) >= 0; }) : []; return l.length ? '<h3 style="margin-top:0">Já neste cliente</h3><div class="icones">' + l.map(function(e){ return '<button class="ic" data-eq="' + e.id + '"><span class="bola"><svg class="i" viewBox="0 0 24 24">' + G.iconTipo(e.tipoId) + '</svg></span><b>' + E(e.nome) + '</b></button>'; }).join('') + '</div><h3>Da lista</h3>' : ''; }
+  var todos = (o.novo ? outro('') : '') +
     (sug.length ? '<h3 style="margin-top:0">Habituais neste setor</h3>' + grelha(sug.slice(0, 12)) : '') +
     G.CAT.familias.map(function(f){ var ts = G.CAT.tipos.filter(function(t){ return t.f === f[0]; }); return ts.length ? '<h3>' + E(f[1]) + '</h3>' + grelha(ts) : ''; }).join('') +
-    '<h3>Outro</h3><div class="icones"><button class="ic add" data-tipo=""><span class="bola">' + I('mais') + '</span><b>Outro equipamento</b></button></div></div>';
-  G.folha({ titulo:'Tipo de equipamento', corpo:corpo, larga:true, aoAbrir:function(el){
-    el.addEventListener('click', function(ev){ var b = ev.target.closest('[data-tipo]'); if(!b) return; G.fecharFolha(); cb(b.getAttribute('data-tipo')); });
-    el.querySelector('#ftipo').addEventListener('input', function(ev){ var q = G.norm(ev.target.value);
+    (o.novo ? '' : '<h3>Outro</h3>' + outro(''));
+  var corpo = '<div class="procura" style="margin-bottom:12px">' + I('procura') + '<input id="ftipo" placeholder="' + (o.novo ? 'Procurar equipamento' : 'Procurar tipo de equipamento') + '"></div><div id="ltipos">' + todos + '</div>';
+  G.folha({ titulo:o.novo ? 'Adicionar equipamento' : 'Tipo de equipamento', corpo:corpo, larga:true, aoAbrir:function(el){
+    el.addEventListener('click', function(ev){ var b = ev.target.closest('[data-tipo],[data-eq]'); if(!b) return; var q = el.querySelector('#ftipo').value.trim(), t = b.getAttribute('data-tipo'); G.fecharFolha();
+      if(b.hasAttribute('data-eq')) o.abrir(c.equipamentos.filter(function(e){ return e.id === b.getAttribute('data-eq'); })[0]); else if(!t && o.novo) o.novo(q); else cb(t); });
+    el.querySelector('#ftipo').addEventListener('input', function(ev){ var q = G.norm(ev.target.value).trim();
       var ts = G.CAT.tipos.filter(function(t){ return G.norm(t.n).indexOf(q) >= 0; });
-      el.querySelector('#ltipos').innerHTML = q ? grelha(ts) + '<div class="icones" style="margin-top:12px"><button class="ic add" data-tipo=""><span class="bola">' + I('mais') + '</span><b>Outro equipamento</b></button></div>' : corpo; });
+      el.querySelector('#ltipos').innerHTML = q ? meus(q) + (ts.length ? grelha(ts) : '') + '<div style="margin-top:12px">' + outro(ev.target.value.trim()) + '</div>' : todos; });
   } });
 };
 G.A.addEquip = function(){ var c = G.cli(); G.escolherTipo(c, function(tid){ var e = G.addEquip(c, tid); G.render(); G.fichaEquip(c, e); }); };
@@ -3129,10 +3142,10 @@ G.fichaEquip = function(c, e, aoFechar){
     '<label class="f">Última manutenção / inspeção<input type="date" data-l="equipamentos" data-id="' + e.id + '" data-k="ultManut" value="' + E(e.ultManut || '') + '"></label>' +
     '<label class="f">Próxima verificação' + (e.proxVerif && e.proxVerif < G.hoje() ? ' <span class="pill ko">em atraso</span>' : '') + '<input type="date" data-l="equipamentos" data-id="' + e.id + '" data-k="proxVerif" value="' + E(e.proxVerif || '') + '"></label>' +
     '<label class="f">Manual em português<select data-l="equipamentos" data-id="' + e.id + '" data-k="manual">' + opts([['sim', 'Sim'], ['nao', 'Não'], ['?', 'Por confirmar']], e.manual, '—') + '</select></label></div>' +
-    '<label class="f" style="margin-top:10px">Observações<textarea data-l="equipamentos" data-id="' + e.id + '" data-k="obs">' + E(e.obs || '') + '</textarea></label>';
+    '<label class="f" style="margin-top:10px">Observações<textarea data-l="equipamentos" data-id="' + e.id + '" data-k="obs">' + E(e.obs || '') + '</textarea></label>' + G.blocoFotosEquip(e);
   G.folha({ titulo:'Equipamento', corpo:corpo, rodape:'<button class="btn r" id="eq-del">' + I('lixo') + 'Retirar</button><span style="flex:1"></span><button class="btn p" data-a="fecharFolha">Feito</button>',
     aoFechar:aoFechar || function(){ G.render(); },
-    aoAbrir:function(el){ el.querySelector('#eq-del').onclick = function(){ G.retirarEquip(c, e.id, c.visitas.filter(function(x){ return x.id === G.est.vis && x.estado === 'em curso'; })[0]); G.fecharFolha(); }; } });
+    aoAbrir:function(el){ G.ligarFotosEquip(el, c.id, e.id); el.querySelector('#eq-del').onclick = function(){ G.retirarEquip(c, e.id, c.visitas.filter(function(x){ return x.id === G.est.vis && x.estado === 'em curso'; })[0]); G.fecharFolha(); }; } });
 };
 /* v0.59: retirar diretamente na lista, sem abrir, com «Anular». Leva as respostas e as NC desta visita e os
    riscos da máquina; se era o último do tipo, o tipo fica como não existente e deixa de ser sugerido */
@@ -3426,11 +3439,11 @@ function linhaItem(c, p, x){
 function cardPosto(c, p, filtro){
   var L = itensPosto(c, p), todos = []; L.forEach(function(x){ todos = todos.concat(x.rs); });
   var V = filtro && filtro !== 'todos' ? L.filter(function(x){ return x.t === filtro; }) : L;
-  var nv = maxNivel(todos), sec = (c.seccoes || []).filter(function(x){ return x.id === p.seccaoId; })[0];
+  var nv = maxNivel(todos), sec = G.espacosDoPosto(c, p).filter(function(x){ return !x.geral; }).map(function(x){ return x.nome; }).join(', ');
   var h = V.map(function(x){ return linhaItem(c, p, x); }).join('');
   if(!h) h = '<p class="mini" style="margin:6px 0">' + (filtro && filtro !== 'todos' ? 'Nada deste tipo neste posto.' : 'Sem riscos. Toca em «Perigo» para juntar os que este posto tem.') + '</p>';
   if(L.some(function(x){ return x.herd; })) h += '<p class="mini rk-nota">Os riscos da atividade e os gerais são partilhados: alterar um muda-o em todos os postos ligados.</p>';
-  return '<div class="card rk-card"><div class="rk-card-h"><div style="flex:1;min-width:180px"><b>' + E(p.nome) + '</b>' + (sec && !sec.geral ? '<div class="mini">' + E(sec.nome) + '</div>' : '') + '</div>' +
+  return '<div class="card rk-card"><div class="rk-card-h"><div style="flex:1;min-width:180px"><b>' + E(p.nome) + '</b>' + (sec ? '<div class="mini">' + E(sec) + '</div>' : '') + '</div>' +
     (todos.length ? '<span class="rk-cont">' + G.contadoresRiscos(todos) + '</span>' : '<span class="mini">sem riscos avaliados</span>') +
     (c.postos.length > 1 || todos.length ? '<button class="btn sm" data-a="mesmosRiscos" data-p="' + p.id + '" title="Dar estes riscos a outros postos que fazem o mesmo">' + I('mais') + 'Noutros postos</button>' : '') +
     '<button class="btn sm" data-a="addRisco" data-eixo="atividade" data-alvo="' + p.id + '">' + I('mais') + 'Perigo</button></div>' + linhaLigados(c, p) + h + '</div>';
@@ -5357,7 +5370,10 @@ G.A.existeTipo = function(el){
       f.querySelector('#ex-s').onclick = function(){ var e = G.addEquip(c, t.id, { qtd:Number(f.querySelector('#ex-q').value) || 1 }); G.fecharFolha(); aberto = { tipo:'eq', id:e.id }; abrirPerguntas(c, v, e.nome); };
     } });
 };
-G.A.addEquipVisita = function(){ var cv = curCV(); G.escolherTipo(cv[0], function(tid){ var e = G.addEquip(cv[0], tid); aberto = { tipo:'eq', id:e.id }; abrirPerguntas(cv[0], cv[1], e.nome); }); };
+/* v0.69: o que não consta da lista pede só nome, fotografia e descrição; fica nos equipamentos do cliente e as perguntas respondem-se quando se quiser */
+G.A.addEquipVisita = function(){ var cv = curCV(), c = cv[0], v = cv[1];
+  function abrir(e){ if(!e) return; aberto = { tipo:'eq', id:e.id }; abrirPerguntas(c, v, e.nome); }
+  G.escolherTipo(c, function(tid){ abrir(G.addEquip(c, tid)); }, { abrir:abrir, novo:function(nome){ G.equipNovo(c, nome, { abrir:abrir, gravado:function(e){ G.render(); G.toast('Gravado nos equipamentos do cliente'); } }); } }); };
 
 /* ---------- respostas e NC ---------- */
 G.A.resp = function(el){
@@ -7319,7 +7335,8 @@ G.receberPlantas = async function(c, j){
       var best = null, ba = 9; pl.areas.forEach(function(a){ if(!a.secId || !dentro([pin.x, pin.y], a.poly)) return; var s = areaPoly(a.poly); if(s < ba){ ba = s; best = a; } });
       if(!best) return;
       var o = pin.tipo === 'posto' ? porId(c.postos, pin.ref) : porId(c.equipamentos, pin.ref);
-      if(o && o.seccaoId !== best.secId && !(pin.tipo === 'maquina' && o.postoId)){ o.seccaoId = best.secId; r.setor++; }
+      if(o && pin.tipo === 'posto'){ if(!G.postoNoEspaco(c, o, best.secId)){ G.porEspacos(c, o, [best.secId].concat(o.seccaoIds || [])); r.setor++; } }   /* v0.69: já trabalha nesse espaço, fica como está */
+      else if(o && o.seccaoId !== best.secId && !o.postoId){ o.seccaoId = best.secId; r.setor++; }
     });
   }
   if(!r.novas && !r.atual) throw new Error('O ficheiro da Plant Designer não traz nenhuma planta desenhada');
@@ -7899,7 +7916,7 @@ function docMedico(c){
 function fichaPosto(c, p, afix){
   var R = riscosPosto(c, p).sort(gpOrd), epis = {}, med = {};
   R.forEach(function(r){ (r.epi || []).forEach(function(e){ epis[e] = 1; }); (r.medidas || []).forEach(function(m){ med[m] = 1; }); });
-  var sec = G.nomeDe ? G.nomeDe(c.seccoes, p.seccaoId) : '';
+  var sec = G.nomeEspacos(c, p);
   if(afix) return '<div class="rel" style="page-break-after:always"><div class="cab">' + (G.LOGO || '') + '<div class="ref"><b>' + E(c.nome) + '</b></div></div>' +
     '<h1 style="font-size:30px;margin-top:8px">' + E(p.nome) + '</h1>' + (sec ? '<p style="font-size:15px;color:#515154">' + E(sec) + '</p>' : '') +
     '<h2 style="font-size:20px">Riscos principais</h2><ul style="font-size:16px;line-height:1.6">' + (R.slice(0, 8).map(function(r){ return '<li><b>' + E(r.perigo) + '</b>' + (r.risco ? ' · ' + E(r.risco) : '') + '</li>'; }).join('') || '<li>Sem riscos avaliados</li>') + '</ul>' +
@@ -8114,7 +8131,7 @@ G.dossierRST = function(c, chk, op){
   }
   function trabDoPosto(pid){ return trabAtivos.filter(function(t){ return t.postoId === pid; }).length; }
   (c.postos || []).forEach(function(p){
-    d.ipar.postos.push({ id:p.id, cod:'', nome:s(p.nome), seccao:nomeSec[p.seccaoId] || '', seccaoId:nomeSec[p.seccaoId] ? p.seccaoId : '', codInterno:'', local:'',
+    d.ipar.postos.push({ id:p.id, cod:'', nome:s(p.nome), seccao:nomeSec[p.seccaoId] || '', seccaoId:nomeSec[p.seccaoId] ? p.seccaoId : '', codInterno:'', local:G.espacosDoPosto(c, p).length > 1 ? s(G.nomeEspacos(c, p)) : '',
       ntrab:s(trabDoPosto(p.id) || p.nt || ''), descricao:s(p.descricao || ''), tarefas:s(p.atividades || ''), epi:'', notas:'', fotos:[], linhas:linhasDoPosto(p) });
   });
   /* riscos sem posto (grupo, função ou máquina sem posto ligado): ficam num posto com o nome do alvo */
@@ -9498,7 +9515,7 @@ var CAP = [
  '<ul><li><b>Hoje</b>: visitas do dia, atrasos e prazos a chegar.</li><li><b>Planear</b>: o que está em dívida por cliente, planeador do mês e fila de pedidos ao SafeMed/Outlook.</li><li><b>Visita</b>: o trabalho de terreno (checklists, NC, assinatura).</li><li><b>Relatórios</b>: relatório de visita e anual, em PDF.</li><li><b>Clientes</b>: a ficha de cada cliente com os separadores Ficha, Organização, Equipamentos, Avaliação de riscos, Plano de ação, Medições, Gestão, Plantas, Visitas e Documentos.</li><li><b>Biblioteca</b> e <b>Definições</b> na barra lateral (no iPhone, em <b>Mais</b>).</li></ul>' +
  '<p>O botão redondo <b>↑</b> no canto volta ao topo da página ou da checklist aberta.</p>'],
 ['clientes', 'Clientes e organização',
- '<p>Cada cliente tem um só registo: secções, funções, postos, trabalhadores e inventário de equipamentos. Todos os módulos leem e escrevem aqui (dado único).</p><ul><li><b>Organização</b>: secções (a «Geral» existe sempre), postos com as funções em chips, trabalhadores ligados ao posto.</li><li><b>Equipamentos</b>: tipo (com ícone), quantidade, secção, marcação CE, verificação DL 50/2005 e manutenção.</li><li><b>Exportar o dossier</b> do cliente para a pasta dele no OneDrive; volta a entrar pelo «Importar».</li></ul>'],
+ '<p>Cada cliente tem um só registo: secções, funções, postos, trabalhadores e inventário de equipamentos. Todos os módulos leem e escrevem aqui (dado único).</p><ul><li><b>Organização</b>: secções (a «Geral» existe sempre), postos com as funções em chips, trabalhadores ligados ao posto.</li><li><b>Equipamentos</b>: tipo (com ícone), quantidade, secção, marcação CE, verificação DL 50/2005 e manutenção. Na visita, o que não consta da lista pede só nome, fotografia e descrição e fica aqui; completa-se depois na ficha. A descrição e a fotografia não saem nos relatórios.</li><li><b>Vários espaços</b>: cada grupo de trabalhadores (posto) pode ter mais do que um espaço. O primeiro é o principal; as pessoas contam uma só vez.</li><li><b>Exportar o dossier</b> do cliente para a pasta dele no OneDrive; volta a entrar pelo «Importar».</li></ul>'],
 ['visita', 'Visita de terreno',
  '<ol><li><b>Nova visita</b> no cliente: escolhe <b>Mensal</b> ou <b>Anual</b>. Em <b>Pontos</b> ligas ou desligas temas e as NC anteriores.</li>' +
  '<li>As <b>NC anteriores</b> aparecem primeiro: Resolvida, Mantém ou Agravou.</li>' +
@@ -12997,7 +13014,7 @@ G.nuvemDoCliente = function(c){
   var s = sessao(); if(!s) return { k:'off' };
   if(s.caducada) return { k:'exp' };
   var f = fila(), b = BASES[c.id], fotos = 0;
-  (c.ncs || []).forEach(function(n){ (n.fotos || []).forEach(function(x){ if(f.f.indexOf(x) >= 0) fotos++; }); });
+  G.fotosDoCliente(c).forEach(function(x){ if(f.f.indexOf(x) >= 0) fotos++; });
   if(f.c[c.id]) return { k:navigator.onLine === false ? 'rede' : estado.erro ? 'erro' : 'pend', msg:estado.erro, desde:f.c[c.id] };
   if(!b || b.u !== utilizador()){ if(!G.semIDB && !(c.id in aLer)){ aLer[c.id] = 1; lerBase(c.id).then(function(x){ if(x) delete aLer[c.id]; else if(ler(K_BASE, null) === utilizador() && !estado.aCorrer && !fila().c[c.id]){ var g = fila(); g.c[c.id] = c.alterado; por(K_FILA, g); agendar(); }   /* nunca subiu: entra na fila */
     if(G.marcarGravacao) G.marcarGravacao(); }).catch(function(e){ G.err(e, 'nuvem.base'); }); } return { k:'ver' }; }
@@ -13803,7 +13820,7 @@ G.orgLigar = function(c, item, alvo){
   if(ta === 'x'){ /* por arrumar */
     if(tp === 't'){ o.postoId = ''; o.equipIds = []; }
     else if(tp === 'e'){ o.postoId = ''; o.seccaoId = geral(c).id; }
-    else if(tp === 'p'){ o.seccaoId = geral(c).id; c.equipamentos.forEach(function(e){ if(e.postoId === o.id) e.seccaoId = o.seccaoId; }); }
+    else if(tp === 'p'){ G.porEspacos(c, o, []); c.equipamentos.forEach(function(e){ if(e.postoId === o.id) e.seccaoId = o.seccaoId; }); }
     else return '';
     return E(o.nome || 'Sem nome') + ' por arrumar';
   }
@@ -13815,7 +13832,7 @@ G.orgLigar = function(c, item, alvo){
   if(ta === 'e' && tp === 't'){ var m = porId(c.equipamentos, aid); if(!m) return '';
     o.equipIds = o.equipIds || []; if(o.equipIds.indexOf(m.id) < 0) o.equipIds.push(m.id); return E(o.nome || 'Trabalhador') + ' também trabalha em ' + E(m.nome); }
   if(ta === 's'){ var s = porId(c.seccoes, aid); if(!s) return '';
-    if(tp === 'p'){ o.seccaoId = s.id; c.equipamentos.forEach(function(e){ if(e.postoId === o.id) e.seccaoId = s.id; }); return E(o.nome) + ' → ' + E(s.nome); }
+    if(tp === 'p'){ G.porEspacos(c, o, [s.id].concat(o.seccaoIds || [])); c.equipamentos.forEach(function(e){ if(e.postoId === o.id) e.seccaoId = s.id; }); return E(o.nome) + ' → ' + E(s.nome); }
     if(tp === 'e'){ o.postoId = ''; o.seccaoId = s.id; return E(o.nome) + ' → ' + E(s.nome); }
     return '';
   }
@@ -13860,7 +13877,7 @@ function quadro(c){
             var tr = c.trabalhadores.filter(function(t){ return t.postoId === p.id; }), mq = c.equipamentos.filter(function(e){ return G.eqNoPosto(e, p.id); });
             return '<div class="ob-pt ob-dz' + (sel === 'p:' + p.id ? ' sel' : '') + '" draggable="true" data-ob-it="p:' + p.id + '" data-ob-dz="p:' + p.id + '"><div class="ob-ph"><b data-a="orgEditar" data-o="p:' + p.id + '">' + E(p.nome) + '</b><span class="mini">' + tr.length + '</span></div>' +
               (mq.length || tr.length ? '<div class="ob-chs">' + mq.map(function(e){ return chipE(e, sel); }).join('') + tr.map(function(t){ return chipT(t, sel); }).join('') + '</div>' : '<span class="mini ob-vz">Vazio</span>') + '</div>';
-          }).join('') + (pts.length ? '' : '<span class="mini ob-vz">Sem postos</span>') + '</div>';
+          }).join('') + (function(){ var tb = c.postos.filter(function(p){ return p.seccaoId !== s.id && G.postoNoEspaco(c, p, s.id); }); return tb.length ? '<span class="mini ob-vz">Também aqui: ' + E(tb.map(function(p){ return p.nome; }).join(', ')) + '</span>' : pts.length ? '' : '<span class="mini ob-vz">Sem postos</span>'; })() + '</div>';
       }).join('') : '<div class="ob-vz mini">Sem secções. Arrasta uma secção para aqui ou cria uma.</div>') + '</div>';
   }).join('') + '</div>';
   return h;
@@ -13987,7 +14004,7 @@ G.fichaLocal = function(c, tipo, id){
   var p = e ? porId(c.postos, e.postoId) : porId(c.postos, id);
   if(!e && !p) return;
   var s = porId(c.seccoes, (p || e).seccaoId), d = G.edificioDe ? G.edificioDe(c, e || p) : null;
-  var onde = [d && d.nome, s && !s.geral && s.nome, e && p && p.nome].filter(Boolean).join(' › ') || 'Por arrumar';
+  var onde = [d && d.nome, s && !s.geral && (e ? s.nome : G.nomeEspacos(c, p)), e && p && p.nome].filter(Boolean).join(' › ') || 'Por arrumar';
   var T = e ? (G.trabalhadoresDaMaquina ? G.trabalhadoresDaMaquina(c, e) : []) : c.trabalhadores.filter(function(t){ return t.postoId === p.id; });
   var R = riscosDe(c, p, e), RE = e ? R.filter(function(r){ return r.eixo === 'maquina' && r.alvoId === e.id; }) : [];
   var M = p ? G.medicoesPosto(c, p) : [];
@@ -16486,7 +16503,7 @@ var ZONA_POSTO = [[/cabelo|barba|lavagem|coloracao|alisamento/, /cabel|barb/], [
 function postosDaZona(c, f, z){
   if((c.postos || []).length === 1) return [c.postos[0].id];
   /* v0.61: zona com o nome de um espaço → os postos desse espaço */
-  var esp = window.GCARAT.ESP.filter(function(x){ return x.n === z; })[0]; if(esp){ var ss = {}; (c.seccoes || []).forEach(function(s){ if(s.esp === esp.id) ss[s.id] = 1; }); return (c.postos || []).filter(function(p){ return ss[p.seccaoId]; }).map(function(p){ return p.id; }); }
+  var esp = window.GCARAT.ESP.filter(function(x){ return x.n === z; })[0]; if(esp){ var ss = {}; (c.seccoes || []).forEach(function(s){ if(s.esp === esp.id) ss[s.id] = 1; }); return (c.postos || []).filter(function(p){ return G.espacosDoPosto(c, p).some(function(s){ return ss[s.id]; }); }).map(function(p){ return p.id; }); }
   var cat = f.zonas && G.ATIV_POR_ID[f.zonas[z]], n = G.norm(z);
   return (c.postos || []).filter(function(p){ var pn = G.norm(p.nome); return pn === n || (cat && (p.cat === cat.id || cat.kr.test(p.nome))) || ZONA_POSTO.some(function(x){ return x[0].test(n) && x[1].test(pn); }); }).map(function(p){ return p.id; });
 }
@@ -17224,6 +17241,148 @@ G.A.abrirRelSep = function(){ var f = document.querySelector('#relprev iframe.re
 G.nomeRelComMarca = function(c, v, t, fr){ return G.nomeFicheiroRel(c, v, t) + (fr && fr.contentDocument.querySelector('.g1-rasc') ? '_RASCUNHO' : ''); };
 })();
 /* ============================================================
+   GLIESE ONE · GRUPOS DE TRABALHADORES COM VÁRIOS ESPAÇOS (v0.69.0, pedido do Rui 28/12/2026)
+   ------------------------------------------------------------
+   p.seccaoId continua a ser o espaço principal (o que toda a app já lia); os outros ficam em p.seccaoIds, tal como
+   os equipamentos fazem com postoId e postoIds. Clientes já gravados ficam como estão.
+   «Geral» quer dizer «sem espaço indicado»: sai quando se marca um espaço e volta quando se desmarcam todos.
+   Os totais de trabalhadores contam pelo posto: vários espaços não contam a mesma pessoa duas vezes.
+   ============================================================ */
+(function(){
+'use strict';
+var G = window.G1, E = G.E;
+function porId(l, id){ return (l || []).filter(function(x){ return x.id === id; })[0] || null; }
+function geral(c){ return (c.seccoes || []).filter(function(s){ return s.geral; })[0] || (c.seccoes || [])[0] || null; }
+
+/* espaços onde o grupo trabalha, o principal primeiro; sem nenhum indicado, [geral] */
+G.espacosDoPosto = function(c, p){
+  if(!p) return [];
+  var l = [p.seccaoId].concat(p.seccaoIds || []).filter(function(x, i, t){ return x && t.indexOf(x) === i; }).map(function(id){ return porId(c.seccoes, id); }).filter(Boolean);
+  var sem = l.filter(function(s){ return !s.geral; });
+  return sem.length ? sem : l;
+};
+G.postoNoEspaco = function(c, p, sid){ return G.espacosDoPosto(c, p).some(function(s){ return s.id === sid; }); };
+G.nomeEspacos = function(c, p){ return G.espacosDoPosto(c, p).map(function(s){ return s.nome; }).join(', '); };
+/* grava a lista: o primeiro é o principal */
+G.porEspacos = function(c, p, ids){
+  var g = geral(c), l = ids.filter(function(x, i, t){ var s = porId(c.seccoes, x); return s && !s.geral && t.indexOf(x) === i; });
+  p.seccaoId = l[0] || (g ? g.id : '');
+  if(l.length > 1) p.seccaoIds = l.slice(1); else delete p.seccaoIds;
+};
+/* o espaço foi apagado: o seguinte passa a principal */
+G.tirarEspaco = function(c, p, sid){ if(p.seccaoId !== sid && (p.seccaoIds || []).indexOf(sid) < 0) return;
+  G.porEspacos(c, p, [p.seccaoId].concat(p.seccaoIds || []).filter(function(x){ return x !== sid; })); };
+
+/* ---------- riscos avaliados por espaço: ligar ou desligar é sempre uma decisão à vista ---------- */
+G.riscosPorEspaco = function(c, p){
+  var r = { ligar:[], desligar:[] }, meus = {}, esp = G.espacosDoPosto(c, p).filter(function(s){ return !s.geral; });
+  if(!esp.length) return r;
+  esp.forEach(function(s){ if(s.esp) meus[s.esp] = 1; });
+  (c.grupos || []).forEach(function(g){ if(!g.ficha) return; var x = window.GCARAT.ESP.filter(function(y){ return y.n === g.zona; })[0]; if(!x) return;
+    var n = (c.riscos || []).filter(function(y){ return y.eixo === 'grupo' && y.alvoId === g.id; }).length, on = (g.postoIds || []).indexOf(p.id) >= 0; if(!n) return;
+    if(meus[x.id] && !on) r.ligar.push({ g:g, n:n }); else if(!meus[x.id] && on) r.desligar.push({ g:g, n:n }); });
+  return r;
+};
+function linhaRiscos(c, p){ var r = G.riscosPorEspaco(c, p);
+  function l(x, op, t, b){ return '<div class="pe-r"><span class="mini">' + t + ' <b>' + E(x.g.nome) + '</b> (' + x.n + ')</span><button type="button" class="btn sm" data-a="postoRiscos" data-op="' + op + '" data-p="' + p.id + '" data-g="' + x.g.id + '">' + b + '</button></div>'; }
+  return r.ligar.map(function(x){ return l(x, 'mais', 'Riscos por ligar a este grupo:', 'Ligar'); }).join('') + r.desligar.map(function(x){ return l(x, 'menos', 'Ainda ligado aos riscos de', 'Desligar'); }).join(''); }
+
+/* ---------- escolha em etiquetas (Caraterização e Organização › Lista) ---------- */
+G.escolherEspacos = function(c, p){
+  var l = G.espacosDoPosto(c, p), on = {}, varios = l.length > 1; l.forEach(function(s){ on[s.id] = 1; });
+  return '<div class="f cheio pe"><span>Espaços de trabalho' + (c.seccoes.length > 1 ? ' <span class="mini">(toca em todos os que usa)</span>' : '') + '</span><div class="chips">' + c.seccoes.map(function(s){
+    return '<button type="button" class="chip' + (on[s.id] ? ' on' : '') + '" data-a="postoEspaco" data-p="' + p.id + '" data-s="' + s.id + '" aria-pressed="' + !!on[s.id] + '">' + (on[s.id] ? '✓ ' : '') + E(s.nome) + (varios && l[0] === s ? ' · principal' : '') + '</button>'; }).join('') + '</div>' + linhaRiscos(c, p) + '</div>';
+};
+G.A.postoEspaco = function(el){
+  var c = G.cli(), p = c && porId(c.postos, el.getAttribute('data-p')), s = c && porId(c.seccoes, el.getAttribute('data-s')); if(!p || !s) return;
+  var l = G.espacosDoPosto(c, p).filter(function(x){ return !x.geral; }).map(function(x){ return x.id; }), i = l.indexOf(s.id);
+  if(s.geral) l = []; else if(i >= 0) l.splice(i, 1); else l.push(s.id);
+  G.porEspacos(c, p, l); G.guardar(c); G.render();
+};
+G.A.postoRiscos = function(el){
+  var c = G.cli(), p = c && porId(c.postos, el.getAttribute('data-p')), g = c && porId(c.grupos, el.getAttribute('data-g')), mais = el.getAttribute('data-op') === 'mais'; if(!p || !g) return;
+  g.postoIds = (g.postoIds || []).filter(function(x){ return x !== p.id; }); if(mais) g.postoIds.push(p.id);
+  G.guardar(c); G.render(); G.toast(p.nome + (mais ? ': riscos ligados' : ': riscos desligados'));
+};
+})();
+
+/* ============================================================
+   GLIESE ONE · EQUIPAMENTO NOVO NA VISITA (v0.69.0, pedido do Rui 28/12/2026)
+   ------------------------------------------------------------
+   O que não consta da lista pede só nome, fotografia e descrição. Fica em c.equipamentos, a mesma lista da
+   Caraterização e da ficha (dado único), com desc e fotos. Nada é preenchido por suposição: sem tipo, secção,
+   posto, CE nem verificação. O tipo só fica se o técnico tocar na sugestão; sem tipo, as perguntas são as gerais
+   do DL 50/2005. A descrição e a fotografia ficam na ficha e não entram nos relatórios.
+   ============================================================ */
+(function(){
+'use strict';
+var G = window.G1, E = G.E, I = G.icon;
+function porId(l, id){ return (l || []).filter(function(x){ return x.id === id; })[0] || null; }
+
+/* fotografias ligadas a um cliente (NC e equipamentos): cópias, nuvem e apagar usam esta lista */
+G.fotosDoCliente = function(c){ var l = []; (c.ncs || []).concat(c.equipamentos || []).forEach(function(o){ l = l.concat(o.fotos || []); }); return l; };
+
+/* câmara ou galeria; devolve a imagem já reduzida */
+function pedirFoto(cam, cb){
+  var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if(cam) i.setAttribute('capture', 'environment');
+  i.onchange = async function(){ var f = i.files && i.files[0]; if(!f) return; try{ cb(await G.lerFoto(f)); }catch(e){ G.err(e, 'foto'); G.toast('Não foi possível ler a fotografia'); } };
+  i.click();
+}
+function img(src){ var im = document.createElement('img'); im.src = src; im.alt = 'Fotografia do equipamento'; return im; }
+function botoesFoto(){ return '<div class="en-bt"><button type="button" class="btn" data-en="cam">' + I('foto') + 'Fotografar</button><button type="button" class="btn l" data-en="gal">Da galeria</button></div>'; }
+
+/* tipo da lista que corresponde ao nome escrito: só se propõe */
+function tipoDe(nome){ return G.TIPO[G.deduzTipo(nome)] || null; }
+/* já registados com o mesmo nome, ou com o nome escrito lá dentro */
+function parecidos(c, nome){ var n = G.norm(nome).trim(); return n.length < 3 ? [] : c.equipamentos.filter(function(e){ return G.norm(e.nome).indexOf(n) >= 0; }).slice(0, 3); }
+
+G.equipNovo = function(c, nome0, o){
+  var fotos = [], tipo = '', aGravar = false;
+  G.folha({ titulo:'Equipamento novo', corpo:'<label class="f">Nome<input type="text" id="en-n" autocomplete="off" autocapitalize="sentences" placeholder="Ex.: Prensa de vulcanizar" value="' + E(nome0 || '') + '"></label><div id="en-s"></div>' +
+      '<div class="f en-f"><span>Fotografia</span><div class="fotos" id="en-fs"></div>' + botoesFoto() + '</div>' +
+      '<label class="f en-f">Descrição<textarea id="en-d" placeholder="O que é, para que serve, onde está"></textarea></label>' +
+      '<p class="mini">Fica nos equipamentos do cliente. O resto completa-se depois na ficha.</p>',
+    rodape:'<button class="btn" data-a="fecharFolha">Cancelar</button><span style="flex:1"></span><button class="btn p" id="en-ok">Gravar</button>',
+    aoAbrir:function(el){
+      var n = el.querySelector('#en-n'), s = el.querySelector('#en-s'), fs = el.querySelector('#en-fs'), ok = el.querySelector('#en-ok');
+      function sug(){ var t = tipoDe(n.value), ja = parecidos(c, n.value); if(!t || tipo !== t.id) tipo = '';
+        ok.disabled = !n.value.trim();
+        s.innerHTML = (ja.length ? '<div class="en-l"><span class="mini">Já está neste cliente:</span>' + ja.map(function(e){ return '<button type="button" class="chip sug" data-ja="' + e.id + '">' + E(e.nome) + '</button>'; }).join('') + '</div>' : '') +
+          (t ? '<div class="en-l"><button type="button" class="chip' + (tipo ? ' on' : ' sug') + '" data-tp="' + t.id + '" aria-pressed="' + !!tipo + '">' + (tipo ? '✓ ' : '') + 'Usar as perguntas de «' + E(t.n) + '»</button></div>' : ''); }
+      function verFotos(){ fs.innerHTML = ''; fotos.forEach(function(d, i){ var w = document.createElement('div'); w.className = 'en-im'; w.appendChild(img(d)); w.insertAdjacentHTML('beforeend', '<button type="button" class="ic-x" data-fx="' + i + '" aria-label="Retirar fotografia">' + I('fechar') + '</button>'); fs.appendChild(w); }); }
+      n.addEventListener('input', sug); sug();
+      el.addEventListener('click', function(ev){ var b = ev.target.closest('button'); if(!b) return;
+        if(b.hasAttribute('data-en')) pedirFoto(b.getAttribute('data-en') === 'cam', function(d){ fotos.push(d); verFotos(); });
+        else if(b.hasAttribute('data-fx')){ fotos.splice(Number(b.getAttribute('data-fx')), 1); verFotos(); }
+        else if(b.hasAttribute('data-tp')){ tipo = tipo ? '' : b.getAttribute('data-tp'); sug(); }
+        else if(b.hasAttribute('data-ja')){ var e = porId(c.equipamentos, b.getAttribute('data-ja')); G.fecharFolha(); if(e && o.abrir) o.abrir(e); } });
+      ok.onclick = async function(){ var nome = n.value.trim(); if(!nome || aGravar) return; aGravar = true; ok.disabled = true;
+        var ids = []; try{ for(var i = 0; i < fotos.length; i++) ids.push(await G.guardarFoto(fotos[i])); }
+        catch(e){ G.err(e, 'equip.foto'); aGravar = false; ok.disabled = false; G.toast('Não foi possível gravar a fotografia. Tenta de novo ou retira-a.'); return; }
+        var e = G.addEquip(c, tipo, { nome:nome, seccaoId:'', desc:el.querySelector('#en-d').value.trim(), fotos:ids });
+        G.fecharFolha(); if(o.gravado) o.gravado(e); };
+      if(!nome0) setTimeout(function(){ n.focus(); }, 60);
+    } });
+};
+
+/* ---------- na ficha do equipamento: ver e completar ---------- */
+G.blocoFotosEquip = function(e){ return '<label class="f" style="margin-top:10px">Descrição<textarea data-l="equipamentos" data-id="' + e.id + '" data-k="desc">' + E(e.desc || '') + '</textarea></label>' +
+  '<div class="f en-f"><span>Fotografias</span><div class="fotos" id="ef-fs"></div>' + botoesFoto() + '</div>'; };
+G.ligarFotosEquip = function(el, cid, eid){
+  var fs = el.querySelector('#ef-fs'); if(!fs) return;
+  function eq(){ var c = G.cli(cid); return [c, c && porId(c.equipamentos, eid)]; }
+  function ver(){ var e = eq()[1]; fs.innerHTML = ''; ((e && e.fotos) || []).forEach(function(id){ var w = document.createElement('div'); w.className = 'en-im'; fs.appendChild(w);
+    G.foto(id).then(function(src){ if(src) w.insertBefore(img(src), w.firstChild); else w.insertAdjacentHTML('afterbegin', '<span class="mini">Por receber</span>'); });
+    w.insertAdjacentHTML('beforeend', '<button type="button" class="ic-x" data-fx="' + E(id) + '" aria-label="Retirar fotografia">' + I('fechar') + '</button>'); }); }
+  ver();
+  el.addEventListener('click', function(ev){ var b = ev.target.closest('[data-en],[data-fx]'); if(!b) return;
+    if(b.hasAttribute('data-en')) pedirFoto(b.getAttribute('data-en') === 'cam', async function(d){ try{ var id = await G.guardarFoto(d), x = eq(); if(!x[1]) return; x[1].fotos = (x[1].fotos || []).concat(id); G.guardar(x[0]); ver(); }catch(e){ G.err(e, 'equip.foto'); G.toast('Não foi possível gravar a fotografia'); } });
+    else { var x = eq(), fid = b.getAttribute('data-fx'); if(!x[1]) return; x[1].fotos = (x[1].fotos || []).filter(function(y){ return y !== fid; }); G.guardar(x[0]); ver();
+      G.anular('Fotografia retirada', function(){ var y = eq(); if(!y[1]) return; y[1].fotos = (y[1].fotos || []).concat(fid); G.guardar(y[0]); if(document.contains(fs)) ver(); }); } });
+};
+})();
+
+/* ============================================================
    GLIESE ONE · CARATERIZAÇÃO DA EMPRESA (v0.61.0, pedido do Rui 22/12/2026)
    Uma atividade principal e as secundárias, espaços, materiais, tarefas, grupos de trabalhadores, equipamentos
    e funcionamento. Tudo aceita texto livre: nunca é preciso escolher uma opção errada.
@@ -17309,7 +17468,7 @@ G.subCarat = function(c){
     '<div class="campos">' + cp('O que a empresa faz, por palavras tuas', 'k:desc', k.desc, { area:1, cheio:1, ph:'Ex.: projeto e decoração de interiores, com showroom e armazém de tecidos' }) + cp('Outras atividades que não estão na lista', 'k:outras', k.outras, { cheio:1, ph:'Texto livre, separado por vírgulas' }) + '</div>');
   /* espaços */
   var es = espacos(c);
-  h += bloco('Espaços', es.length, es.map(function(s){ var x = POR[s.esp], ad = !s.esp && !s.livre ? adivinha(s) : null, np = c.postos.filter(function(p){ return p.seccaoId === s.id; }).length;
+  h += bloco('Espaços', es.length, es.map(function(s){ var x = POR[s.esp], ad = !s.esp && !s.livre ? adivinha(s) : null, np = c.postos.filter(function(p){ return G.postoNoEspaco(c, p, s.id); }).length;
       return linha(s.id, s.nome, [x && x.n !== s.nome ? x.n : '', s.area ? s.area + ' m²' : '', s.piso ? 'piso ' + s.piso : '', np ? pl(np, 'posto', 'postos') : '', !s.esp && !s.livre ? 'sem tipo' : ''].filter(Boolean).join(' · ') || 'toca para detalhar',
         cp('Nome', 's:' + s.id + ':nome', s.nome) + '<label class="f">Tipo de espaço<select data-cz="s:' + s.id + ':esp"><option value="">' + (s.livre ? 'Nenhum da lista' : '(escolher)') + '</option>' + K.ESP.map(function(e){ return '<option value="' + e.id + '"' + (s.esp === e.id ? ' selected' : '') + '>' + E(e.n) + '</option>'; }).join('') + '</select></label>' +
         cp('Área (m²)', 's:' + s.id + ':area', s.area, { num:1 }) + cp('Piso', 's:' + s.id + ':piso', s.piso, { ph:'0, -1, 1…' }) + cp('O que lá se faz e guarda', 's:' + s.id + ':uso', s.uso, { area:1, cheio:1 }), 's') +
@@ -17326,9 +17485,9 @@ G.subCarat = function(c){
     '<div class="campos" style="margin-top:8px">' + cp('Outras tarefas, por palavras tuas', 'k:tarefas', k.tarefas, { cheio:1 }) + '</div>');
   /* grupos de trabalhadores = postos */
   var nomes = {}; c.postos.forEach(function(p){ nomes[G.norm(p.nome)] = 1; });
-  h += bloco('Grupos de trabalhadores', c.postos.length, c.postos.map(function(p){ var nr = c.trabalhadores.filter(function(t){ return !t.saiu && t.postoId === p.id; }).length, s = porId(c.seccoes, p.seccaoId);
-      return linha(p.id, p.nome, [nr || p.nt ? pl(Number(nr || p.nt), 'trabalhador', 'trabalhadores') : 'n.º por indicar', s && !s.geral ? s.nome : '', p.atividades].filter(Boolean).join(' · '),
-        cp('Nome', 'p:' + p.id + ':nome', p.nome) + (nr ? '' : cp('N.º de trabalhadores', 'p:' + p.id + ':nt', p.nt, { num:1 })) + '<label class="f">Espaço principal<select data-cz="p:' + p.id + ':seccaoId">' + c.seccoes.map(function(x){ return '<option value="' + x.id + '"' + (p.seccaoId === x.id ? ' selected' : '') + '>' + E(x.nome) + '</option>'; }).join('') + '</select></label>' +
+  h += bloco('Grupos de trabalhadores', c.postos.length, c.postos.map(function(p){ var nr = c.trabalhadores.filter(function(t){ return !t.saiu && t.postoId === p.id; }).length, s = G.espacosDoPosto(c, p).filter(function(x){ return !x.geral; });
+      return linha(p.id, p.nome, [nr || p.nt ? pl(Number(nr || p.nt), 'trabalhador', 'trabalhadores') : 'n.º por indicar', s.map(function(x){ return x.nome; }).join(', '), p.atividades].filter(Boolean).join(' · '),
+        cp('Nome', 'p:' + p.id + ':nome', p.nome) + (nr ? '' : cp('N.º de trabalhadores', 'p:' + p.id + ':nt', p.nt, { num:1 })) + G.escolherEspacos(c, p) +
         cp('Tarefas', 'p:' + p.id + ':atividades', p.atividades, { area:1, cheio:1 }), 'p'); }).join('') +
     '<div class="cz-mais"><input class="inp" type="search" autocomplete="off" data-czq="p" placeholder="Escrever outro grupo" value="' + E(busca.p || '') + '"><div class="chips" id="cz-s-p">' + sugGrupos(c, nomes) + '</div></div>', 'São os postos da Organização.');
   /* equipamentos */

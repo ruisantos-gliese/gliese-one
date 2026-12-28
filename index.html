@@ -5409,10 +5409,10 @@ G.A.existeTipo = function(el){
       f.querySelector('#ex-s').onclick = function(){ var e = G.addEquip(c, t.id, { qtd:Number(f.querySelector('#ex-q').value) || 1 }); G.fecharFolha(); aberto = { tipo:'eq', id:e.id }; abrirPerguntas(c, v, e.nome); };
     } });
 };
-/* v0.69: o que não consta da lista pede só nome, fotografia e descrição; fica nos equipamentos do cliente e as perguntas respondem-se quando se quiser */
+/* v0.69: o que não consta da lista pede só nome, fotografia e descrição; fica nos equipamentos do cliente e abre logo as perguntas básicas (C, NC, N/A, Info), pedido do Rui 28/12 */
 G.A.addEquipVisita = function(){ var cv = curCV(), c = cv[0], v = cv[1];
   function abrir(e){ if(!e) return; aberto = { tipo:'eq', id:e.id }; abrirPerguntas(c, v, e.nome); }
-  G.escolherTipo(c, function(tid){ abrir(G.addEquip(c, tid)); }, { abrir:abrir, novo:function(nome){ G.equipNovo(c, nome, { abrir:abrir, gravado:function(e){ G.render(); G.toast('Gravado nos equipamentos do cliente'); } }); } }); };
+  G.escolherTipo(c, function(tid){ abrir(G.addEquip(c, tid)); }, { abrir:abrir, novo:function(nome){ G.equipNovo(c, nome, { abrir:abrir, gravado:function(e){ abrir(e); G.toast('Gravado nos equipamentos do cliente'); } }); } }); };
 
 /* ---------- respostas e NC ---------- */
 G.A.resp = function(el){
@@ -17390,7 +17390,7 @@ G.equipNovo = function(c, nome0, o){
   G.folha({ titulo:'Equipamento novo', corpo:'<label class="f">Nome<input type="text" id="en-n" autocomplete="off" autocapitalize="sentences" placeholder="Ex.: Prensa de vulcanizar" value="' + E(nome0 || '') + '"></label><div id="en-s"></div>' +
       '<div class="f en-f"><span>Fotografia</span><div class="fotos" id="en-fs"></div>' + botoesFoto() + '</div>' +
       '<label class="f en-f">Descrição<textarea id="en-d" placeholder="O que é, para que serve, onde está"></textarea></label>' +
-      '<p class="mini">Fica nos equipamentos do cliente. O resto completa-se depois na ficha.</p>',
+      '<p class="mini">Fica nos equipamentos do cliente. Ao gravar, abrem as perguntas básicas.</p>',
     rodape:'<button class="btn" data-a="fecharFolha">Cancelar</button><span style="flex:1"></span><button class="btn p" id="en-ok">Gravar</button>',
     aoAbrir:function(el){
       var n = el.querySelector('#en-n'), s = el.querySelector('#en-s'), fs = el.querySelector('#en-fs'), ok = el.querySelector('#en-ok');

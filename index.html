@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.67.0;nome=Gliese One">
-<title>Gliese One v0.67.0</title>
+<meta name="gliese-app" content="id=one;versao=0.68.0;nome=Gliese One">
+<title>Gliese One v0.68.0</title>
 <!--
-  Gliese One v0.67.0 · 24/12/2026
+  Gliese One v0.68.0 · 28/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -630,6 +630,9 @@ button.tx.nc-reav u{text-decoration:none;color:#0f3063;font-weight:600}
 .fi-hero .row .tx b{white-space:normal;overflow:visible}
 .fi-maq{padding:4px 0 14px} .fi-maq .inp{width:100%;margin-bottom:10px} .fi-ml{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px} .fi-ml .chip{min-height:40px;padding:7px 14px;white-space:normal;text-align:left} .fi-q .chip.sug svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .fi-lj{display:flex;gap:10px;align-items:center;min-height:44px;margin:4px 0 10px;font-size:15px} .fi-lj input{width:22px;height:22px;flex:none}
+/* v0.68: filtro por técnico */
+.tec-sel{width:auto;margin:0;max-width:100%;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%236e6e73' stroke-width='1.6'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px!important} .tec-barra{margin-bottom:10px} .tec-barra:empty{display:none}
+.tec-aviso{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:12px;border-left:3px solid #d42e12} .tec-fora{margin-top:12px}
 
 /* ============================================================
    v0.11 · Vidro: tema translúcido estilo Apple com as cores Gliese
@@ -1184,7 +1187,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.67.0';
+G.VERSAO = '0.68.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -1439,7 +1442,7 @@ G.render = function(){
   for(var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === G.est.tab);
   var m = document.getElementById('main');
   var v = G.V[G.est.tab];
-  try{ m.innerHTML = v ? v() : ''; }catch(e){ G.err(e, 'render.' + G.est.tab); m.innerHTML = '<div class="card">Ocorreu um erro a mostrar esta página: ' + G.E(e.message) + '</div>'; }
+  try{ m.innerHTML = v ? (G.avisoTecnico && /^(hoje|planear|clientes)$/.test(G.est.tab) && !(G.est.tab === 'clientes' && G.est.cli) ? G.avisoTecnico() : '') + v() : ''; }catch(e){ G.err(e, 'render.' + G.est.tab); m.innerHTML = '<div class="card">Ocorreu um erro a mostrar esta página: ' + G.E(e.message) + '</div>'; }
   if(G.depoisRender) try{ G.depoisRender(); }catch(e){ G.err(e, 'depoisRender'); }
   G.atualizarBadges && G.atualizarBadges();
 };
@@ -2589,6 +2592,153 @@ G.blocoTipoEst = function(c){
 })();
 
 /* ============================================================
+   GLIESE ONE · TÉCNICO DO CLIENTE (v0.68.0)
+   Pedido do Rui (28/12/2026): na app só aparecem os clientes dele.
+   · critério: o cliente tem serviços por agendar no SafeMed em nome do
+     técnico (a empresa inteira conta, com todos os estabelecimentos);
+   · o campo «Técnico» na ficha manda sobre o automático;
+   · ninguém é apagado: G.D.clientes continua com todos (nuvem, cópias,
+     importações); as vistas usam G.vistos(), que respeita o filtro;
+   · o filtro não fica guardado: a app abre sempre em «Só os meus».
+   c.tecnico: '' automático · '@eu' · '@outro' · nome de outro técnico
+   ============================================================ */
+(function(){
+var G = window.G1, E = G.E;
+var EU = '@eu', OUTRO = '@outro';
+
+function eu(){ return String(G.D.defs && G.D.defs.tecnico || '').trim(); }
+function normalizar(t){ t = String(t || '').trim(); return !t ? '' : t === EU || (eu() && G.norm(t) === G.norm(eu())) ? EU : t; }
+
+/* empresas com serviços por agendar em nome do técnico (safemedId → true) */
+function carteira(){
+  var m = {};
+  G.D.clientes.forEach(function(c){ var s = c.safemed; if(!s || !c.safemedId) return;
+    if(s.carteira != null ? s.carteira : (s.eventos || []).length) m[String(c.safemedId)] = true; });
+  return m;
+}
+/* técnico automático: só é de outro quem veio do SafeMed sem serviços em nome dele.
+   Uma visita marcada ou em curso na app é trabalho dele e nunca fica escondida. */
+function automatico(c, cart){
+  if(!c.safemed || !c.safemedId) return EU;
+  if((cart || carteira())[String(c.safemedId)]) return EU;
+  if(G.visitaAberta(c) || (c.visitas || []).some(function(v){ return v.estado === 'marcada'; })) return EU;
+  var t = normalizar(c.safemed.tecnico);
+  return t && t !== EU ? t : OUTRO;
+}
+G.tecnicoDe = function(c, cart){ return normalizar(c.tecnico) || automatico(c, cart); };
+G.nomeTecnico = function(t){ return t === EU ? (eu() || 'Eu') : t === OUTRO ? 'Outro técnico' : t; };
+
+/* ---------- filtro ---------- */
+function filtro(){ return G.est.verTec || EU; }
+function passa(t, f){ return f === '*' || t === f || (f === OUTRO && t !== EU); }
+G.vistos = function(){
+  var f = filtro(); if(f === '*') return G.D.clientes;
+  var cart = carteira();
+  return G.D.clientes.filter(function(c){ return passa(G.tecnicoDe(c, cart), f); });
+};
+/* listas de escolha: se a procura não encontra nada nos vistos, procura em todos */
+G.vistosOuTodos = function(teste){ var L = G.vistos().filter(teste); return L.length ? L : G.D.clientes.filter(teste); };
+G.marcaTecnico = function(c){ var t = G.tecnicoDe(c); return t === EU ? '' : ' <span class="pill">' + E(G.nomeTecnico(t)) + '</span>'; };
+
+function contar(){
+  var r = { todos:G.D.clientes.length, eu:0, outros:0, nomes:{} }, cart = carteira();
+  G.D.clientes.forEach(function(c){ var t = G.tecnicoDe(c, cart); if(t === EU) r.eu++; else { r.outros++; if(t !== OUTRO) r.nomes[t] = (r.nomes[t] || 0) + 1; } });
+  return r;
+}
+function op(v, n, s){ return '<option value="' + E(v) + '"' + (v === s ? ' selected' : '') + '>' + E(n) + '</option>'; }
+G.selTecnico = function(){
+  var n = contar(), f = filtro(); if(!n.outros && f === EU) return '';
+  return '<select class="inp tec-sel" data-tec-ver aria-label="Mostrar clientes de">' + op(EU, 'Só os meus (' + n.eu + ')', f) +
+    Object.keys(n.nomes).sort().map(function(k){ return op(k, k + ' (' + n.nomes[k] + ')', f); }).join('') +
+    op(OUTRO, 'De outros técnicos (' + n.outros + ')', f) + op('*', 'Todos (' + n.todos + ')', f) + '</select>';
+};
+/* por baixo da lista de clientes: o que ficou fora da vista, para nada desaparecer em silêncio */
+G.foraDaVista = function(teste){
+  var v = {}; G.vistos().forEach(function(c){ v[c.id] = 1; });
+  var n = G.D.clientes.filter(function(c){ return !v[c.id] && (!teste || teste(c)); }).length; if(!n) return '';
+  return '<p class="mini tec-fora">' + (teste ? 'A procura também encontra ' : 'Fora desta vista: ') + n + (n > 1 ? ' fichas' : ' ficha') + (filtro() === EU ? ' de outros técnicos' : '') + '. <button class="btn l sm" data-a="tecVer" data-f="*">Ver todos</button></p>';
+};
+G.avisoTecnico = function(){
+  var f = filtro(); if(f === EU) return '';
+  return '<div class="card tec-aviso"><span>A ver ' + (f === '*' ? 'clientes de todos os técnicos' : f === OUTRO ? 'clientes de outros técnicos' : 'clientes de ' + E(f)) + '</span><button class="btn sm" data-a="tecVer" data-f="' + EU + '">Só os meus</button></div>';
+};
+G.A.tecVer = function(el){ G.est.verTec = el.getAttribute('data-f'); G.render(); };
+document.addEventListener('change', function(ev){ var t = ev.target; if(t.hasAttribute && t.hasAttribute('data-tec-ver')){ G.est.verTec = t.value; G.render(); } });
+
+/* ---------- campo «Técnico» na ficha ---------- */
+G.campoTecnico = function(c){
+  var n = contar(), a = normalizar(c.tecnico), nomes = Object.keys(n.nomes); if(a && a !== EU && a !== OUTRO && nomes.indexOf(a) < 0) nomes.push(a);
+  var irm = G.D.clientes.filter(function(x){ return x !== c && c.safemedId && String(x.safemedId) === String(c.safemedId); });
+  var dif = irm.filter(function(x){ return normalizar(x.tecnico) !== a; }).length;
+  return '<label class="f">Técnico<select data-tec-cli="' + E(c.id) + '">' + op('', 'Automático (' + G.nomeTecnico(automatico(c)) + ')', a) + op(EU, G.nomeTecnico(EU), a) +
+    nomes.sort().map(function(k){ return op(k, k, a); }).join('') + op(OUTRO, 'Outro técnico', a) + op('+', 'Escrever um nome…', a) + '</select>' +
+    (dif ? '<button class="btn l sm" data-a="tecIrmaos">Aplicar também aos outros ' + irm.length + ' estabelecimentos</button>' : '') + '</label>';
+};
+function gravar(c, t){ c.tecnico = t; G.guardar(c); }
+document.addEventListener('change', function(ev){
+  var t = ev.target; if(!t.hasAttribute || !t.hasAttribute('data-tec-cli')) return;
+  var c = G.cli(t.getAttribute('data-tec-cli')); if(!c) return;
+  if(t.value !== '+'){ gravar(c, t.value); fim(c); return; }
+  G.folha({ titulo:'Nome do técnico', corpo:'<label class="f">Nome<input class="inp" id="tec-nome" autocomplete="off"></label>',
+    rodape:'<span style="flex:1"></span><button class="btn" data-a="fecharFolha">Cancelar</button><button class="btn p" id="tec-ok">Guardar</button>',
+    aoAbrir:function(f){ var i = f.querySelector('#tec-nome'); i.focus(); f.querySelector('#tec-ok').onclick = function(){ var n = normalizar(i.value.replace(/^[@*+]+/, '')); if(!n){ G.toast('Escreve o nome'); return; } gravar(c, n); G.fecharFolha(); fim(c); }; },
+    aoFechar:function(){ G.render(); } });
+});
+function fim(c){ var t = G.tecnicoDe(c); G.render(); G.toast(t === EU ? 'Aparece nos teus clientes' : 'Fica em «' + G.nomeTecnico(t) + '» e deixa de aparecer nos teus'); }
+G.A.tecIrmaos = function(){
+  var c = G.cli(); if(!c) return; var n = 0;
+  G.D.clientes.forEach(function(x){ if(x !== c && String(x.safemedId) === String(c.safemedId) && normalizar(x.tecnico) !== normalizar(c.tecnico)){ gravar(x, c.tecnico || ''); n++; } });
+  G.render(); G.toast('Técnico aplicado a mais ' + n + (n > 1 ? ' estabelecimentos' : ' estabelecimento'));
+};
+
+/* ---------- lista atual do SafeMed ----------
+   _formato 'gliese.one.safemed.carteira': { gerado, tecnico, eventos:[{ id, cId, est, fDate, tName, notas }] }
+   com TODOS os serviços por agendar em nome do técnico (Agendar Visitas ST). Atualiza os serviços de
+   cada ficha e quem deixa de constar passa a «Outro técnico». Não cria nem apaga clientes. */
+function cad(t){ return Number(String(t || '').split('|')[2]) || 0; }
+G.importarCarteira = function(o){
+  if(!Array.isArray(o.eventos) || !o.eventos.length) throw new Error('A lista de serviços do SafeMed veio vazia: nada mudou');
+  if(o.tecnico && eu() && G.norm(o.tecnico) !== G.norm(eu())) throw new Error('A lista é de outro técnico (' + o.tecnico + '): nada mudou');
+  if(G.D.defs.carteiraEm && o.gerado && String(o.gerado) < String(G.D.defs.carteiraEm)) throw new Error('Já existe uma lista mais recente: nada mudou');
+  var por = {}, r = { clientes:0, entram:[], saem:[], semFicha:[] }, fichas = {}, antes = carteira();
+  o.eventos.forEach(function(e){ (por[String(e.cId)] = por[String(e.cId)] || []).push(e); });
+  G.D.clientes.forEach(function(c){ if(c.safemedId) (fichas[String(c.safemedId)] = fichas[String(c.safemedId)] || []).push(c); });
+  Object.keys(por).forEach(function(k){ if(!fichas[k]) r.semFicha.push(String(por[k][0].est || k)); });
+  Object.keys(fichas).forEach(function(k){
+    var F = fichas[k], evs = por[k] || [], dest = F.map(function(){ return []; });
+    if(!evs.length && !F.some(function(c){ return c.safemed; })) return;   /* criado na app: fica como está */
+    evs.forEach(function(e){
+      var n = G.norm(e.est || ''), i = -1;
+      if(F.length === 1) i = 0;
+      if(i < 0) F.some(function(c, j){ if(n && G.norm(c.estab || '') === n){ i = j; return true; } });
+      if(i < 0) F.some(function(c, j){ if((c.safemed && c.safemed.eventos || []).some(function(x){ return String(x.id) === String(e.id); })){ i = j; return true; } });
+      if(i < 0) F.some(function(c, j){ var m = G.norm(c.estab || ''); if(n && m && (n.indexOf(m) >= 0 || m.indexOf(n) >= 0)){ i = j; return true; } });
+      dest[i < 0 ? 0 : i].push(e);
+    });
+    if(evs.length && !antes[k]) r.entram.push(F[0].nome); if(!evs.length && antes[k]) r.saem.push(F[0].nome);
+    F.forEach(function(c, j){
+      var s = c.safemed = c.safemed || {}, velhos = s.eventos || [], ant = JSON.stringify([s.carteira, velhos, c.prevista]);
+      var L = dest[j].slice().sort(function(a, b){ return a.fDate < b.fDate ? -1 : 1; });
+      var st = L.filter(function(e){ return /^ST\|/.test(e.tName || '') && cad(e.tName); })[0], d = st ? cad(st.tName) : 0;
+      s.eventos = L.map(function(e){ var v = velhos.filter(function(x){ return String(x.id) === String(e.id); })[0] || {}, dd = cad(e.tName);
+        return { id:e.id, data:e.fDate, tipo:String(e.tName || '').split('|')[0], cadencia:dd ? Math.max(1, Math.round(dd / 30.4)) : 0, notas:e.notas || v.notas || '', divida:v.divida || 0 }; });
+      s.carteira = !!evs.length;
+      if(L.length) c.prevista = L[0].fDate; else if(velhos.length) c.prevista = '';
+      /* a cadência só entra onde o SafeMed ainda não tinha dito nada; o que já lá estava fica */
+      if(d && !velhos.some(function(x){ return x.cadencia; })){ c.plano = c.plano || {}; c.plano.cadDias = d; c.periodicidade = Math.max(1, Math.round(d / 30.4)); c.contrato = c.periodicidade >= 12 ? 'anual' : 'avenca'; }
+      if(JSON.stringify([s.carteira, s.eventos, c.prevista]) !== ant){ G.guardar(c); r.clientes++; }
+    });
+  });
+  G.D.defs.carteiraEm = o.gerado || new Date().toISOString(); G.guardarDefs();
+  return r;
+};
+G.resumoCarteira = function(r){
+  function l(n, L){ return L.length ? ' · ' + n + ': ' + L.slice(0, 4).join(', ') + (L.length > 4 ? ' e mais ' + (L.length - 4) : '') : ''; }
+  return 'Lista do SafeMed: ' + r.clientes + ' fichas atualizadas' + l('passam a teus', r.entram) + l('deixam de ser teus', r.saem) + l('sem ficha na app', r.semFicha);
+};
+})();
+
+/* ============================================================
    GLIESE ONE · VISTAS
    Hoje · Clientes (ficha, organização, equipamentos, riscos,
    não conformidades, visitas) · Planear · Definições
@@ -2642,7 +2792,7 @@ G.montarShell = function(){
 };
 G.A.tab = function(el){ var t = el.getAttribute('data-tab'); if(t === 'clientes' && G.est.tab === 'clientes') G.est.cli = null; G.ir(t); window.scrollTo(0, 0); };
 G.atualizarBadges = function(){
-  var atr = 0, curso = 0; G.D.clientes.forEach(function(c){ var p = G.planoCliente(c); if(p.nivel === 'atrasado' && p.tipo !== 'seminst') atr++; if(G.visitaAberta(c)) curso++; });
+  var atr = 0, curso = 0; G.vistos().forEach(function(c){ var p = G.planoCliente(c); if(p.nivel === 'atrasado' && p.tipo !== 'seminst') atr++; if(G.visitaAberta(c)) curso++; });
   [['planear', atr], ['hoje', curso]].forEach(function(b){ var els = document.querySelectorAll('#bd-' + b[0]); for(var i = 0; i < els.length; i++){ els[i].hidden = !b[1]; els[i].textContent = b[1]; } });
   /* v0.49: Visita, Relatórios, Biblioteca e Definições acendem o «Mais» */
   var m = document.querySelectorAll('.tab[data-tab=mais]'); for(var j = 0; j < m.length; j++) m[j].classList.toggle('on', NO_MAIS.indexOf(G.est.tab) >= 0);
@@ -2674,7 +2824,7 @@ G.A.fabCliente = function(){ G.fecharFolha(); G.A.novoCliente(); };
 G.V.hoje = function(){
   var h = new Date().getHours(); var saud = h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
   var nome = (G.D.defs.tecnico || '').split(' ')[0];
-  var cls = G.D.clientes;
+  var cls = G.vistos();
   var curso = [], marc = [], atr = [], ncAtr = 0, ncAb = 0;
   cls.forEach(function(c){
     var v = G.visitaAberta(c); if(v) curso.push([c, v]);
@@ -2711,13 +2861,15 @@ G.V.hoje = function(){
 var filtro = '';
 G.V.clientes = function(){
   if(G.est.cli && G.cli()) return fichaCliente(G.cli());
-  var cls = G.D.clientes.filter(function(c){ var q = G.norm(filtro); return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '') + ' ' + (c.estab || '')).indexOf(q) >= 0; });
-  var html = '<h1 class="t">Clientes</h1><p class="sub">' + G.D.clientes.length + ' clientes · dados do SafeMed e dos dossiers</p>' +
-    '<div class="barra"><div class="procura">' + I('procura') + '<input id="fcli" placeholder="Procurar por nome, NIF ou localidade" value="' + E(filtro) + '"></div>' +
+  var cls = G.vistos().filter(function(c){ var q = G.norm(filtro); return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '') + ' ' + (c.estab || '')).indexOf(q) >= 0; });
+  var html = '<h1 class="t">Clientes</h1><p class="sub">' + G.vistos().length + ' clientes · dados do SafeMed e dos dossiers</p>' +
+    '<div class="barra"><div class="procura">' + I('procura') + '<input id="fcli" placeholder="Procurar por nome, NIF ou localidade" value="' + E(filtro) + '"></div>' + G.selTecnico() +
     '<button class="btn p" data-a="novoCliente">' + I('mais') + 'Novo</button></div>';   /* v0.57: Importar só em Definições › Dados (os dados preparados chegam pela nuvem) */
-  html += '<div class="lista" id="lcli">' + (cls.length ? cls.map(linhaCli).join('') : '<div class="vazio">Nenhum cliente encontrado.</div>') + '</div>';
+  html += '<div class="lista" id="lcli">' + (cls.length ? cls.map(linhaCli).join('') : '<div class="vazio">Nenhum cliente encontrado.</div>') + '</div><div id="lcli-fora">' + foraCli() + '</div>';
   return html;
 };
+/* v0.68: o que a procura encontra fora do filtro de técnico */
+function foraCli(){ var q = G.norm(filtro); return G.foraDaVista(q ? function(c){ return G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '') + ' ' + (c.estab || '')).indexOf(q) >= 0; } : null); }
 function linhaCli(c){
   var p = G.planoCliente(c), n = G.nivelPlano(p.nivel), nc = G.ncsAbertas(c).length, te = G.tipoEstab(c).t;
   return '<button class="row" data-a="abrirCliente" data-cli="' + c.id + '"><span class="dot" style="--c:' + n.c + '" title="' + n.n + '"></span><div class="tx"><b>' + E(c.nome) + (c.estab ? ' · ' + E(c.estab) : '') + '</b><span>' + E([c.nif, c.localidade, te !== 'servicos' ? G.TIPOS_EST[te].curto : c.contrato === 'anual' ? 'Anual' : 'Avença ' + (c.periodicidade || 1) + ' m'].filter(Boolean).join(' · ')) + '</span></div>' +
@@ -2725,8 +2877,9 @@ function linhaCli(c){
 }
 document.addEventListener('input', function(ev){
   if(ev.target.id !== 'fcli') return; filtro = ev.target.value;
-  var q = G.norm(filtro); var cls = G.D.clientes.filter(function(c){ return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '') + ' ' + (c.estab || '')).indexOf(q) >= 0; });
+  var q = G.norm(filtro); var cls = G.vistos().filter(function(c){ return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '') + ' ' + (c.estab || '')).indexOf(q) >= 0; });
   document.getElementById('lcli').innerHTML = cls.length ? cls.map(linhaCli).join('') : '<div class="vazio">Nenhum cliente encontrado.</div>';
+  document.getElementById('lcli-fora').innerHTML = foraCli();
 });
 G.A.abrirCliente = function(el){ G.ir('clientes', { cli:el.getAttribute('data-cli'), sub:el.getAttribute('data-sub') || 'resumo' }); window.scrollTo(0, 0); };
 G.A.voltarClientes = function(){ G.ir('clientes', { cli:null }); };
@@ -2770,7 +2923,7 @@ async function aplicarImport(txt){
   if(L.length){ esc = await escolherImport(L); if(!esc){ G.toast('Importação cancelada: nada mudou'); return; } }
   G.escolhaImport = esc; try{ r = await G.importarFicheiro(txt); }finally{ G.escolhaImport = null; }
   await G.gravarJa(); G.D.clientes.sort(function(a, b){ return G.norm(a.nome).localeCompare(G.norm(b.nome)); });
-  G.render(); if(r && r.defs){ G.toast('Definições importadas'); return; }
+  G.render(); if(r && r.defs){ G.toast('Definições importadas'); return; } if(r && r.texto){ G.toast(r.texto); return; }
   if(r && r.anterior){ G.toast('Informação anterior em ' + r.clientes + ' cliente(s)' + (r.iguais ? ' · ' + r.iguais + ' já a tinha(m)' : '') + (r.falta.length ? ' · sem correspondência: ' + r.falta.join('; ') : '')); return; } G.toast(r.clientes + ' cliente(s) importado(s)' + (r.atual ? ' · ' + r.atual + ' atualizado(s)' : '') + (r.mantidos ? ' · ' + r.mantidos + ' mantido(s) como estavam' : ''));
 }
 G.A.sub = function(el){
@@ -2851,7 +3004,7 @@ function fcEmpresa(c){
   return '<div class="card pn-corpo"><div class="campos">' +
     campo('Empresa', 'nome', c) + campo('Estabelecimento', 'estab', c) + campo('NIF', 'nif', c) + campo('CAE', 'cae', c) +
     campo('Morada', 'morada', c) + campo('Código postal', 'cp', c) + campo('Localidade', 'localidade', c) + campo('N.º de trabalhadores', 'ntrab', c) +
-    '<label class="f">Setor de atividade<select data-c="setor" data-re>' + opts(setores, c.setor, '(escolher)') + '</select></label></div></div>';
+    '<label class="f">Setor de atividade<select data-c="setor" data-re>' + opts(setores, c.setor, '(escolher)') + '</select></label>' + G.campoTecnico(c) + '</div></div>';
 }
 function fcContacto(c){
   return '<div class="card pn-corpo"><div class="campos">' + campo('Interlocutor', 'interlocutor', c) + campo('Cargo', 'cargo', c) + campo('Email', 'email', c, 'email') + campo('Telefone', 'tel', c, 'tel') + '</div></div>';
@@ -3082,7 +3235,7 @@ function subVisitas(c){
 /* ================= PLANEAR ================= */
 var filtroPl = 'todos';
 function porMarcar(){
-  var todos = G.D.clientes.map(function(c){ return [c, G.planoCliente(c)]; });
+  var todos = G.vistos().map(function(c){ return [c, G.planoCliente(c)]; });
   /* v0.20: sedes administrativas/fiscais (sem serviços) ficam fora do planeamento */
   var cls = todos.filter(function(x){ return x[1].nivel !== 'semserv'; }), nSede = todos.length - cls.length;
   var ordem = { atrasado:0, tratar:1, confirmar:2, marcado:3, emdia:4 };
@@ -3111,7 +3264,7 @@ var MES_N = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho'
 function vistaMes(){
   var m = G.est.agMes || G.hoje().slice(0, 7), y = +m.slice(0, 4), mi = +m.slice(5, 7) - 1, h = G.hoje();
   var ini = new Date(y, mi, 1), dow = (ini.getDay() + 6) % 7, nd = new Date(y, mi + 1, 0).getDate(), por = {};
-  G.D.clientes.forEach(function(c){ c.visitas.forEach(function(v){ if(!v.data || v.data.slice(0, 7) !== m || v.estado === 'cancelada') return; (por[v.data] = por[v.data] || []).push([c, v]); }); });
+  G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(!v.data || v.data.slice(0, 7) !== m || v.estado === 'cancelada') return; (por[v.data] = por[v.data] || []).push([c, v]); }); });
   var COR = { concluida:'#1d8a4e', 'em curso':'#2f6fd6', marcada:'#2f6fd6', planeada:'#aeaeb2' };
   var sel = G.est.agDia && G.est.agDia.slice(0, 7) === m ? G.est.agDia : (h.slice(0, 7) === m ? h : null);
   var html = '<div class="barra ag-mes-nav"><button class="btn l sm" data-a="agMes" data-d="-1">‹</button><b style="font-size:17px">' + MES_N[mi].charAt(0).toUpperCase() + MES_N[mi].slice(1) + ' ' + y + '</b><button class="btn l sm" data-a="agMes" data-d="1">›</button><span style="flex:1"></span><button class="btn sm p" data-a="planearMes">' + I('cal') + 'Planear o mês</button></div>';
@@ -3139,7 +3292,7 @@ function estadoPedidos(){
 }
 G.V.planear = function(){
   var t = G.est.agTab || 'marcar';
-  var html = '<h1 class="t">Agenda</h1><p class="sub">Planear e marcar as visitas de todos os clientes</p>' +
+  var html = '<h1 class="t">Agenda</h1><p class="sub">Planear e marcar as visitas dos teus clientes</p>' + (G.D.clientes.length ? '<div class="barra tec-barra">' + G.selTecnico() + '</div>' : '') +
     '<div class="pn-topo ag-topo"><div class="seg pn-tabs">' + [['marcar', 'Por marcar'], ['mes', 'Mês'], ['ano', 'Ano']].map(function(x){ return '<button data-a="agTab" data-t="' + x[0] + '" class="' + (t === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' + estadoPedidos() + '</div>';
   if(t === 'mes') return html + vistaMes();
   if(t === 'ano') return html + (G.planoAnoHTML ? G.planoAnoHTML() : '');
@@ -3150,7 +3303,7 @@ G.A.filtroPl = function(el){ filtroPl = el.getAttribute('data-f'); G.render(); }
 function evento(c, v){ return { uid:v.id, data:v.data, hora:v.hora, duracao:v.duracao || c.duracao || 120, titulo:'Visita ST · ' + c.nome, local:[c.morada, c.cp, c.localidade].filter(Boolean).join(', '), desc:'Visita técnica de SST' + (c.interlocutor ? '\nInterlocutor: ' + c.interlocutor : '') + (c.tel ? ' · ' + c.tel : '') }; }
 G.eventoVisita = evento;
 G.A.icsTodos = function(){
-  var ev = []; G.D.clientes.forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' && v.data >= G.hoje()) ev.push(evento(c, v)); }); });
+  var ev = []; G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' && v.data >= G.hoje()) ev.push(evento(c, v)); }); });
   if(!ev.length){ G.toast('Não há visitas marcadas'); return; }
   G.descarregar('Visitas_marcadas_' + G.hoje() + '.ics', G.ics(ev), 'text/calendar'); G.toast(ev.length + ' visita(s) exportada(s): abre o ficheiro para as pôr no Outlook');
 };
@@ -3161,7 +3314,7 @@ document.addEventListener('input', function(ev){ var k = ev.target.getAttribute 
 G.A.backup = async function(){ var txt = await G.exportarTudo(); G.descarregar('GlieseOne_copia_' + G.hoje() + '.json', txt, 'application/json'); };
 G.A.csvTodasNC = function(){
   var L = [['Cliente', 'Prioridade', 'Não conformidade', 'Local', 'Medida', 'Detetada', 'Prazo', 'Estado']];
-  G.D.clientes.forEach(function(c){ c.ncs.forEach(function(n){ L.push([c.nome, n.prio, n.texto, G.descrOrigem(c, n), n.medida, G.dataPT(n.criada), G.dataPT(n.prazo), n.estado]); }); });
+  G.vistos().forEach(function(c){ c.ncs.forEach(function(n){ L.push([c.nome, n.prio, n.texto, G.descrOrigem(c, n), n.medida, G.dataPT(n.criada), G.dataPT(n.prazo), n.estado]); }); });
   G.descarregar('NC_todos_os_clientes_' + G.hoje() + '.csv', G.csv(L), 'text/csv');
 };
 })();
@@ -3910,7 +4063,7 @@ G.A.planoDosRiscos = function(){
 
 /* ---------- copiar grupos e riscos de outro cliente ---------- */
 G.A.copiarGrupos = function(){
-  var c = G.cli(), outros = G.D.clientes.filter(function(x){ return x.id !== c.id && (x.grupos || []).length; });
+  var c = G.cli(), outros = G.vistos().filter(function(x){ return x.id !== c.id && (x.grupos || []).length; });
   if(!outros.length){ G.toast('Nenhum outro cliente tem atividades para copiar'); return; }
   var corpo = '<label class="f">Copiar de<select class="inp" id="cp-c"><option value="">(escolher cliente)</option>' + outros.map(function(x){ return '<option value="' + x.id + '">' + E(x.nome) + ' · ' + x.grupos.length + ' grupo(s)</option>'; }).join('') + '</select></label><div id="cp-g"></div>' +
     '<p class="mini">Copia os grupos com todos os riscos e valores já revistos. As funções e os postos com o mesmo nome ficam logo ligados; os restantes escolhes depois em «Editar».</p>';
@@ -4653,7 +4806,7 @@ G.V.visita = function(){
   var cv = curCV(), c = cv[0], v = cv[1];
   if(c && v && v.estado === 'em curso') return ecraVisita(c, v);
   var curso = [], marc = [];
-  G.D.clientes.forEach(function(x){ var a = G.visitaAberta(x); if(a) curso.push([x, a]); var p = G.planoCliente(x); if(p.marcada) marc.push([x, p.marcada]); });
+  G.vistos().forEach(function(x){ var a = G.visitaAberta(x); if(a) curso.push([x, a]); var p = G.planoCliente(x); if(p.marcada) marc.push([x, p.marcada]); });
   marc.sort(function(a, b){ return a[1].data > b[1].data ? 1 : -1; });
   var html = '<h1 class="t">Visita</h1><p class="sub">Escolhe o cliente para começar ou continuar</p>' +
     '<div class="barra"><button class="btn sm" data-a="registarFeito">' + I('mais') + 'Registar visita feita</button><span class="mini" style="flex:1;min-width:200px">Formação, visita ou avaliação de outro dia: escolhe o tipo e a data real.</span></div>';
@@ -4666,8 +4819,8 @@ G.V.visita = function(){
 };
 function listaClientesVisita(q){
   q = G.norm(q);
-  var cls = G.D.clientes.filter(function(c){ return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '')).indexOf(q) >= 0; }).slice(0, 30);
-  return cls.length ? cls.map(function(c){ return '<button class="row" data-a="iniciarVisita" data-cli="' + c.id + '"><div class="tx"><b>' + E(c.nome) + (c.estab ? ' · ' + E(c.estab) : '') + '</b><span>' + E([c.localidade, c.contrato === 'anual' ? 'Anual' : 'Avença'].filter(Boolean).join(' · ')) + '</span></div>' + I('chev', ' class="i chev"') + '</button>'; }).join('') : '<div class="vazio">Sem clientes. Importa-os em Clientes.</div>';
+  var cls = G.vistosOuTodos(function(c){ return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '')).indexOf(q) >= 0; }).slice(0, 30);
+  return cls.length ? cls.map(function(c){ return '<button class="row" data-a="iniciarVisita" data-cli="' + c.id + '"><div class="tx"><b>' + E(c.nome) + (c.estab ? ' · ' + E(c.estab) : '') + G.marcaTecnico(c) + '</b><span>' + E([c.localidade, c.contrato === 'anual' ? 'Anual' : 'Avença'].filter(Boolean).join(' · ')) + '</span></div>' + I('chev', ' class="i chev"') + '</button>'; }).join('') : '<div class="vazio">Sem clientes. Importa-os em Clientes.</div>';
 }
 document.addEventListener('input', function(ev){ if(ev.target.id === 'fvis') document.getElementById('lvis').innerHTML = listaClientesVisita(ev.target.value); });
 
@@ -5286,7 +5439,7 @@ G.V.relatorios = function(){
   var c = G.est.relCli && G.cli(G.est.relCli), v = c && G.visita(c, G.est.relVis);
   if(c && v) return previsao(c, v);
   var todas = [];
-  G.D.clientes.forEach(function(x){ x.visitas.forEach(function(y){ if(y.estado === 'concluida' && !y.importada) todas.push([x, y]); }); });
+  G.vistos().forEach(function(x){ x.visitas.forEach(function(y){ if(y.estado === 'concluida' && !y.importada) todas.push([x, y]); }); });
   todas.sort(function(a, b){ return a[1].data < b[1].data ? 1 : -1; });
   return '<h1 class="t">Relatórios</h1><p class="sub">Visitas concluídas: abre, gera o PDF, grava na pasta do cliente e envia</p>' +
     '<div class="lista">' + (todas.length ? todas.map(function(x){ var n = x[0].ncs.filter(function(k){ return k.visId === x[1].id; }).length;
@@ -5757,11 +5910,11 @@ function vagas(ini, fim){
     d = G.somaDias(d, 1); }
   return L;
 }
-function ocupadas(){ var o = {}; G.D.clientes.forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' && v.data) o[v.data + ' ' + (v.hora || '').slice(0, 2)] = true; }); }); return o; }
+function ocupadas(){ var o = {}; G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' && v.data) o[v.data + ' ' + (v.hora || '').slice(0, 2)] = true; }); }); return o; }
 G.propostaMes = function(mes){
   var ini = mes + '-01', fim = G.somaDias(G.somaMeses(ini, 1), -1), amanha = G.somaDias(G.hoje(), 1);
   if(ini < amanha) ini = amanha;
-  var cands = G.D.clientes.map(function(c){ return [c, G.planoCliente(c)]; }).filter(function(x){
+  var cands = G.vistos().map(function(c){ return [c, G.planoCliente(c)]; }).filter(function(x){
     var p = x[1]; if(p.marcada || G.visitaAberta(x[0]) || /RESC|SUSP/i.test(x[0].nome)) return false;
     if(p.tipo === 'sede' || p.tipo === 'seminst') return false;   /* v0.20: sede não se planeia; sem instalações = contacto, não visita */
     x[2] = G.motivosPlano ? G.motivosPlano(x[0], fim) : [];   /* v0.13: prazos de medições, SCIE e formação também puxam a visita */
@@ -5786,7 +5939,7 @@ G.propostaMes = function(mes){
 /* v0.20: contactos anuais (sem instalações) a fazer até ao fim do mês: não ocupam horário de visita */
 function contactosMes(mes){
   var fim = G.somaDias(G.somaMeses(mes + '-01', 1), -1);
-  var L = G.D.clientes.map(function(c){ return [c, G.planoCliente(c)]; }).filter(function(x){ return x[1].tipo === 'seminst' && (!x[1].prox || x[1].prox <= fim); });
+  var L = G.vistos().map(function(c){ return [c, G.planoCliente(c)]; }).filter(function(x){ return x[1].tipo === 'seminst' && (!x[1].prox || x[1].prox <= fim); });
   if(!L.length) return '';
   return '<h3>Contactos anuais a fazer (sem instalações)</h3><div class="lista">' + L.map(function(x){ var c = x[0];
     return '<div class="row"><div class="tx"><b>' + E(c.nome) + '</b><span>' + (x[1].prox ? 'até ' + G.dataPT(x[1].prox) : 'ainda sem contacto') + (c.tel ? ' · ' + E(c.tel) : '') + '</span></div><button class="btn sm" data-a="registarContacto" data-cli="' + c.id + '">Contacto</button></div>'; }).join('') + '</div>';
@@ -9106,7 +9259,7 @@ G.segDiagnostico = function(){
   h += card('Autodiagnóstico', '<p class="mini" style="margin-top:0">Corre neste navegador as verificações essenciais (gravar e ler, ficheiros, imagens e o desenho de todas as vistas). É a forma de confirmar o Safari, o iPad e o iPhone. Não muda os dados dos clientes.</p>' +
     (AUTO ? '<div class="lista">' + AUTO.map(function(r){ return '<div class="row"><span class="pill ' + (r[1] === 'ok' ? 'ok' : r[1] === 'av' ? 'pe' : 'ko') + '">' + (r[1] === 'ok' ? 'OK' : r[1] === 'av' ? 'Aviso' : 'Falha') + '</span><div class="tx"><b style="white-space:normal">' + E(r[0]) + '</b><span style="white-space:normal">' + E(r[2] || '') + '</span></div></div>'; }).join('') + '</div>' : '') +
     '<div class="barra" style="margin-top:10px"><button class="btn p" data-a="autoDiag">' + I('pend') + (AUTO ? 'Correr de novo' : 'Correr o autodiagnóstico') + '</button></div>');
-  h += card('Este dispositivo', '<p class="mini" style="margin:0">' + E([G.D.clientes.length + ' clientes', 'armazenamento: ' + (G.semIDB ? 'localStorage (sem fotos)' : 'IndexedDB'), 'gravação direta em pasta: ' + (G.fsSuportado && G.fsSuportado() ? 'sim' : 'não (descarrega)'), 'ecrã ' + window.innerWidth + '×' + window.innerHeight, navigator.userAgent].join(' · ')) + '</p>');
+  h += card('Este dispositivo', '<p class="mini" style="margin:0">' + E([G.D.clientes.length + ' fichas de cliente (todas, também as de outros técnicos)', 'armazenamento: ' + (G.semIDB ? 'localStorage (sem fotos)' : 'IndexedDB'), 'gravação direta em pasta: ' + (G.fsSuportado && G.fsSuportado() ? 'sim' : 'não (descarrega)'), 'ecrã ' + window.innerWidth + '×' + window.innerHeight, navigator.userAgent].join(' · ')) + '</p>');
   return h;
 };
 G.A.errCopiar = function(){ var t = G.textoErros(); function velho(){ var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-999px'; document.body.appendChild(ta); ta.select(); var ok = false; try{ ok = document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); G.toast(ok ? 'Copiado' : 'Não foi possível copiar: usa «Descarregar»'); }
@@ -9442,7 +9595,10 @@ function igual(a, b){ return G.norm(a || '') === G.norm(b || ''); }
 
 G.importarSafeMedSync = function(o){
   var r = { clientes:0, novos:0, atual:0, trab:0, postos:0, semEst:0 };
+  var eu = G.norm(G.D.defs.tecnico || '');
   (o.clientes || []).forEach(function(s){
+    /* v0.68: serviços em nome de outro técnico (v.tec) não tornam o cliente dele */
+    var evT = (s.ev || []).filter(function(v){ return !v.tec || !eu || G.norm(v.tec) === eu; }), outro = (s.ev || []).filter(function(v){ return evT.indexOf(v) < 0; })[0];
     var ests = (s.est && s.est.length) ? s.est : [null];
     var varios = ests.length > 1;
     ests.forEach(function(e){
@@ -9456,7 +9612,7 @@ G.importarSafeMedSync = function(o){
       Object.keys(dados).forEach(function(k){ if(dados[k] !== '' && dados[k] != null) c[k] = dados[k]; });
       /* contratos e cadência */
       var cts = (s.ct || []).filter(function(k){ return !k.susp; });
-      var evs = (s.ev || []).filter(function(v){ return !e || !v.bra || igual(String(v.bra).split('|')[0].trim(), e.nome) || !varios; });
+      var evs = evT.filter(function(v){ return !e || !v.bra || igual(String(v.bra).split('|')[0].trim(), e.nome) || !varios; });
       var cad = evs.map(function(v){ return cadMeses(v.tName); }).filter(Boolean)[0];
       if(cad){ c.periodicidade = cad; c.contrato = cad >= 12 ? 'anual' : 'avenca'; }
       /* v0.28: cadência em dias, sem arredondar (365/3 → 3 visitas por ano) */
@@ -9467,7 +9623,7 @@ G.importarSafeMedSync = function(o){
       var prox = evs.map(function(v){ return v.fDate; }).filter(Boolean).sort()[0] || '';
       c.prevista = prox;
       var sm0 = c.safemed || {};
-      c.safemed = { contratosST:sm0.contratosST, histEm:sm0.histEm, atualizado:o.gerado || new Date().toISOString(), desde:s.desde || '', ate:s.ate || '', notas:s.notas || '',
+      c.safemed = { carteira:evT.length > 0, tecnico:s.tecnico || (outro && outro.tec) || sm0.tecnico || '', contratosST:sm0.contratosST, histEm:sm0.histEm, atualizado:o.gerado || new Date().toISOString(), desde:s.desde || '', ate:s.ate || '', notas:s.notas || '',
         contratos:(s.ct || []).map(function(k){ return { cod:k.cod, modulos:(k.mod || []).join(', '), ini:k.ini, fim:k.fim, estado:k.estado, pagamento:k.pag, suspenso:!!k.susp }; }),
         eventos:evs.map(function(v){ return { id:v.id, data:v.fDate, tipo:tipoEv(v.tName), cadencia:cadMeses(v.tName), notas:v.notas || v.notes || '', divida:v.divida || 0 }; }),
         divida:evs.some(function(v){ return Number(v.divida) > 0; }) };
@@ -9546,6 +9702,7 @@ var imp0 = G.importarFicheiro;
 G.importarFicheiro = async function(txt, nome){
   var j = null; try{ j = JSON.parse(txt); }catch(e){}
   if(j && j._formato === 'gliese.one.safemed.contratos'){ var k = G.importarContratosSafeMed(j); await G.gravarJa(); return { clientes:k.clientes, novos:0, atual:k.visitas }; }
+  if(j && j._formato === 'gliese.one.safemed.carteira'){ var ca = G.importarCarteira(j); await G.gravarJa(); return { clientes:ca.clientes, novos:0, atual:ca.clientes, texto:G.resumoCarteira(ca) }; }
   if(j && j._formato === 'gliese.one.safemed'){ var s = G.importarSafeMedSync(j); await G.gravarJa(); return { clientes:s.clientes, novos:s.novos, atual:s.atual }; }
   return imp0(txt, nome);
 };
@@ -9627,7 +9784,7 @@ G.importarFicheiro = async function(txt, nome){
   return imp1(txt, nome);
 };
 /* visitas marcadas no SafeMed com data passada: o Rui diz se foram feitas */
-G.porFechar = function(){ var L = []; G.D.clientes.forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' && v.porFechar) L.push([c, v]); }); }); return L.sort(function(a, b){ return a[1].data > b[1].data ? 1 : -1; }); };
+G.porFechar = function(){ var L = []; G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' && v.porFechar) L.push([c, v]); }); }); return L.sort(function(a, b){ return a[1].data > b[1].data ? 1 : -1; }); };
 G.A.smFeita = function(el){
   var c = G.cli(el.getAttribute('data-cli')); if(!c) return; var v = c.visitas.filter(function(x){ return x.id === el.getAttribute('data-vis'); })[0]; if(!v) return;
   v.estado = 'concluida'; v.importada = true; v.porFechar = false; v.pontos = v.pontos || { temas:{} }; v.respostas = v.respostas || {}; v.verif = v.verif || {};
@@ -9767,7 +9924,7 @@ G.A.prepVisita = function(el){ var x = cv(el); if(!x[0]) return; imprimir(G.fich
 /* ---------- roteiro da semana ---------- */
 G.roteiro = function(diasN){
   var h = G.hoje(), fim = G.somaDias(h, diasN || 7), L = [];
-  G.D.clientes.forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' && v.data >= h && v.data <= fim) L.push([c, v]); }); });
+  G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' && v.data >= h && v.data <= fim) L.push([c, v]); }); });
   return L.sort(function(a, b){ return (a[1].data + (a[1].hora || '')) > (b[1].data + (b[1].hora || '')) ? 1 : -1; });
 };
 G.A.roteiroPdf = function(){
@@ -9791,7 +9948,7 @@ G.A.pedirDocs = function(el){
 /* ---------- alertas ---------- */
 G.alertas = function(){
   var A = { contratos:[], admissoes:[], prazos:[] }, h = G.hoje();
-  G.D.clientes.forEach(function(c){
+  G.vistos().forEach(function(c){
     G.prazosCliente(c, 60).forEach(function(p){ if(p.tipo === 'Contrato'){ if(p.prazo <= G.somaDias(h, 30)) A.contratos.push([c, p]); } else if(p.tipo !== 'NC') A.prazos.push([c, p]); });
     var n = G.novosTrabalhadores(c); if(n.length) A.admissoes.push([c, n]);
   });
@@ -9800,7 +9957,7 @@ G.alertas = function(){
   A.admissoes.sort(function(a, b){ return b[1].length - a[1].length; });
   /* v0.39: anos de contrato a terminar sem visita (60 dias) e períodos que terminaram sem visita (12 meses) */
   A.fimContrato = []; A.semVisita = [];
-  if(G.fimSemVisita) G.D.clientes.forEach(function(c){ try{ var f = G.fimSemVisita(c, 60); if(f) A.fimContrato.push([c, { txt:'Fim do ' + G.nomePeriodo(f) + (f.vis ? ' · visita só planeada' : ' · sem visita'), prazo:G.limitePeriodo(f) }]);
+  if(G.fimSemVisita) G.vistos().forEach(function(c){ try{ var f = G.fimSemVisita(c, 60); if(f) A.fimContrato.push([c, { txt:'Fim do ' + G.nomePeriodo(f) + (f.vis ? ' · visita só planeada' : ' · sem visita'), prazo:G.limitePeriodo(f) }]);
     var sv = G.semVisitaPassada(c, 365), u = sv[sv.length - 1];
     if(u) A.semVisita.push([c, { txt:(sv.length > 1 ? sv.length + ' períodos sem visita nos últimos 12 meses; o último: ' : G.nomePeriodo(u).replace(/^./, function(x){ return x.toUpperCase(); }) + ' sem visita: ') + G.dataPT(u.ini) + ' – ' + G.dataPT(G.limitePeriodo(u)), prazo:G.limitePeriodo(u) }]); }catch(e){ G.err(e, 'alertas.contrato'); } });
   A.fimContrato.sort(function(a, b){ return a[1].prazo > b[1].prazo ? 1 : -1; }); A.semVisita.sort(function(a, b){ return a[1].prazo < b[1].prazo ? 1 : -1; });
@@ -9913,9 +10070,9 @@ G.registarFeito = function(c, alvo){
   preencher(alvo || (c && G.marcadaPerto(c, st.data)));
   function marc(){ if(!c) return null; if(alvo) return alvo; return G.marcadaPerto(c, st.data); }
   function escolherCliente(){
-    var q = G.norm(st.q), L = G.D.clientes.filter(function(x){ return !q || G.norm(x.nome + ' ' + (x.estab || '') + ' ' + (x.nif || '') + ' ' + (x.localidade || '')).indexOf(q) >= 0; }).slice(0, 12);
+    var q = G.norm(st.q), L = G.vistosOuTodos(function(x){ return !q || G.norm(x.nome + ' ' + (x.estab || '') + ' ' + (x.nif || '') + ' ' + (x.localidade || '')).indexOf(q) >= 0; }).slice(0, 12);
     return '<div class="procura" style="margin-bottom:10px">' + I('procura') + '<input id="rf-q" placeholder="Procurar cliente" value="' + E(st.q) + '"></div><div class="lista">' +
-      (L.length ? L.map(function(x){ return '<button class="row" data-rf-cli="' + x.id + '"><div class="tx"><b>' + E(x.nome) + (x.estab ? ' · ' + E(x.estab) : '') + '</b><span>' + E([x.localidade, x.nif].filter(Boolean).join(' · ')) + '</span></div>' + I('chev', ' class="i chev"') + '</button>'; }).join('') : '<div class="vazio">Nenhum cliente encontrado.</div>') + '</div>';
+      (L.length ? L.map(function(x){ return '<button class="row" data-rf-cli="' + x.id + '"><div class="tx"><b>' + E(x.nome) + (x.estab ? ' · ' + E(x.estab) : '') + G.marcaTecnico(x) + '</b><span>' + E([x.localidade, x.nif].filter(Boolean).join(' · ')) + '</span></div>' + I('chev', ' class="i chev"') + '</button>'; }).join('') : '<div class="vazio">Nenhum cliente encontrado.</div>') + '</div>';
   }
   function corpo(){
     if(!c) return escolherCliente();
@@ -10422,7 +10579,7 @@ var anoCart = null, mesCart = null;
 var a = null;
   function dados(){
   var M = MESES.map(function(){ return { feitas:0, marcadas:0, planeadas:0, atraso:0, L:[] }; }), h = G.hoje(), resumo = { cli:0, falta:0, N:0, feitas:0 };
-  G.D.clientes.forEach(function(c){ if(!planeavel(c)) return; resumo.cli++; var r = G.resumoAno(c, a); resumo.N += r.total; resumo.feitas += r.feitas; resumo.falta += r.emFalta;
+  G.vistos().forEach(function(c){ if(!planeavel(c)) return; resumo.cli++; var r = G.resumoAno(c, a); resumo.N += r.total; resumo.feitas += r.feitas; resumo.falta += r.emFalta;
     doAno(c, a).forEach(function(v){ var m = M[+v.data.slice(5, 7) - 1]; if(v.estado === 'concluida' || v.estado === 'em curso') m.feitas++; else if(v.estado === 'marcada') m.marcadas++; else if(v.estado === 'planeada'){ m.planeadas++; if(v.data < h) m.atraso++; } m.L.push([c, v]); }); });
   return { M:M, r:resumo };
 }
@@ -10453,7 +10610,7 @@ document.addEventListener('click', function(ev){
   a = anoCart || G.hoje().slice(0, 4);
   var b = ev.target.closest('[data-pa-a]'); if(b){ anoCart = String(+a + Number(b.getAttribute('data-pa-a'))); mesCart = null; G.render(); return; }
   b = ev.target.closest('[data-pa-m]'); if(b){ mesCart = +b.getAttribute('data-pa-m'); G.render(); return; }
-  if(ev.target.closest('#pa-todos')){ var n = 0, s = 0; G.D.clientes.forEach(function(c){ if(!planeavel(c)) return; var r = G.planearAno(c, a); n += r.criadas; s += r.servicos; }); G.render(); G.toast(n + ' visita(s) planeada(s) · ' + s + ' serviço(s) · ' + a + ' · ninguém é notificado'); }
+  if(ev.target.closest('#pa-todos')){ var n = 0, s = 0; G.vistos().forEach(function(c){ if(!planeavel(c)) return; var r = G.planearAno(c, a); n += r.criadas; s += r.servicos; }); G.render(); G.toast(n + ' visita(s) planeada(s) · ' + s + ' serviço(s) · ' + a + ' · ninguém é notificado'); }
 });
 G.A.planoAnoCarteira = function(){ G.est.agTab = 'ano'; G.ir('planear'); window.scrollTo(0, 0); };
 })();
@@ -11658,7 +11815,7 @@ G.planeadaPerto = function(c, data){
 
 function planeadasAno(a){
   var L = [];
-  G.D.clientes.forEach(function(c){ (c.visitas || []).forEach(function(v){ if(v.estado === 'planeada' && String(v.data).slice(0, 4) === String(a)) L.push([c, v]); }); });
+  G.vistos().forEach(function(c){ (c.visitas || []).forEach(function(v){ if(v.estado === 'planeada' && String(v.data).slice(0, 4) === String(a)) L.push([c, v]); }); });
   return L.sort(function(x, y){ return x[1].data > y[1].data ? 1 : -1; });
 }
 G.planeadasAno = planeadasAno;
@@ -11675,7 +11832,7 @@ G.pedidoPlanoAno = function(a){
 /* calendário do ano para o Outlook */
 G.icsPlanoAno = function(a){
   var ev = [];
-  G.D.clientes.forEach(function(c){ (c.visitas || []).forEach(function(v){
+  G.vistos().forEach(function(c){ (c.visitas || []).forEach(function(v){
     if(String(v.data).slice(0, 4) !== String(a) || !/^(planeada|marcada)$/.test(v.estado)) return;
     var e = G.eventoVisita(c, v), sv = G.resumoServicos ? G.resumoServicos(v) : '';
     if(v.estado === 'planeada'){ e.hora = '09:00'; e.duracao = 30; e.titulo = 'Planeada · ' + c.nome + (c.estab ? ' · ' + c.estab : ''); e.uid = v.id + '-p'; }
@@ -12000,11 +12157,11 @@ G.A.ruAnexoD = function(){ var c = G.cli(), ano = G.est.anoRU || anoRU(); G.docu
 G.A.ruCSV = function(){
   var ano = G.est.anoRU || anoRU();
   var L = [['Cliente', 'NIF', 'Estabelecimento', 'Trabalhadores', 'Homens', 'Mulheres', 'Admitidos', 'Visitas', 'NC identificadas', 'NC corrigidas', 'Ações formação', 'Formandos', 'Horas formação', 'AT', 'AT com baixa', 'Dias perdidos', 'Mortais', 'Quase-acidentes', 'Doenças profissionais']];
-  G.D.clientes.forEach(function(c){ var d = dadosRU(c, ano);
+  G.vistos().forEach(function(c){ var d = dadosRU(c, ano);
     L.push([c.nome, c.nif || '', c.estab || '', d.trab, d.H, d.M, d.adm, d.vis.length, d.ncAno, d.ncFech, d.acoes, d.formandos, num(d.horas), d.at, d.atBaixa, d.dias, d.mortais, d.qa, d.dp]); });
   var csv = '﻿' + L.map(function(r){ return r.map(function(x){ x = String(x == null ? '' : x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(';'); }).join('\r\n');
   G.descarregar('Dados_RU_AnexoD_' + ano + '_carteira_' + G.hoje() + '.csv', csv, 'text/csv');
-  G.toast(G.D.clientes.length + ' cliente(s) exportados para o CSV do Relatório Único ' + ano);
+  G.toast(G.vistos().length + ' cliente(s) exportados para o CSV do Relatório Único ' + ano);
 };
 })();
 
@@ -12732,6 +12889,7 @@ function nomesEntrada(d){
   return n;
 }
 function resumoEntrada(d, r){
+  if(r && r.texto) return r.texto;
   var nm = nomesEntrada(d), ev = (d && d.eventos || []).length;
   var t = nm.length ? nm.slice(0, 3).join(', ') + (nm.length > 3 ? ' e mais ' + (nm.length - 3) : '') : (d && d._formato || 'dados');
   if(ev) t += ' + ' + ev + ' visita' + (ev > 1 ? 's' : '');
@@ -12977,7 +13135,7 @@ function wgTempo(){
 
 /* ---------- «A seguir»: próximas ações automáticas ---------- */
 G.aSeguir = function(){
-  var L = [], cls = G.D.clientes, h = G.hoje();
+  var L = [], cls = G.vistos(), h = G.hoje();
   function add(prio, cor, ico, tit, det, attrs, bt){ L.push({ p:prio, c:cor, i:ico, t:tit, d:det, a:attrs, b:bt }); }
   cls.forEach(function(c){ var v = G.visitaAberta(c); if(v) add(0, '#2f6fd6', 'visita', 'Continuar a visita a ' + c.nome, 'Visita ' + (v.n || '') + ' em curso', 'data-a="abrirVisita" data-cli="' + c.id + '" data-vis="' + v.id + '"', 'Continuar'); });
   var pf = G.porFechar ? G.porFechar() : [];
@@ -13008,7 +13166,7 @@ G.A.irSecao = function(el){
 /* ---------- Hoje: widgets ---------- */
 function proximaVisita(){
   var agora = new Date(), best = null;
-  G.D.clientes.forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado !== 'marcada' || !v.data) return;
+  G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado !== 'marcada' || !v.data) return;
     var t = new Date(v.data + 'T' + (v.hora || '09:00') + ':00'); if(t < agora - 2 * 3600e3) return;
     if(!best || t < best.t) best = { c:c, v:v, t:t }; }); });
   return best;
@@ -13023,7 +13181,7 @@ function horaTxt(){ var d = new Date(); return ('0' + d.getHours()).slice(-2) + 
 function dataTxt(){ var t = new Date().toLocaleDateString('pt-PT', { weekday:'long', day:'numeric', month:'long' }); return t.charAt(0).toUpperCase() + t.slice(1); }
 function semana(){
   var h = G.hoje(), base = new Date(h + 'T12:00:00'), dow = (base.getDay() + 6) % 7, n = {};
-  G.D.clientes.forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' || v.estado === 'curso' || v.estado === 'concluida') n[v.data] = (n[v.data] || 0) + 1; }); });
+  G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'marcada' || v.estado === 'curso' || v.estado === 'concluida') n[v.data] = (n[v.data] || 0) + 1; }); });
   var html = '';
   for(var i = 0; i < 7; i++){ var d = new Date(base); d.setDate(base.getDate() - dow + i); var iso = G.somaDias(h, i - dow), k = n[iso] || 0;
     html += '<div class="' + (iso === h ? 'hj' : '') + '" title="' + k + ' visita(s)">' + d.toLocaleDateString('pt-PT', { weekday:'short' }).replace('.', '').slice(0, 3) + '<b>' + d.getDate() + '</b>' + (k ? new Array(Math.min(k, 3) + 1).join('<i></i>') : '<i style="opacity:0"></i>') + '</div>'; }
@@ -13435,9 +13593,10 @@ var G = window.G1, E = G.E, I = G.icon;
 function chave(c){ return G.norm([c.nome, c.estab, c.nif, c.localidade, c.safemedId, c.interlocutor].filter(Boolean).join(' ')); }
 G.procurarClientes = function(q, max){
   var t = G.norm(q).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean); if(!t.length) return [];
-  var L = G.D.clientes.map(function(c){ var k = chave(c).replace(/[^a-z0-9 ]+/g, ' '), n = G.norm(c.nome);
+  function nota(L){ return L.map(function(c){ var k = chave(c).replace(/[^a-z0-9 ]+/g, ' '), n = G.norm(c.nome);
     if(!t.every(function(w){ return k.indexOf(w) >= 0; })) return null;
-    return { c:c, p:(n.indexOf(t[0]) === 0 ? 0 : n.indexOf(' ' + t[0]) >= 0 ? 1 : 2) }; }).filter(Boolean);
+    return { c:c, p:(n.indexOf(t[0]) === 0 ? 0 : n.indexOf(' ' + t[0]) >= 0 ? 1 : 2) }; }).filter(Boolean); }
+  var L = nota(G.vistos()); if(!L.length) L = nota(G.D.clientes);   /* v0.68: primeiro os do técnico; sem nenhum, os outros (com etiqueta) */
   L.sort(function(a, b){ return a.p - b.p || String(a.c.nome).localeCompare(String(b.c.nome), 'pt') || String(a.c.estab || '').localeCompare(String(b.c.estab || ''), 'pt'); });
   return L.slice(0, max || 8).map(function(x){ return x.c; });
 };
@@ -13446,7 +13605,7 @@ function resultados(q){
   if(!String(q || '').trim()) return '';
   if(!L.length) return '<div class="pn-vazio mini">Nenhum cliente com «' + E(q) + '».</div>';
   return L.map(function(c, i){ var p = G.planoCliente(c), n = G.nivelPlano(p.nivel) || {};
-    return '<button class="row pn-r' + (i === 0 ? ' pn-1' : '') + '" data-a="panorama" data-cli="' + c.id + '"><span class="dot" style="--c:' + (n.c || '#8e8e93') + '"></span><div class="tx"><b>' + E(c.nome) + '</b><span>' +
+    return '<button class="row pn-r' + (i === 0 ? ' pn-1' : '') + '" data-a="panorama" data-cli="' + c.id + '"><span class="dot" style="--c:' + (n.c || '#8e8e93') + '"></span><div class="tx"><b>' + E(c.nome) + G.marcaTecnico(c) + '</b><span>' +
       E([c.estab, c.localidade, c.nif ? 'NIF ' + c.nif : ''].filter(Boolean).join(' · ')) + '</span></div>' + I('chev', ' class="i chev"') + '</button>'; }).join('');
 }
 function caixa(){
@@ -13882,11 +14041,11 @@ function quando(v){
 /* próxima visita marcada (aceita as de hoje mesmo que a hora já tenha passado) */
 function proxima(){
   var h = G.hoje(), best = null;
-  G.D.clientes.forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado !== 'marcada' || !v.data || v.data < h || v.porFechar) return;
+  G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado !== 'marcada' || !v.data || v.data < h || v.porFechar) return;
     var k = v.data + (v.hora || '09:00'); if(!best || k < best.k) best = { c:c, v:v, k:k }; }); });
   return best;
 }
-function curso(){ var r = null; G.D.clientes.some(function(c){ var v = G.visitaAberta(c); if(v){ r = { c:c, v:v }; return true; } return false; }); return r; }
+function curso(){ var r = null; G.vistos().some(function(c){ var v = G.visitaAberta(c); if(v){ r = { c:c, v:v }; return true; } return false; }); return r; }
 function extras(c, v){
   var m = G.urlMapa ? G.urlMapa(c) : '', t = telLink(c.tel), a = ' data-cli="' + c.id + '"' + (v ? ' data-vis="' + v.id + '"' : '');
   return (m ? '<a class="btn" href="' + m + '" target="_blank" rel="noopener">' + I('locais') + 'Mapa</a>' : '') +
@@ -13939,7 +14098,7 @@ function estadoSinc(){
   return 'SafeMed ' + (d <= 0 ? 'sincronizado hoje' : d === 1 ? 'sincronizado ontem' : 'sincronizado há ' + d + ' dias');
 }
 G.V.hoje = function(){
-  var cls = G.D.clientes;
+  var cls = G.vistos();
   var html = '<h1 class="t">Hoje</h1><p class="sub">' + E(dataLonga()) + (cls.length ? ' · ' + E(estadoSinc()) : '') + '</p>';
   if(!cls.length){
     var nv = G.nuvemLigada && G.nuvemLigada();
@@ -16830,7 +16989,7 @@ async function subpastas(h, cam, nivel, sai){
 G.A.ligarTodas = async function(){
   var r; try{ r = await window.showDirectoryPicker({ id:'gliese_raiz', mode:'readwrite' }); }catch(e){ if(e && e.name === 'AbortError') return; throw e; }
   G.folha({ titulo:'Ligar pastas', corpo:'<p>A ler as pastas de <b>' + E(r.name) + '</b>…</p>' });
-  var P = await subpastas(r, '', 2, []), R = G.emparelharPastas(G.D.clientes.filter(function(c){ return !LIGADOS[c.id]; }), P);
+  var P = await subpastas(r, '', 2, []), R = G.emparelharPastas(G.vistos().filter(function(c){ return !LIGADOS[c.id]; }), P);
   var certos = R.filter(function(x){ return x.certo; }), duv = R.filter(function(x){ return !x.certo && x.L.length; }), sem = R.length - certos.length - duv.length;
   function nome(c){ return E(c.nome) + (c.estab ? ' · ' + E(c.estab) : ''); }
   G.folha({ titulo:'Ligar pastas de «' + r.name + '»', larga:true,

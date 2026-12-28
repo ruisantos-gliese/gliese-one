@@ -2073,6 +2073,43 @@ G.estadoEquip = function(c, v, e){
   if(r.indexOf('NC') >= 0) return 'ko'; if(r.every(Boolean)) return 'ok'; if(r.some(Boolean)) return 'pe'; return '';
 };
 
+/* v0.69: resultado do equipamento, regra única para a visita, a ficha e os relatórios.
+   NC  = há uma não conformidade; C = todas as perguntas respondidas (N/A e Info contam) e pelo menos um «C»;
+   INC = verificação incompleta; NA / I = tudo respondido, sem C nem NC; '' = nada respondido.
+   Na visita concluída valem as perguntas que o equipamento tinha ao concluir (v.eqPerg): mudar depois o tipo na ficha não altera o relatório. */
+G.resultadoEquip = function(c, v, e){
+  var pre = 'eq:' + e.id + ':', R = v.respostas || {}, ch = Object.keys(R).filter(function(k){ return R[k] && k.indexOf(pre) === 0; });
+  var ids = (v.estado === 'concluida' && v.eqPerg && v.eqPerg[e.id]) || G.perguntasEquip(e).map(function(q){ return q.id; });
+  var falta = ids.filter(function(id){ return !R[pre + id]; }).length;
+  function tem(x){ return ch.some(function(k){ return R[k] === x; }); }
+  var r = !ch.length ? '' : tem('NC') ? 'NC' : falta ? 'INC' : tem('C') ? 'C' : tem('I') ? 'I' : 'NA';
+  /* uma NC de visita anterior ainda aberta não fica escondida por uma verificação incompleta */
+  var ant = r === 'INC' ? (c.ncs || []).filter(function(n){ var o = String(n.chave || '').indexOf(pre) === 0 && n.estado !== 'resolvida' && n.visId !== v.id && G.visita(c, n.visId); return o && String(o.data || '') <= String(v.data || ''); }) : [];
+  if(ant.length) r = 'NC';
+  return { r:r, falta:falta, tot:ids.length, verificado:tem('C') || tem('NC') || tem('I'), anteriores:ant };
+};
+/* perguntas de cada equipamento verificado, guardadas ao concluir a visita */
+G.guardarPerguntasEquip = function(c, v){
+  v.eqPerg = {};
+  (c.equipamentos || []).forEach(function(e){ if(G.resultadoEquip(c, v, e).r) v.eqPerg[e.id] = G.perguntasEquip(e).map(function(q){ return q.id; }); });
+};
+/* estado DL 50/2005 do equipamento: manda a visita mais recente que o verificou; sem visita, o que está na ficha */
+G.estadoDL50 = function(c, e, soConcluidas){
+  var ncs = (c.ncs || []).filter(function(n){ return String(n.chave || '').indexOf('eq:' + e.id + ':') === 0; });
+  var resolvidas = ncs.length > 0 && ncs.every(function(n){ return n.estado === 'resolvida'; }), m = null;
+  (c.visitas || []).forEach(function(v){
+    if(v.estado === 'cancelada' || (soConcluidas && v.estado !== 'concluida')) return;
+    var x = G.resultadoEquip(c, v, e); if(!x.verificado || x.r === 'I') return;
+    var d = String(v.data || '');
+    if(!m || d > m.data || (d === m.data && m.r !== 'NC')) m = { r:x.r, falta:x.falta, data:d, visita:true };
+  });
+  if(!m) return { r:e.dl50 === 'NC' && resolvidas ? 'C' : e.dl50 === 'C' || e.dl50 === 'NC' ? e.dl50 : '', data:'', visita:false };
+  if(m.r === 'NC' && resolvidas) m.r = m.falta ? 'INC' : 'C';
+  if(m.r === 'INC' && !ncs.length && e.dl50 === 'NC') m.r = 'NC';   /* NC posta à mão na ficha */
+  return m;
+};
+G.DL50_N = { C:'Conforme', NC:'Não conforme', INC:'Verificação incompleta' };
+
 /* ---------- planeamento: cinco níveis de estado ---------- */
 G.NIVEIS = {
   atrasado:{ n:'Atrasado', c:'#c62828', f:'■' }, tratar:{ n:'A tratar', c:'#c99a06', f:'▲' },
@@ -3093,7 +3130,7 @@ function subEquip(c){
   Object.keys(porFam).forEach(function(f){
     var fam = G.FAM[f] || { nome:'Outros' };
     html += '<h2 class="s">' + E(fam.nome) + ' <span class="pill">' + porFam[f].length + '</span></h2><div class="lista">' + porFam[f].map(function(e){
-      var dl = e.dl50 === 'C' ? '<span class="pill ok">DL 50 conforme</span>' : e.dl50 === 'NC' ? '<span class="pill ko">DL 50 não conforme</span>' : '<span class="pill">DL 50 por verificar</span>';
+      var ed = G.estadoDL50(c, e).r, dl = ed === 'C' ? '<span class="pill ok">DL 50 conforme</span>' : ed === 'NC' ? '<span class="pill ko">DL 50 não conforme</span>' : ed === 'INC' ? '<span class="pill pe">DL 50 incompleta</span>' : '<span class="pill">DL 50 por verificar</span>';
       return '<div class="row eqr"><button class="eq-ab" data-a="editEquip" data-id="' + e.id + '"><span class="bola" style="width:36px;height:36px;border-radius:10px;background:rgba(15,48,99,.08);color:#0f3063;display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24">' + G.iconTipo(e.tipoId) + '</svg></span><div class="tx"><b>' + E(e.nome) + (e.qtd > 1 ? ' ×' + e.qtd : '') + '</b><span>' + E([(G.TIPO[e.tipoId] || {}).n, nomeDe(c.seccoes, e.seccaoId), (G.postosDoEq ? G.postosDoEq(e) : [e.postoId]).map(function(x){ return nomeDe(c.postos, x); }).filter(Boolean).join(', ')].filter(Boolean).join(' · ')) + '</span></div>' + dl + '</button><button class="btn l sm" data-a="retirarEquip" data-id="' + e.id + '" aria-label="Retirar ' + E(e.nome) + '" title="Retirar">' + I('lixo') + '</button></div>'; }).join('') + '</div>';
   });
   var nx = Object.keys(c.eqNaoExiste).filter(function(k){ return c.eqNaoExiste[k]; });
@@ -3135,7 +3172,7 @@ G.fichaEquip = function(c, e, aoFechar){
     '<label class="f">Secção<select data-l="equipamentos" data-id="' + e.id + '" data-k="seccaoId">' + opts(c.seccoes, e.seccaoId) + '</select></label>' +
     '<div class="f eq-postos"><span>Postos de trabalho <span class="mini">(toca em todos os que o usam)</span></span><div class="chips">' + (c.postos.length ? c.postos.map(function(p){ var on = G.eqNoPosto ? G.eqNoPosto(e, p.id) : e.postoId === p.id; return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-a="eqPosto" data-e="' + e.id + '" data-p="' + p.id + '">' + (on ? '✓ ' : '') + E(p.nome) + '</button>'; }).join('') : '<span class="mini">Sem postos.</span>') + '</div></div>' +
     '<label class="f">Marcação CE<select data-l="equipamentos" data-id="' + e.id + '" data-k="ce">' + opts([['sim', 'Sim'], ['nao', 'Não (anterior a 1995 ou sem marcação)'], ['?', 'Por confirmar']], e.ce, '—') + '</select></label>' +
-    '<label class="f">Estado DL 50/2005<select data-l="equipamentos" data-id="' + e.id + '" data-k="dl50">' + opts([['C', 'Conforme'], ['NC', 'Não conforme']], e.dl50, 'Por verificar') + '</select></label>' +
+    '<label class="f">Estado DL 50/2005<select data-l="equipamentos" data-id="' + e.id + '" data-k="dl50">' + opts([['C', 'Conforme'], ['NC', 'Não conforme']], e.dl50, 'Por verificar') + '</select>' + (function(d){ return d.visita ? '<span class="mini">Na visita de ' + G.dataPT(d.data) + ': ' + G.DL50_N[d.r].toLowerCase() + '. É este o resultado que sai nos relatórios.</span>' : ''; })(G.estadoDL50(c, e)) + '</label>' +
     '<label class="f">Ano de fabrico<input type="text" data-l="equipamentos" data-id="' + e.id + '" data-k="ano" value="' + E(e.ano || '') + '"></label>' +
     '<label class="f">Última verificação<input type="date" data-l="equipamentos" data-id="' + e.id + '" data-k="ultVerif" value="' + E(e.ultVerif || '') + '"></label>' +
     '<label class="f">Fornecedor / manutenção<input type="text" data-l="equipamentos" data-id="' + e.id + '" data-k="fornecedor" value="' + E(e.fornecedor || '') + '"></label>' +
@@ -5344,8 +5381,10 @@ function mostrarFotos(el, c){
 }
 function atualizarDL50(c, v, eqId){
   var e = c.equipamentos.filter(function(x){ return x.id === eqId; })[0]; if(!e) return;
-  var r = G.DL50.map(function(p){ return v.respostas['eq:' + e.id + ':dl50.' + p[0]]; });
-  if(r.indexOf('NC') >= 0) e.dl50 = 'NC'; else if(r.every(function(x){ return x === 'C' || x === 'NA' || x === 'I'; })) e.dl50 = 'C';
+  /* v0.69: só fica conforme ou não conforme com a mesma regra do relatório; incompleta volta ao que a ficha dizia antes desta visita */
+  if(e.dlVis !== v.id){ e.dlVis = v.id; e.dlAnt = e.dl50 || ''; }
+  var r = G.resultadoEquip(c, v, e).r;
+  e.dl50 = r === 'NC' || r === 'C' ? r : e.dlAnt;
   e.ultVerif = v.data;
 }
 
@@ -5432,7 +5471,7 @@ G.A.concluirVisita = function(){
     var semMed = c.ncs.filter(function(n){ return n.visId === v.id && !n.medida; }).length; if(semMed) avisos.push({ t:semMed + ' NC sem medida corretiva' });
     if(!v.conclusoes) avisos.push({ t:'sem conclusões escritas' });
   }
-  function fechar(){ if(G.prazosDaVisita) G.prazosDaVisita(c, v); v.estado = 'concluida'; if(!v.horaS) v.horaS = G.agoraHora(); if(G.realizarServicos) G.realizarServicos(v); if(G.pedido) G.pedido('concluir', c, v); G.guardar(c); G.gravarJa(); G.ir('relatorios', { relCli:c.id, relVis:v.id }); G.toast('Visita concluída · revê o relatório e toca em «Fechar e enviar»'); }
+  function fechar(){ if(G.prazosDaVisita) G.prazosDaVisita(c, v); G.guardarPerguntasEquip(c, v); v.estado = 'concluida'; if(!v.horaS) v.horaS = G.agoraHora(); if(G.realizarServicos) G.realizarServicos(v); if(G.pedido) G.pedido('concluir', c, v); G.guardar(c); G.gravarJa(); G.ir('relatorios', { relCli:c.id, relVis:v.id }); G.toast('Visita concluída · revê o relatório e toca em «Fechar e enviar»'); }
   if(!avisos.length){ fechar(); return; }
   G.folha({ titulo:'Antes de concluir', corpo:'<p style="margin-top:0">A revisão encontrou (toca para ver e ir corrigir):</p>' + (G.listaAvisos ? G.listaAvisos(avisos) : '<ul>' + avisos.map(function(a){ return '<li>' + E(a.t) + '</li>'; }).join('') + '</ul>') + '<p class="mini">Podes concluir na mesma ou voltar para completar.</p>',
     rodape:'<button class="btn" data-a="fecharFolha">Voltar</button><button class="btn g" id="cc-ok">Concluir na mesma</button>',
@@ -5606,8 +5645,8 @@ async function construirAntigo(c, v, t){
     h += S('Não conformidades identificadas') + (linhasNC.length ? tabela([['N.º', '34px'], ['Local e descrição'], ['Medida corretiva'], ['Prazo', '78px']], linhasNC) : '<p>Não foram identificadas não conformidades nos pontos verificados.</p>');
     /* equipamentos */
     if(v.pontos.equipamentos && c.equipamentos.length){
-      var le = c.equipamentos.map(function(e){ var k = contagem(c, v, 'eq:' + e.id + ':', G.perguntasEquip(e)); if(!k.C && !k.NC) return '';
-        return '<tr><td>' + E(e.nome) + (e.qtd > 1 ? ' (×' + e.qtd + ')' : '') + '</td><td>' + E(G.nomeDe(c.seccoes, e.seccaoId)) + '</td><td>' + (k.NC ? '<b style="color:#c62828">' + k.NC + ' NC</b>' : '<span style="color:#1d8a4e">Conforme</span>') + '</td></tr>'; }).filter(Boolean);
+      var le = c.equipamentos.map(function(e){ var k = contagem(c, v, 'eq:' + e.id + ':', G.perguntasEquip(e)); var res = G.resultadoEquip(c, v, e); if(!res.verificado || (!k.C && !k.NC && res.r !== 'INC' && res.r !== 'NC')) return '';
+        return '<tr><td>' + E(e.nome) + (e.qtd > 1 ? ' (×' + e.qtd + ')' : '') + '</td><td>' + E(G.nomeDe(c.seccoes, e.seccaoId)) + '</td><td>' + (k.NC ? '<b style="color:#c62828">' + k.NC + ' NC</b>' : res.r === 'NC' ? '<b style="color:#c62828">NC em aberto</b>' : res.r === 'INC' ? '<span style="color:#a77d00">Verificação incompleta</span>' : '<span style="color:#1d8a4e">Conforme</span>') + '</td></tr>'; }).filter(Boolean);
       if(le.length) h += S('Equipamentos de trabalho verificados') + tabela([['Equipamento'], ['Secção', '160px'], ['Resultado', '100px']], le);
     }
     var rgm = registosHTML(c); if(rgm) h += S('Meios de emergência e combate a incêndio') + rgm;
@@ -5681,7 +5720,7 @@ G.A.emailRel = async function(){
 };
 /* v0.58: «Enviado» só quando o Rui o diz; preparar o rascunho não é enviar */
 G.A.relEnviado = function(){ var a = atual(), v = a[1]; if(v.enviado) delete v.enviado; else v.enviado = G.hoje(); G.guardar(a[0]); G.render(); G.toast(v.enviado ? 'Relatório marcado como enviado' : 'Marca de enviado retirada'); };
-G.A.reabrirVisita = function(){ var a = atual(); G.confirmar('Reabrir a visita ' + a[1].n + ' para corrigir?', function(){ a[1].estado = 'em curso'; G.guardar(a[0]); G.est.relCli = null; G.ir('visita', { cli:a[0].id, vis:a[1].id }); }, 'Reabrir'); };
+G.A.reabrirVisita = function(){ var a = atual(); G.confirmar('Reabrir a visita ' + a[1].n + ' para corrigir?', function(){ a[1].estado = 'em curso'; delete a[1].eqPerg; G.guardar(a[0]); G.est.relCli = null; G.ir('visita', { cli:a[0].id, vis:a[1].id }); }, 'Reabrir'); };
 })();
 
 /* ============================================================
@@ -7298,7 +7337,7 @@ G.contextoPlantas = function(c){
     seccoes:c.seccoes.map(function(s){ var d = porId(c.edificios, s.edificioId); return { id:s.id, nome:s.nome || '', geral:!!s.geral, edificio:d && !s.geral ? d.nome : '' }; }),
     postos:c.postos.map(function(p){ return { id:p.id, cod:p.cod || '', codInterno:'', seccaoId:p.seccaoId || '', nome:p.nome || '', seccao:nomeSec(p.seccaoId), local:p.local || '', ntrab:'', tarefas:p.tarefas || '', epi:'' }; }),
     trabalhadores:c.trabalhadores.map(function(t){ return { id:t.id, nome:t.nome || '', postoIds:t.postoId ? [t.postoId] : [], funcao:G.nomeDe ? (G.nomeDe(c.funcoes, t.funcaoId) || '') : '' }; }),
-    maquinas:c.equipamentos.map(function(e){ return { id:e.id, nome:e.nome || '', ficha:e.ficha || '', postoId:e.postoId || '', seccaoId:e.seccaoId || '', seccao:nomeSec(e.seccaoId), dl50:e.dl50 || '', valVerif:e.proxVerif || '', estado:'' }; }),
+    maquinas:c.equipamentos.map(function(e){ return { id:e.id, nome:e.nome || '', ficha:e.ficha || '', postoId:e.postoId || '', seccaoId:e.seccaoId || '', seccao:nomeSec(e.seccaoId), dl50:{ C:'C', NC:'NC' }[G.estadoDL50(c, e).r] || '', valVerif:e.proxVerif || '', estado:'' }; }),
     anterior:[], opcoes:{} };
 };
 
@@ -8046,6 +8085,8 @@ var PRIO_TXT = { P1:'Alta', P2:'Média', P3:'Baixa' };
    relatorios_layout.js (G.melhorarDocRST) põe a etiqueta «Informativo» no resultado */
 var MARCA_INFO = '\u2063';
 G.MARCA_INFO = MARCA_INFO;
+/* v0.69: o mesmo para o equipamento com perguntas por responder → etiqueta «Verificação incompleta» */
+var MARCA_INC = '\u2064';
 
 /* ---------- utilitários ---------- */
 function s(v){ return v == null ? '' : String(v); }
@@ -8155,14 +8196,10 @@ G.dossierRST = function(c, chk, op){
   var VS = visitasConcl(c);
   var resp = {};     /* chave RST → { r:'C'|'NC'|'NA', data } */
   var respExtra = {};/* itens só do Gliese One (sem equivalente na RST) → customReq */
-  var eqResp = {};   /* eqId → { data, dl50:'C'|'NC' } */
   VS.forEach(function(v){
     Object.keys(v.respostas || {}).forEach(function(k){
       var r = v.respostas[k]; if(r !== 'C' && r !== 'NC' && r !== 'NA' && r !== 'I') return;
-      if(k.indexOf('eq:') === 0){ var pe = k.split(':'), eid = pe[1], q = pe.slice(2).join(':');
-        /* v0.58: conta qualquer pergunta do equipamento (o empilhador e o compressor não têm perguntas «dl50.» e saíam «por verificar») */
-        if(q && (r === 'C' || r === 'NC')){ var x = eqResp[eid] = eqResp[eid] || {}; if(!x.data || x.data !== v.data){ x.data = v.data; x.dl50 = 'C'; } if(r === 'NC') x.dl50 = 'NC'; }
-        return; }
+      if(k.indexOf('eq:') === 0) return;   /* equipamentos: G.estadoDL50 */
       var it = itemDeChave(k); if(!it) return;
       var alvo = it.q ? resp : respExtra, kk = it.q ? it.q.key : it.tema + ':' + it.base;
       var a = alvo[kk];
@@ -8298,10 +8335,15 @@ G.dossierRST = function(c, chk, op){
           var n = (c.ncs || []).filter(function(x){ return x.visId === v.id && x.chave === k; })[0];
           notas.push(n && n.texto ? s(n.texto) : s(q.t));
           if(n) (n.fotos || []).forEach(function(fid){ var fk = 'g1f_' + fid; fotos[fk] = fid; fs.push(fk); }); });
-        if(!rs.length) return;
-        var st = rs.indexOf('NC') >= 0 ? 'NC' : rs.indexOf('C') >= 0 ? 'C' : 'INFO';
+        var res = G.resultadoEquip(c, v, eq); if(!res.verificado) return;
+        /* NC de uma pergunta que o equipamento deixou de ter (tipo mudado depois) */
+        (c.ncs || []).forEach(function(n){ var k = s(n.chave); if(n.visId !== v.id || k.indexOf('eq:' + eq.id + ':') !== 0 || (v.respostas || {})[k] !== 'NC' || qs.some(function(q){ return 'eq:' + eq.id + ':' + q.id === k; })) return;
+          notas.push(s(n.texto)); (n.fotos || []).forEach(function(fid){ var fk = 'g1f_' + fid; fotos[fk] = fid; fs.push(fk); }); });
+        res.anteriores.forEach(function(n){ if(!(G.ncInterna && G.ncInterna(n))) notas.push(s(n.texto)); });
+        var st = res.r === 'I' ? 'INFO' : res.r;
+        if(st === 'INC') notas.unshift(res.falta + ' de ' + res.tot + ' pontos por verificar.');
         var po = porId(c.postos, eq.postoId);
-        itens.push({ id:'eq_' + eq.id, orig:'maq', srcId:eq.id, ref:'', grupo:po ? s(nomeSec[po.seccaoId] || '') : '', titulo:s(eq.nome), status:st, notas:(st === 'INFO' ? MARCA_INFO : '') + notas.join(' '), fotos:fs });
+        itens.push({ id:'eq_' + eq.id, orig:'maq', srcId:eq.id, ref:'', grupo:po ? s(nomeSec[po.seccaoId] || '') : '', titulo:s(eq.nome), status:st, notas:(st === 'INFO' ? MARCA_INFO : st === 'INC' ? MARCA_INC : '') + notas.join(' '), fotos:fs });
       });
       /* NC registadas à mão na visita (sem ponto da checklist) */
       (c.ncs || []).forEach(function(n){ if(n.visId !== v.id || n.chave || (G.ncInterna && G.ncInterna(n))) return;
@@ -8321,9 +8363,8 @@ G.dossierRST = function(c, chk, op){
 
   /* --- equipamentos de trabalho (DL 50/2005) --- */
   d.maquinas = (c.equipamentos || []).map(function(eq){
-    var r = eqResp[eq.id] || {}, dl = r.dl50 || (eq.dl50 === 'C' || eq.dl50 === 'NC' ? eq.dl50 : '');
-    /* v0.58: NC do equipamento já resolvida → conforme (o quadro dizia «não conforme» sem ação aberta) */
-    if(dl === 'NC'){ var doEq = (c.ncs || []).filter(function(n){ return String(n.chave || '').indexOf('eq:' + eq.id + ':') === 0; }); if(doEq.length && doEq.every(function(n){ return n.estado === 'resolvida'; })) dl = 'C'; }
+    /* v0.69: a verificação incompleta entra como «Por verificar», a categoria que a RST tem para isso */
+    var r = G.estadoDL50(c, eq, true), dl = r.r === 'C' || r.r === 'NC' ? r.r : '';
     return { id:eq.id, ficha:'', mec:'', nome:s(eq.nome) + (eq.marca ? ' · ' + eq.marca : ''), seccao:nomeSec[eq.seccaoId] || '', estado:'ativa', dl50:dl, ce:s(eq.ce),
       verif:'', valVerif:'', ultVerif:s(r.data || eq.ultVerif || ''), obs:s(eq.obs), fonte:'Gliese One', postoId:s(eq.postoId || '') };
   });
@@ -8426,6 +8467,8 @@ G.carregarMotorRST = async function(fr, c, op){
   var doc = w.document; doc.open(); doc.write(html); doc.close();
   w = fr.contentWindow;
   if(!(await ate(function(){ return w.App && w.App.avRelAnual && w.App.avAbrirDossier && w.GAV && typeof w.defAv === 'function'; }))) throw new Error('Não foi possível preparar o relatório. Tenta de novo; se repetir, vê Definições › Diagnóstico.');
+  /* v0.69: o equipamento com verificação incompleta não conta como ponto verificado */
+  var rv = w.GAV.resumoVis; w.GAV.resumoVis = function(v){ var r = rv(v); r.feitos -= (v.itens || []).filter(function(i){ return i.status === 'INC'; }).length; return r; };
   /* fotografias em memória (o motor não tem IndexedDB) */
   var mem = {};
   w.idbGet = function(k){ return Promise.resolve(Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null); };
@@ -8781,6 +8824,11 @@ G.melhorarDocRST = function(html, c){
   html = String(html || '');
   /* v0.43: pontos informativos da visita (marca invisível nas observações) → etiqueta «Informativo» */
   if(html.indexOf('\u2063') >= 0) html = html.replace(/<td>(?:—|-|)<\/td>(<td[^>]*>)\u2063/g, '<td><span class="pill" style="background:#0f3063;color:#fff">Informativo</span></td>$1').replace(/\u2063/g, '');
+  /* v0.69: equipamento com perguntas por responder → «Verificação incompleta», também nos textos de contagem da visita */
+  if(html.indexOf('\u2064') >= 0) html = html.replace(/<td>(?:—|-|)<\/td>(<td[^>]*>)\u2064/g, '<td><span class="pill" style="background:#a77d00;color:#fff;white-space:normal">Verificação incompleta</span></td>$1').replace(/\u2064/g, '')
+    .replace(/(\d+) previstos e não verificados/g, '$1 com verificação incompleta')
+    .replace(/(\d+) ponto\(s\) previsto\(s\) para esta visita não foram verificados e transitam para a seguinte\./g, '$1 equipamento(s) com verificação incompleta.')
+    .replace('<p class="rep-p">Sem pontos registados.</p>', '');
   /* v0.58: mesmas regras de texto dos outros documentos (antes só se aplicavam aos do próprio Gliese One) */
   if(html.indexOf('id="rg-css"') < 0 && G.revisarDocRST) try{ var cn = c || (G.cli && G.cli()) || {}, df = G.D.defs || {}; html = G.revisarDocRST(html, [cn.nome, cn.estab, cn.interlocutor, cn.morada, df.tecnico, df.empNome].concat((cn.trabalhadores || []).map(function(t){ return t.nome; }))); }catch(e){ G.err(e, 'revisarDocRST'); }
   if(html.indexOf('id="rg-css"') >= 0 || !/<\/head>/i.test(html)) return html;
@@ -9524,6 +9572,7 @@ var CAP = [
  '<li>Em cada pergunta: <b>C</b>, <b>NC</b>, <b>N/A</b> ou <b>Info</b> (informativo: regista a informação sem avaliar a conformidade; sai nos relatórios como «Informação», sem contar para a conformidade; o N/A não sai). NC abre a não conformidade já redigida; marca cada medida proposta como C (já cumprida), NC (a propor) ou N/A, escolhe P1/P2/P3 e junta fotos.</li>' +
  '<li><b>Trabalho no exterior</b>: em Riscos Físicos, a pergunta «Há trabalhadores a trabalhar no exterior, expostos a intempéries?» abre 5 perguntas (avaliação de riscos, procedimento para condições meteorológicas adversas, água/sombra/abrigo, vestuário e EPI, formação). Fica já em <b>Sim</b> se algum posto estiver marcado «Trabalho no exterior (intempéries)» em Organização; esses postos recebem como sugeridos os perigos «intempéries», «radiação solar UV» e «ambiente térmico».</li>' +
  '<li><b>Restantes conformes</b> marca C nas perguntas por responder (não toca nos grupos «Tem?» sem resposta). <b>Não existe</b> retira o tema neste cliente.</li>' +
+'<li>Um equipamento só sai <b>Conforme</b> no relatório com todas as perguntas respondidas (N/A e Info contam). Se faltar alguma, sai <b>Verificação incompleta</b>; com uma NC, sai sempre <b>Não conforme</b>.</li>' +
  '<li>Nos pontos de emergência regista o <b>parque instalado</b> (datas de revisão, quantidades, agentes, fornecedor): alimenta o SCIE e os orçamentos.</li>' +
  '<li>No fim, a <b>assinatura do acompanhante</b> e <b>Concluir</b>: passa aos Relatórios.</li></ol>'],
 ['riscos', 'Avaliação de riscos',
@@ -14013,7 +14062,7 @@ G.fichaLocal = function(c, tipo, id){
   var mq = p ? c.equipamentos.filter(function(x){ return (G.eqNoPosto ? G.eqNoPosto(x, p.id) : x.postoId === p.id) && x !== e; }) : [];
   var h = '<p class="fl-onde">' + I('locais') + E(onde) + '</p>';
   if(e){
-    var dl = e.dl50 === 'C' ? ['ok', 'Conforme'] : e.dl50 === 'NC' ? ['ko', 'Não conforme'] : ['', 'Por verificar'];
+    var ed = G.estadoDL50(c, e).r, dl = [{ C:'ok', NC:'ko', INC:'pe' }[ed] || '', G.DL50_N[ed] || 'Por verificar'];
     h += bloco('DL 50/2005', '<div class="fl-kv"><span>Estado</span><b class="pill ' + dl[0] + '">' + dl[1] + '</b></div>' +
       [['Marca / modelo', e.marca], ['Ano', e.ano], ['Marcação CE', e.ce === 'sim' ? 'Sim' : e.ce === 'nao' ? 'Não' : ''], ['Última verificação', e.ultVerif && G.dataPT(e.ultVerif)], ['Próxima verificação', e.proxVerif && G.dataPT(e.proxVerif)]].filter(function(x){ return x[1]; }).map(function(x){ return '<div class="fl-kv"><span>' + x[0] + '</span><b>' + E(x[1]) + '</b></div>'; }).join(''));
   }

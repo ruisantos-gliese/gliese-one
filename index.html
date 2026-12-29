@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.69.0;nome=Gliese One">
-<title>Gliese One v0.69.0</title>
+<meta name="gliese-app" content="id=one;versao=0.70.0;nome=Gliese One">
+<title>Gliese One v0.70.0</title>
 <!--
-  Gliese One v0.69.0 · 28/12/2026
+  Gliese One v0.70.0 · 28/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1163,6 +1163,11 @@ body.modo-visita #main{margin-left:auto!important;margin-right:auto;max-width:92
 .en-im{position:relative;min-width:88px;min-height:88px} .en-im img{width:88px;height:88px;object-fit:cover;border-radius:10px;display:block} .en-im .ic-x{left:auto;right:0} .en-im .ic-x svg{background:#fff}
 @media (pointer:coarse){.pe .chip,.en-l .chip{min-height:42px;padding:8px 14px} .en-bt .btn{min-height:44px}}
 
+/* v0.70: sugestão de equipamento reconhecido ou próximo */
+.sg-c{display:block;width:100%;text-align:left;margin:12px 0;padding:14px 16px;border-radius:14px;background:var(--okbg);border:0;font:inherit;color:inherit} .sg-c.perto{background:var(--pebg)} .sg-c > b{display:block;margin-top:8px} .sg-c p{margin:4px 0 0;font-size:13px;line-height:1.4} .sg-c summary{font-size:13px;margin-top:8px;cursor:pointer} .sg-c ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.4} .sg-c li{margin-top:4px} .sg-c .btn{background:#fff} .sg-c .btn.p{background:#0f3063;color:#fff} .sg-rv{cursor:pointer}
+@media (pointer:coarse){.sg-c summary{padding:10px 0;margin-top:0}}
+.sg-fala{color:var(--pe);font-weight:600}
+
 </style>
 </head>
 <body>
@@ -1194,7 +1199,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.69.0';
+G.VERSAO = '0.70.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -1994,11 +1999,13 @@ var MAQ_FAM = { metal:1, mad:1, tex:1, proc:1, acab:1 };
 G.perguntasEquip = function(eq){
   var t = G.TIPO[eq.tipoId] || {}; var qs = [];
   qs.push({ id:'est', t:'Bom estado de conservação e limpeza', d:'Sem danos visíveis, fugas ou improvisos', medidas:['Reparar ou substituir os componentes danificados e manter o equipamento limpo e arrumado'], legal:'DL 50/2005' });
-  if(MAQ_FAM[t.f] || !t.f){ G.DL50.forEach(function(p){ qs.push({ id:'dl50.' + p[0], t:p[1], d:p[2], medidas:[p[2]], legal:'DL 50/2005' }); }); }
+  /* v0.70: no equipamento novo as básicas ficam sempre, também com tipo: as respostas já dadas não se perdem */
+  if(MAQ_FAM[t.f] || !t.f || eq.novo){ G.DL50.forEach(function(p){ qs.push({ id:'dl50.' + p[0], t:p[1], d:p[2], medidas:[p[2]], legal:'DL 50/2005' }); }); }
   (t.o || []).forEach(function(o, i){ qs.push({ id:'ob' + i, t:o[0], d:'Periodicidade de ' + o[2] + ' meses', medidas:['Assegurar: ' + o[0].toLowerCase() + ' (a cada ' + o[2] + ' meses), com registo'], legal:o[3] }); });
   (t.h || []).slice(0, 3).forEach(function(h){ var p = G.PER[h]; if(!p || !p.m || !p.m.length) return;
-    if(MAQ_FAM[t.f] && h === 'maq') return;
+    if((MAQ_FAM[t.f] || eq.novo) && h === 'maq') return;
     qs.push({ id:'h.' + h, t:p.m[0], d:p.n, medidas:p.m.slice(0, 4), legal:(p.l || [])[0] || '' }); });
+  if(eq.maqPerg && G.perguntasDaMaquina) qs = qs.concat(G.perguntasDaMaquina(eq.maqPerg));
   return qs;
 };
 
@@ -3731,7 +3738,7 @@ function editor(c, r){
         if(!r.perigo){ G.toast('Falta o perigo'); return; }
         /* v0.64, alargado na v0.65 aos riscos com G = 25 ou mais: a redução do P segue as medidas escolhidas (P mudado à mão fica) */
         if(r.red && kn){ var nr = G.reducaoP(r.risco, r.perigo, r.medidas, r.ini); if(nr && nr !== r.red){ var pa = r.p; r.red = nr; r.p = G.pNivel(r.ini[2], kn, nr); if(Number(pa) !== Number(r.p)) G.toast('P passou a ' + String(r.p).replace('.', ',') + (nr === 'I' ? ': sem proteção coletiva ou técnica' : ': com proteção coletiva ou técnica')); } }
-        delete r.novo;
+        delete r.novo; if(r.prox) r.fok = 1;   /* v0.70: revisto à mão conta como confirmado */
         var i = c.riscos.findIndex(function(x){ return x.id === r.id; }); if(i >= 0) c.riscos[i] = r; else c.riscos.push(r);
         G.guardar(c); G.fecharFolha(); G.render();
       };
@@ -5347,7 +5354,7 @@ function corpoAberto(c, v){
   if(aberto.tipo === 'tema') { var tq = G.temaDe(c, v, G.TEMA[aberto.id]); return htmlTema(c, v, tq) + G.foraDoTema(tq); }
   var e = c.equipamentos.filter(function(x){ return x.id === aberto.id; })[0];
   return '<div class="barra"><span class="mini" style="flex:1">' + E([(G.TIPO[e.tipoId] || {}).n, G.nomeDe(c.seccoes, e.seccaoId), e.marca].filter(Boolean).join(' · ')) + '</span><button class="btn sm" data-a="fichaEquipVisita" data-id="' + e.id + '">' + I('editar') + 'Ficha</button></div>' +
-    htmlPerguntas(c, v, 'eq:' + e.id + ':', G.perguntasEquip(e));
+    G.blocoSugestao(c, e) + htmlPerguntas(c, v, 'eq:' + e.id + ':', G.perguntasEquip(e));
 }
 function abrirPerguntas(c, v, titulo){
   G.folha({ titulo:titulo, larga:true, corpo:corpoAberto(c, v),
@@ -5374,6 +5381,7 @@ function refrescar(){
   var s = el.scrollTop; el.innerHTML = corpoAberto(cv[0], cv[1]); el.scrollTop = s; mostrarFotos(el, cv[0]);
 }
 G.refrescarVisita = refrescar;
+G.voltarPerguntas = function(e){ var cv = curCV(), ab = aberto; return function(){ aberto = ab; if(ab) abrirPerguntas(cv[0], cv[1], e.nome); else G.render(); }; };
 function mostrarFotos(el, c){
   var bs = el.querySelectorAll('[data-fotos]');
   Array.prototype.forEach.call(bs, function(b){ var n = c.ncs.filter(function(x){ return x.id === b.getAttribute('data-fotos'); })[0]; if(!n) return;
@@ -9563,7 +9571,7 @@ var CAP = [
  '<ul><li><b>Hoje</b>: visitas do dia, atrasos e prazos a chegar.</li><li><b>Planear</b>: o que está em dívida por cliente, planeador do mês e fila de pedidos ao SafeMed/Outlook.</li><li><b>Visita</b>: o trabalho de terreno (checklists, NC, assinatura).</li><li><b>Relatórios</b>: relatório de visita e anual, em PDF.</li><li><b>Clientes</b>: a ficha de cada cliente com os separadores Ficha, Organização, Equipamentos, Avaliação de riscos, Plano de ação, Medições, Gestão, Plantas, Visitas e Documentos.</li><li><b>Biblioteca</b> e <b>Definições</b> na barra lateral (no iPhone, em <b>Mais</b>).</li></ul>' +
  '<p>O botão redondo <b>↑</b> no canto volta ao topo da página ou da checklist aberta.</p>'],
 ['clientes', 'Clientes e organização',
- '<p>Cada cliente tem um só registo: secções, funções, postos, trabalhadores e inventário de equipamentos. Todos os módulos leem e escrevem aqui (dado único).</p><ul><li><b>Organização</b>: secções (a «Geral» existe sempre), postos com as funções em chips, trabalhadores ligados ao posto.</li><li><b>Equipamentos</b>: tipo (com ícone), quantidade, secção, marcação CE, verificação DL 50/2005 e manutenção. Na visita, o que não consta da lista pede só nome, fotografia e descrição e fica aqui; completa-se depois na ficha. A descrição e a fotografia não saem nos relatórios.</li><li><b>Vários espaços</b>: cada grupo de trabalhadores (posto) pode ter mais do que um espaço. O primeiro é o principal; as pessoas contam uma só vez.</li><li><b>Exportar o dossier</b> do cliente para a pasta dele no OneDrive; volta a entrar pelo «Importar».</li></ul>'],
+ '<p>Cada cliente tem um só registo: secções, funções, postos, trabalhadores e inventário de equipamentos. Todos os módulos leem e escrevem aqui (dado único).</p><ul><li><b>Organização</b>: secções (a «Geral» existe sempre), postos com as funções em chips, trabalhadores ligados ao posto.</li><li><b>Equipamentos</b>: tipo (com ícone), quantidade, secção, marcação CE, verificação DL 50/2005 e manutenção. Na visita, o que não consta da lista pede só nome, fotografia e descrição e fica aqui; completa-se depois na ficha. Se a app reconhecer o nome, sugere as perguntas e os riscos dessa máquina; se só conhecer uma parecida, di-lo, e os riscos ficam por confirmar, fora dos relatórios, até os aceitares. A descrição e a fotografia não saem nos relatórios.</li><li><b>Vários espaços</b>: cada grupo de trabalhadores (posto) pode ter mais do que um espaço. O primeiro é o principal; as pessoas contam uma só vez.</li><li><b>Exportar o dossier</b> do cliente para a pasta dele no OneDrive; volta a entrar pelo «Importar».</li></ul>'],
 ['visita', 'Visita de terreno',
  '<ol><li><b>Nova visita</b> no cliente: escolhe <b>Mensal</b> ou <b>Anual</b>. Em <b>Pontos</b> ligas ou desligas temas e as NC anteriores.</li>' +
  '<li>As <b>NC anteriores</b> aparecem primeiro: Resolvida, Mantém ou Agravou.</li>' +
@@ -12442,7 +12450,8 @@ G.pontosVisita = function(c, v){
     itens:semMed.map(function(n){ return { rot:n.texto || 'NC sem descrição', sub:G.descrOrigem ? G.descrOrigem(c, n) : '', acao:'Corrigir',
       ir:function(){ if(n.chave && /^(tema|eq):/.test(n.chave)) G.irPergunta(c, v, n.chave); else editarNCCampo(c, n, 'medida'); } }; }) });
   /* v0.55: o que o Claude escreveu e ainda não foi aceite não vai para o relatório */
-  var rever = v.pontos.riscos ? (c.riscos || []).filter(G.riscoPorRever) : [];
+  var rever = v.pontos.riscos ? (c.riscos || []).filter(G.riscoRevFicha) : [], prox = v.pontos.riscos ? G.riscosProximos(c) : [];
+  if(prox.length) P.push({ t:prox.length + (prox.length === 1 ? ' risco por confirmar' : ' riscos por confirmar') + ', de equipamentos parecidos (fora do relatório até os aceitares)', ir:function(){ G.fecharFolha(); G.folhaProximos(c, ''); } });
   if(rever.length) P.push({ t:rever.length + (rever.length === 1 ? ' risco por rever' : ' riscos por rever') + ' (fora do relatório até os aceitares)', ir:function(){ G.fecharFolha(); G.A.fichaRever(); } });
   if(!v.conclusoes) P.push({ t:'Sem conclusões escritas', ir:function(){ irNoEcra('#main textarea[data-vf="conclusoes"]'); } });
   return P;
@@ -16532,7 +16541,7 @@ function assinatura(r){ return JSON.stringify([r.g, r.e, r.perigo, r.risco, r.me
 /* mudado à mão: texto, G, E, medidas ou um P que não é nenhum dos três níveis */
 G.fichaAssinar = function(r){ r.fsig = assinatura(r); };
 G.fichaMudado = function(r){ return !!r.fsig && (assinatura(r) !== r.fsig || (G.D.defs.valoresModelo !== 'ini' && !G.nivelDoRisco(r))); };
-G.riscoPorRever = function(r){ if(!r || r.fok) return false;
+G.riscoPorRever = function(r){ if(!r || r.fok) return false; if(r.prox) return true;   /* v0.70: veio de um equipamento só parecido */
   var n = riscoNovo(r); if(n){ var y = corr('base:' + n.id, ''); return !y.ok || !!(y.t || y.m || y.g || y.e); }   /* corrigida na Biblioteca: aqui ainda está o texto antigo */
   return !!(r.fch && r.fnova && !r.fok && !corr(r.fch, r.ffi).ok && !G.fichaMudado(r)); };
 /* linhas de um bloco para aplicar à mão, já com o que foi revisto */
@@ -16757,7 +16766,7 @@ function cartaoEscolher(c, vazio){ var sg = G.fichaSugerida(c);
 document.addEventListener('input', function(ev){ if(ev.target && ev.target.id === 'fi-pq'){ var r = document.getElementById('fi-res'); if(r) r.innerHTML = listaFichas(ev.target.value.trim(), null); } });
 function semPosto(c){ return (c.postos || []).length ? (c.grupos || []).filter(function(g){ return g.ficha && !G.membrosGrupo(c, g).length; }) : []; }
 G.cartaoFicha = function(c){ var M = G.motorCliente(c); if(!M) return '<div class="card fi-card"><b>A ficha desta atividade não está neste dispositivo</b><p class="mini">Sincroniza a nuvem em Definições. Os riscos já avaliados estão guardados.</p></div>';
-  var rv = c.riscos.filter(G.riscoPorRever), falta = M.qs.filter(function(x){ return !x.resp; }).length, ac = G.acoesDaFicha(c), sp = semPosto(c);
+  var rv = c.riscos.filter(revFicha), falta = M.qs.filter(function(x){ return !x.resp; }).length, ac = G.acoesDaFicha(c), sp = semPosto(c);
   var h = '<div class="card fi-card"><div class="fi-top"><div class="tx"><span class="mini">Atividade</span><b>' + E(M.f.n) + '</b><span class="mini">' + pl(M.R.length, 'risco', 'riscos') + ' · ' + pl(M.C.length, 'pergunta', 'perguntas') + ' na visita</span></div><button class="btn sm" data-a="fichaAbrir" data-f="' + E(M.f.id) + '">Respostas</button></div>';
   function passo_(cls, a, t, s, b){ return '<button class="fi-passo ' + cls + '" data-a="' + a + '"><div class="tx"><b>' + t + '</b><span>' + s + '</span></div><span class="pill' + (cls === 'rv' ? ' pe' : '') + '">' + b + '</span></button>'; }
   if(rv.length) h += passo_('rv', 'fichaRever', pl(rv.length, 'risco por rever', 'riscos por rever'), 'Só entram nos relatórios depois de os aceitares', 'Rever');
@@ -16767,14 +16776,16 @@ G.cartaoFicha = function(c){ var M = G.motorCliente(c); if(!M) return '<div clas
   return h + '<div class="fi-links"><button class="lnk" data-a="fichaFora">O que ficou de fora</button><button class="lnk" data-a="fichaPostos">Quem faz o quê</button><button class="lnk" data-a="fichaMudar">Mudar de atividade</button>' + (c.fichaAnt ? '<button class="lnk" data-a="fichaVoltar">Voltar ao que estava</button>' : '') + '</div></div>'; };
 var cartao0 = G.cartaoAtividade, linha0 = G.linhaAtividade;
 function porPostos(c){ return '<details class="fi-antigo"><summary>Escolher por postos de trabalho</summary>' + cartao0(c, false) + '</details>'; }
-function cartaoRever(c){ var n = c.riscos.filter(G.riscoPorRever).length; return n ? '<div class="card fi-card"><button class="fi-passo rv" data-a="fichaRever"><div class="tx"><b>' + pl(n, 'risco por rever', 'riscos por rever') + '</b><span>Só entram nos relatórios depois de os aceitares</span></div><span class="pill pe">Rever</span></button></div>' : ''; }
+function revFicha(r){ return !r.prox && G.riscoPorRever(r); }   /* os de equipamentos parecidos confirmam-se à parte (sugerir_equip.js) */
+G.riscoRevFicha = revFicha;
+function cartaoRever(c){ var n = c.riscos.filter(revFicha).length; return n ? '<div class="card fi-card"><button class="fi-passo rv" data-a="fichaRever"><div class="tx"><b>' + pl(n, 'risco por rever', 'riscos por rever') + '</b><span>Só entram nos relatórios depois de os aceitares</span></div><span class="pill pe">Rever</span></button></div>' : ''; }
 G.subRiscos = function(c){
-  if(c.ficha && !G.est.fichaMudar) return G.avisoParar(c) + G.avisoValores(c) + G.cartaoFicha(c) + G.subRiscosBase(c);
+  if(c.ficha && !G.est.fichaMudar) return G.avisoParar(c) + G.avisoValores(c) + G.cartaoFicha(c) + G.cartaoProximos(c) + G.subRiscosBase(c);
   if(c.ficha && G.est.fichaMudar === c.id) return cartaoEscolher(c, false) + G.subRiscosBase(c);
   G.est.fichaMudar = '';
-  if(c.ficha) return G.cartaoFicha(c) + G.subRiscosBase(c);
+  if(c.ficha) return G.cartaoFicha(c) + G.cartaoProximos(c) + G.subRiscosBase(c);
   if(!c.riscos.length && !(c.grupos || []).length && !c.riscosManual) return cartaoEscolher(c, true) + porPostos(c);
-  return G.avisoParar(c) + G.avisoValores(c) + cartaoRever(c) + cartaoEscolher(c, false) + (c.atividade ? cartao0(c, false) : porPostos(c)) + G.subRiscosBase(c); };
+  return G.avisoParar(c) + G.avisoValores(c) + cartaoRever(c) + G.cartaoProximos(c) + cartaoEscolher(c, false) + (c.atividade ? cartao0(c, false) : porPostos(c)) + G.subRiscosBase(c); };
 G.linhaAtividade = function(c){ var M = G.motorCliente(c); if(!M) return linha0(c);
   return '<div class="card st-barra st-linha"><div class="st-atual"><span class="mini">Atividade</span><b>' + E(M.f.n) + '</b><button class="btn sm" data-a="fichaAbrir" data-f="' + E(M.f.id) + '">Respostas</button></div></div>'; };
 G.A.fichaMudar = function(){ G.est.fichaMudar = G.est.cli; G.render(); };
@@ -16838,10 +16849,17 @@ function folhaRever(o){ /* o: { titulo, fid, lista(), intro, aoFechar } */
 G.A.fichaRever = function(){ var c = G.cli(); if(!c) return; var fid = c.ficha ? c.ficha.id : '';
   folhaRever({ titulo:'Riscos por rever', fid:fid, intro:'Escritos pelo Claude, ainda sem a tua confirmação. O que aceitares ou corrigires fica guardado e serve para os próximos clientes.', aoMudar:function(){ levarRevisao(c); },
     soAqui:c.ficha ? function(id){ c.ficha.fora = c.ficha.fora || {}; c.riscos.forEach(function(r){ if(r.fch && baseId(r.fch) === id) c.ficha.fora[r.fch] = 'mao'; else if(!r.fch && riscoNovo(r) && 'base:' + riscoNovo(r).id === id) r.sai = 1; }); c.riscos = c.riscos.filter(function(r){ return !r.sai || temLigacao(c, r); }); c.riscos.forEach(function(r){ delete r.sai; }); } : null,
-    lista:function(){ var v = {}; return c.riscos.filter(G.riscoPorRever).map(function(r){ var n = riscoNovo(r), i = Array.isArray(r.ini) ? r.ini : [r.g, r.e, r.p]; return { id:n ? 'base:' + n.id : baseId(r.fch), z:G.nomeAlvo(c, r) || 'Riscos', k:r.risco, t:r.perigo, g:i[0], e:i[1], p:i[2], m:r.medidas }; }).filter(function(x){ if(v[x.id]) return false; v[x.id] = 1; return true; }); } }); };
+    lista:function(){ var v = {}; return c.riscos.filter(revFicha).map(function(r){ var n = riscoNovo(r), i = Array.isArray(r.ini) ? r.ini : [r.g, r.e, r.p]; return { id:n ? 'base:' + n.id : baseId(r.fch), z:G.nomeAlvo(c, r) || 'Riscos', k:r.risco, t:r.perigo, g:i[0], e:i[1], p:i[2], m:r.medidas }; }).filter(function(x){ if(v[x.id]) return false; v[x.id] = 1; return true; }); } }); };
 G.A.limpRever = function(){ folhaRever({ titulo:'Limpeza de loja e de cozinha', fid:'', intro:'O que aceitares ou corrigires vale para todos os clientes com estas limpezas.', lista:G.limpPorRever }); };
 /* na Biblioteca: a ficha inteira */
 G.A.fichaReverTudo = function(el){ var f = G.fichaPorId(el.getAttribute('data-f')); if(!f) return; folhaRever({ titulo:f.n, fid:f.id, intro:'O que aceitares ou corrigires vale para todos os clientes desta atividade a partir de agora. Os já avaliados não mudam.', lista:function(){ return G.fichaPorRever(G.fichaPorId(f.id)); } }); };
+/* v0.70: riscos e perguntas de uma ficha de máquina, para um equipamento do cliente. O que ainda não foi revisto na ficha segue marcado (porRever) */
+G.riscosDaMaquina = function(k, eqId, nv){ var m = ler().maq[k]; if(!m) return []; var ini = G.D.defs.valoresModelo === 'ini';
+  return m.r.map(function(r){ var y = corr(k + ':' + r[0], k); if(y.off) return null; var t = y.t || r[4], md = (y.m || r[8]).slice(), v = [y.g || r[5], y.e || r[6], r[7]], red = ini ? '' : G.reducaoP(r[3], t, md, v);
+    var x = { id:G.uid('rsc_'), eixo:'maquina', alvoId:eqId, perigoId:'', atividade:m.n, cat:r[2], perigo:t, risco:r[3], g:v[0], e:v[1], p:ini ? v[2] : G.pNivel(v[2], nv, red), ini:v, medidas:md, epi:(r[9] || []).slice(), estimado:true, porRever:!y.ok };
+    if(!ini) x.nv = nv; if(red) x.red = red; return x; }).filter(Boolean); };
+/* só as perguntas já revistas: o texto pode chegar ao relatório */
+G.perguntasDaMaquina = function(k){ var m = ler().maq[k]; if(!m) return []; return m.c.filter(function(c){ return corr(k + '-' + c[0], k).ok; }).map(function(c){ return { id:'mq.' + c[0], t:c[1], d:m.n, medidas:c[5] ? [c[5]] : [], legal:'' }; }); };
 /* máquinas criadas */
 G.maqPorRever = function(k){ var m = ler().maq[k]; if(!m) return []; return m.r.map(function(r){ return { id:k + ':' + r[0], z:'Riscos', k:r[3], t:r[4], g:r[5], e:r[6], p:r[7], m:r[8] }; }).concat(m.c.map(function(c){ return { id:k + '-' + c[0], z:'Perguntas da checklist', k:c[1], t:'Se falhar: ' + c[5], chk:true }; })).filter(function(x){ var y = corr(x.id, k); return !y.ok && !y.off; }); };
 function bibLimp(){ var n = G.limpPorRever().length; return '<h3>Limpeza de loja e de cozinha</h3><div class="lista" style="margin-bottom:18px"><button class="row" data-a="limpRever"><div class="tx"><b>Riscos da limpeza</b><span>' + pl(Object.keys(NOVAS).length, 'risco escrito', 'riscos escritos') + ' pelo Claude</span></div><span class="pill' + (n ? ' pe' : ' ok') + '">' + (n ? n + ' por rever' : 'Revista') + '</span></button></div>'; }
@@ -17360,8 +17378,8 @@ G.A.postoRiscos = function(el){
    ------------------------------------------------------------
    O que não consta da lista pede só nome, fotografia e descrição. Fica em c.equipamentos, a mesma lista da
    Caraterização e da ficha (dado único), com desc e fotos. Nada é preenchido por suposição: sem tipo, secção,
-   posto, CE nem verificação. O tipo só fica se o técnico tocar na sugestão; sem tipo, as perguntas são as gerais
-   do DL 50/2005. A descrição e a fotografia ficam na ficha e não entram nos relatórios.
+   posto, CE nem verificação. Tipo e riscos só ficam se o técnico tocar na sugestão (sugerir_equip.js); sem ela, as
+   perguntas são as gerais do DL 50/2005. A descrição e a fotografia ficam na ficha e não entram nos relatórios.
    ============================================================ */
 (function(){
 'use strict';
@@ -17380,13 +17398,11 @@ function pedirFoto(cam, cb){
 function img(src){ var im = document.createElement('img'); im.src = src; im.alt = 'Fotografia do equipamento'; return im; }
 function botoesFoto(){ return '<div class="en-bt"><button type="button" class="btn" data-en="cam">' + I('foto') + 'Fotografar</button><button type="button" class="btn l" data-en="gal">Da galeria</button></div>'; }
 
-/* tipo da lista que corresponde ao nome escrito: só se propõe */
-function tipoDe(nome){ return G.TIPO[G.deduzTipo(nome)] || null; }
 /* já registados com o mesmo nome, ou com o nome escrito lá dentro */
 function parecidos(c, nome){ var n = G.norm(nome).trim(); return n.length < 3 ? [] : c.equipamentos.filter(function(e){ return G.norm(e.nome).indexOf(n) >= 0; }).slice(0, 3); }
 
 G.equipNovo = function(c, nome0, o){
-  var fotos = [], tipo = '', aGravar = false;
+  var fotos = [], aceite = false, aGravar = false;
   G.folha({ titulo:'Equipamento novo', corpo:'<label class="f">Nome<input type="text" id="en-n" autocomplete="off" autocapitalize="sentences" placeholder="Ex.: Prensa de vulcanizar" value="' + E(nome0 || '') + '"></label><div id="en-s"></div>' +
       '<div class="f en-f"><span>Fotografia</span><div class="fotos" id="en-fs"></div>' + botoesFoto() + '</div>' +
       '<label class="f en-f">Descrição<textarea id="en-d" placeholder="O que é, para que serve, onde está"></textarea></label>' +
@@ -17394,22 +17410,25 @@ G.equipNovo = function(c, nome0, o){
     rodape:'<button class="btn" data-a="fecharFolha">Cancelar</button><span style="flex:1"></span><button class="btn p" id="en-ok">Gravar</button>',
     aoAbrir:function(el){
       var n = el.querySelector('#en-n'), s = el.querySelector('#en-s'), fs = el.querySelector('#en-fs'), ok = el.querySelector('#en-ok');
-      function sug(){ var t = tipoDe(n.value), ja = parecidos(c, n.value); if(!t || tipo !== t.id) tipo = '';
+      var dsc = el.querySelector('#en-d'), sg = null, chave = '';
+      /* v0.70: equipamento reconhecido ou próximo da Biblioteca (sugerir_equip.js); só entra com um toque */
+      function sug(){ var ja = parecidos(c, n.value), ab = !!s.querySelector('details[open]'); sg = G.sugerirEquip(n.value, dsc.value); if(!sg || sg.chave !== chave) aceite = false; chave = sg ? sg.chave : '';
         ok.disabled = !n.value.trim();
         s.innerHTML = (ja.length ? '<div class="en-l"><span class="mini">Já está neste cliente:</span>' + ja.map(function(e){ return '<button type="button" class="chip sug" data-ja="' + e.id + '">' + E(e.nome) + '</button>'; }).join('') + '</div>' : '') +
-          (t ? '<div class="en-l"><button type="button" class="chip' + (tipo ? ' on' : ' sug') + '" data-tp="' + t.id + '" aria-pressed="' + !!tipo + '">' + (tipo ? '✓ ' : '') + 'Usar as perguntas de «' + E(t.n) + '»</button></div>' : ''); }
+          (sg ? G.cartaoSugestao(c, null, sg, aceite, '<div class="en-bt"><button type="button" class="btn' + (aceite ? ' p' : '') + '" data-sg aria-pressed="' + aceite + '">' + (aceite ? '✓ Vai junto ao gravar' : 'Juntar') + '</button></div>') : '');
+        var d = ab && s.querySelector('details'); if(d) d.open = true; }
       function verFotos(){ fs.innerHTML = ''; fotos.forEach(function(d, i){ var w = document.createElement('div'); w.className = 'en-im'; w.appendChild(img(d)); w.insertAdjacentHTML('beforeend', '<button type="button" class="ic-x" data-fx="' + i + '" aria-label="Retirar fotografia">' + I('fechar') + '</button>'); fs.appendChild(w); }); }
-      n.addEventListener('input', sug); sug();
+      n.addEventListener('input', sug); dsc.addEventListener('input', sug); sug();
       el.addEventListener('click', function(ev){ var b = ev.target.closest('button'); if(!b) return;
         if(b.hasAttribute('data-en')) pedirFoto(b.getAttribute('data-en') === 'cam', function(d){ fotos.push(d); verFotos(); });
         else if(b.hasAttribute('data-fx')){ fotos.splice(Number(b.getAttribute('data-fx')), 1); verFotos(); }
-        else if(b.hasAttribute('data-tp')){ tipo = tipo ? '' : b.getAttribute('data-tp'); sug(); }
+        else if(b.hasAttribute('data-sg')){ aceite = !aceite; sug(); }
         else if(b.hasAttribute('data-ja')){ var e = porId(c.equipamentos, b.getAttribute('data-ja')); G.fecharFolha(); if(e && o.abrir) o.abrir(e); } });
       ok.onclick = async function(){ var nome = n.value.trim(); if(!nome || aGravar) return; aGravar = true; ok.disabled = true;
         var ids = []; try{ for(var i = 0; i < fotos.length; i++) ids.push(await G.guardarFoto(fotos[i])); }
         catch(e){ G.err(e, 'equip.foto'); aGravar = false; ok.disabled = false; G.toast('Não foi possível gravar a fotografia. Tenta de novo ou retira-a.'); return; }
-        var e = G.addEquip(c, tipo, { nome:nome, seccaoId:'', desc:el.querySelector('#en-d').value.trim(), fotos:ids });
-        G.fecharFolha(); if(o.gravado) o.gravado(e); };
+        var e = G.addEquip(c, '', { nome:nome, seccaoId:'', desc:dsc.value.trim(), fotos:ids, novo:1 }), r = aceite && sg ? G.aceitarSugestao(c, e, sg) : null;
+        G.fecharFolha(); if(o.gravado) o.gravado(e); if(r) G.avisoAceite(c, e, sg, r); };
       if(!nome0) setTimeout(function(){ n.focus(); }, 60);
     } });
 };
@@ -17429,6 +17448,241 @@ G.ligarFotosEquip = function(el, cid, eid){
     else { var x = eq(), fid = b.getAttribute('data-fx'); if(!x[1]) return; x[1].fotos = (x[1].fotos || []).filter(function(y){ return y !== fid; }); G.guardar(x[0]); ver();
       G.anular('Fotografia retirada', function(){ var y = eq(); if(!y[1]) return; y[1].fotos = (y[1].fotos || []).concat(fid); G.guardar(y[0]); if(document.contains(fs)) ver(); }); } });
 };
+})();
+
+/* ============================================================
+   GLIESE ONE · SUGERIR PERGUNTAS E RISCOS DO EQUIPAMENTO NOVO (v0.70.0, pedido do Rui 28/12/2026)
+   ------------------------------------------------------------
+   Pelo nome (ou, à falta dele, pela descrição) a app procura um equipamento da Biblioteca:
+   · reconhecido: é esse equipamento → perguntas do tipo e riscos da base;
+   · próximo: outro da mesma família, com o mesmo modo de acidente → os riscos entram «por confirmar» (r.prox) e ficam
+     fora dos relatórios, documentos e plano até o técnico os aceitar um a um ou em conjunto.
+   Nada entra sem um toque. Nome vago, só marca ou sem proximidade: não há sugestão e ficam as perguntas básicas.
+   As ligações são uma lista escrita à mão (REGRAS), não uma semelhança de palavras: «prensa hidráulica» e «macaco
+   hidráulico» partilham a palavra e têm riscos diferentes. Equipamento novo na Biblioteca: juntar aqui a regra.
+   ============================================================ */
+(function(){
+'use strict';
+var G = window.G1, E = G.E, I = G.icon, BL = (window.GPAD || { itens:{} }).itens;
+function porId(l, id){ return (l || []).filter(function(x){ return x.id === id; })[0] || null; }
+function pl(n, a, b){ return n + ' ' + (n === 1 ? a : b); }
+
+/* [nome (sem acentos, minúsculas), bloco de riscos da base, tipo das perguntas ('' = só as básicas), 'rec' | 'perto', o que exclui, porquê (só 'perto')]
+   A primeira que servir manda: as mais específicas ficam em cima. Bloco '' = não há riscos próximos que sirvam. */
+var REGRAS = [
+  /* nomes que enganam: nada a sugerir */
+  [/torno de (bancada|oleiro)|tela de proj|impressora|ozono|estantes? (de|para) (livros|arquivo)|prensa (francesa|de (alho|livros|uva|lagar))|balance? de pagamento|tapete (de rato|de entrada)|^diferencial$/, '', '', 'nada'],
+  /* movimentação e elevação */
+  [/stacker|empilhador(es)? .*apead|porta.?paletes? elevat/, 'empilhador', 'stacker', 'perto', null, 'também eleva cargas em garfos, mas sem posto sentado'],
+  [/empilhador|forklift/, 'empilhador', 'empilhador', 'rec'],
+  [/(porta.?paletes?|transpaletes?) eletric/, 'portapaletes', 'portapal_el', 'perto', null, 'mesma função, com tração elétrica'],
+  [/estantes? .*paletes?|\bracks?\b|cantilever/, '', 'estante', 'rec'],
+  [/porta.?paletes?|transpaletes?/, 'portapaletes', 'portapal', 'rec'],
+  [/carrinhos? de (transporte|mao|carga)/, 'portapaletes', '', 'perto', null, 'transporte manual de cargas'],
+  [/carregador(es)? de bateria|carga de bateria/, 'carregador', 'carregador', 'rec', /telemovel|portatil|ferrament/],
+  [/ponte.?rolante|portico rolante/, 'ponte', 'ponte', 'rec'],
+  [/\btalha\b|diferencial de corrente|diferencial manual/, 'ponte', 'talha', 'rec'],
+  [/guincho/, 'ponte', 'talha', 'perto', null, 'também eleva cargas suspensas'],
+  [/gruas? de motor/, 'grua_motor', 'grua', 'rec'],
+  [/gruas?\b|guindaste|braco de elevacao/, 'ponte', 'grua', 'perto', /doente|paciente|torre|movel/, 'também eleva cargas suspensas'],
+  [/elevador(es)? (de |para )?(viaturas?|auto\b|automoveis|carros)|elevador(es)? de (2|4|duas|quatro) colunas/, 'elevador_auto', '', 'rec'],
+  [/elevador(es)? de pessoas|plataforma elevat|\bpemp\b|bailarina|tesoura elevat/, 'pemp', 'pemp', 'rec', /cadeira de rodas|mobilidade/],
+  [/andaime|torre movel/, 'andaime', 'andaime', 'rec'],
+  [/macacos? (hidraul|de oficina|para viatura|rolante)|cavaletes? .*viatura/, 'macacos', '', 'rec'],
+  /* pressão */
+  [/compressor(es)?/, 'compressor', 'compressor', 'rec', /frigor|frio|refriger|climatiz|ar condicionado/],
+  [/reservatorio de ar/, 'compressor', 'reservatorio', 'perto', null, 'mesmo ar comprimido, sem motor'],
+  [/hidrolavadora|hidrolimpadora|(lavadora|maquina) .*alta pressao/, 'lavadora', 'lavadora', 'rec'],
+  [/auto.?lavadora|lavadora de (pavimento|chao)/, 'autolavadora', '', 'rec'],
+  [/varredora/, 'autolavadora', '', 'perto', null, 'mesma condução em zonas de circulação'],
+  [/autoclave/, 'autoclave', 'reservatorio', 'rec', /industrial|vulcan|composit|aliment|conserv/],
+  /* prensas: a palavra sozinha não chega */
+  [/prensa .*(engomar|vapor)|ferro (industrial|de engomar)/, 'prensa_ferro', '', 'rec'],
+  [/prensa .*cabelo|alisador|secador(es)? de cabelo/, 'secador', '', 'rec'],
+  [/prensa .*(transfer|sublima)/, 'prensa_transfer', 'prensa', 'rec'],
+  [/prensa .*(vulcaniz|borracha|termic|a quente)/, 'prensa_transfer', 'prensa', 'perto', null, 'também fecha a quente'],
+  [/prensa .*(colag|colar|folhear)|coladora|orladora/, 'coladora', 'prensa', 'rec', /etiquet/],
+  [/prensa .*(enfard|cartao|residu|papel)|enfardadeira/, '', 'prensa', 'rec'],
+  [/prensa .*(hidraul|mecan|excentr|estamp|chapa|metal)|balance\b|puncionadora/, 'quinadora', 'prensa', 'perto', null, 'mesmo esmagamento entre punção e mesa'],
+  [/quinadora|press.?brake/, 'quinadora', 'quinadora', 'rec'],
+  /* metal */
+  [/calandra .*(engomar|tint|textil)/, 'maq_tint', '', 'rec'],
+  [/calandra/, '', 'quinadora', 'perto', /papel/, 'também conforma chapa'],
+  [/corte (a |por )?(laser|plasma|jato de agua)|laser de corte|jato de agua/, '', 'cnc', 'perto', null, 'também trabalha por comando numérico'],
+  [/(torno|centro|maquina|fresadora) .*cnc|centro de maquina/, 'cnc', 'cnc', 'rec', /madeira|router|laser|plasma/],
+  [/\bcnc\b/, 'cnc', 'cnc', 'perto', /laser|plasma/, 'mesmo comando numérico, noutro material'],
+  [/fresadora/, 'cnc', 'cnc', 'perto', /asfalto|dent|tupia/, 'mesma ferramenta rotativa e projeção de aparas'],
+  [/\btorno .*madeira/, 'torno', 'torno', 'perto', null, 'mesma peça em rotação, noutro material'],
+  [/\btorno/, 'torno', 'torno', 'rec', /dent|madeira/],
+  [/engenho de furar|furador(a|es)? de coluna|berbequim de coluna|furadora/, 'furadora', 'furar', 'rec', /papel|dossier/],
+  [/robo(s|t|ts)?\b/, '', '', 'nada'],
+  [/soldadura|soldar|\b(mig|mag|tig)\b|oxi.?corte|macarico/, 'soldadura', 'soldadura', 'rec', /plastic|estanho|eletronic|ceramic|dent|mascara|ferro de/],
+  /* cortar: primeiro tecido, alimentação e portáteis */
+  [/serra de fita .*(tecido|malha)/, 'corte_tec', 'corte_tec', 'perto', null, 'mesmo corte de tecido, com lâmina de fita'],
+  [/(corte|corta|cortadora|faca) .*tecido|estendedor/, 'corte_tec', 'corte_tec', 'rec', /tesoura/],
+  [/serra .*(tico|sabre)|tico.?tico|serra circular .*(portat|manual)/, 'portateis', 'ferr_port', 'rec'],
+  [/serra circular|esquadrejadora|serra de bancada|seccionadora/, 'serra_circ', 'serra_circ', 'rec', /metal|carne|osso/],
+  [/serra de fita|serrote (de |mecan)|serra alternativa/, 'corte', 'serra_fita', 'rec', /carne|osso|talho|peixe|pao/],
+  [/guilhotina/, 'corte', 'guilhotina', 'rec', /papel|cartao|escritorio/],
+  /* portáteis */
+  [/motosserra/, 'motosserra', '', 'rec'],
+  [/corta.?relva|rocadora|trator de relva/, 'cortarelva', '', 'rec'],
+  [/rebarbadora/, 'portateis', 'rebarbadora', 'rec'],
+  [/berbequi[mn]s?|aparafusadora/, 'portateis', 'ferr_port', 'rec'],
+  [/martelo (demol|perfur|pneum)/, 'portateis', 'ferr_port', 'perto', null, 'também é portátil, com projeção, ruído e vibrações'],
+  [/esmeril|polidora/, 'portateis', 'rebarbadora', 'perto', /pavimento|dent|chao/, 'mesmo disco abrasivo, em máquina fixa'],
+  /* madeira */
+  [/(plaina|tupia) .*(portat|manual)/, 'portateis', 'ferr_port', 'perto', null, 'também é portátil, com lâmina exposta'],
+  [/plaina|garlopa|desengross/, 'plaina', 'tupia', 'rec', /limador|metal/],
+  [/tupia/, 'tupia', 'tupia', 'rec'],
+  [/moldureira/, 'tupia', 'tupia', 'perto', null, 'mesmas fresas a alta rotação'],
+  [/lixadora .*(orbital|portat|excentr|manual)/, 'portateis', 'ferr_port', 'perto', null, 'também é portátil, com abrasivo'],
+  [/lixadora .*(pavimento|parede)/, '', '', 'nada'],
+  [/lixadora .*(industrial|cinta|banda|rolo)|calibradora .*(madeira|lix)/, 'lixadora', 'rebarbadora', 'rec'],
+  [/lixadora/, 'lixadora', 'rebarbadora', 'perto', null, 'o nome não diz se é fixa ou portátil'],
+  /* têxtil */
+  [/\bcardas?\b|filatorio|continuo de fiar/, 'maq_fiacao', 'textil', 'rec'],
+  [/bobinadora|retorcedor|urdideira/, 'maq_fiacao', 'textil', 'perto', null, 'mesmos cilindros e fios em rotação'],
+  [/\btear(es)?\b|maquina de malha|circular de malha/, 'tear', 'textil', 'rec'],
+  [/foulard|ramola|jigger|rama textil/, 'maq_tint', 'textil', 'rec'],
+  [/maquina .*costura|corte e cose|overlock|recobrimento/, 'costura', 'costura', 'rec'],
+  [/bordadora|maquina de bordar/, 'costura', 'costura', 'perto', null, 'também trabalha com agulha, com vários cabeçotes'],
+  /* embalagem, pintura, oficina */
+  [/despaletizador/, 'paletizadora', 'paletizadora', 'perto', null, 'mesmo manipulador automático de paletes'],
+  [/paletizador/, 'paletizadora', 'paletizadora', 'rec'],
+  [/(filmadora|envolvedora|cintadora)( .*palete)?/, 'paletizadora', 'paletizadora', 'perto', /video/, 'mesma linha de fim de embalagem'],
+  [/cabines? de pintura|estufa de pintura/, 'cabine_pint', 'cabine_pint', 'rec'],
+  [/cabines? de (lacagem|envernizamento)/, 'cabine_pint', 'cabine_pint', 'perto', null, 'mesma pulverização em cabine'],
+  [/desmontadora .*pneu|equilibradora|maquina de (desmontar |montar )?pneus/, 'desmontadora', '', 'rec'],
+  [/(recarga|carga|maquina) .*ar condicionado/, 'recarga_ac', '', 'rec', /split|escritorio/],
+  /* clínica e estética */
+  [/luz pulsada|\bipl\b|laser .*depila|depila.* laser/, 'ipl', '', 'rec'],
+  [/cadeira .*(dent|estomat)|equipo dentario|unidade dentaria/, 'cadeira_dent', '', 'rec'],
+  [/micromotor .*lab|polidora .*(dent|lab)/, 'micromotor_lab', '', 'rec'],
+  [/destartariz|turbina .*dent|micromotor/, 'turbina', '', 'rec'],
+  [/fotopolimeriz/, 'fotopol', '', 'rec'],
+  [/ortopanto|\bcbct\b|(rx|raio.?x) .*(dent|intraoral)/, 'rx_dent', '', 'rec'],
+  [/forno .*(ceramica|porcelana|dent)/, 'forno_ceram', 'forno', 'rec', /industrial|tijolo|telha/]
+];
+/* alimentação: a mesma palavra é outra máquina («serra de fita para carne», «torno de gelados») */
+var COMIDA = /\b(carnes?|fiambres?|pao|paes|pizzas?|legumes?|queijos?|peixes?|ossos?|talho|massas?|gelados?|alimentar(es)?)\b/;
+/* antes do nome só palavras que não mudam o que a coisa é: «máquina de», «posto de», uma marca; nunca «bateria do empilhador» */
+var LEVES = { maquina:1, maquinas:1, equipamento:1, aparelho:1, posto:1, mini:1, um:1, uma:1, e:1, o:1, a:1, novo:1, nova:1, pequeno:1, pequena:1, grande:1, tipo:1, sistema:1, unidade:1, estacao:1, zona:1 };
+var LIGA = { de:1, da:1, do:1, das:1, dos:1, para:1, no:1, na:1, ao:1, com:1, em:1, junto:1, sem:1 };
+/* peças e coisas à volta da máquina: não são a máquina */
+var OUTRA = /^(extintor|bateria|suporte|mesa|cesto|protec|resguard|acessori|armario|bancada|quadro|chave|disco|lamina|peca|motor|manual|carregador|capa|broca|molde|garrafa|cortina|biombo|sinal)/;
+function cabeca(t, i){ var a = t.slice(0, i).split(/[^a-z0-9]+/).filter(Boolean); if(!a.length) return true; if(OUTRA.test(a[0])) return false;
+  var temLiga = a.some(function(w){ return LIGA[w]; }); return temLiga ? a.every(function(w){ return LEVES[w] || w === 'de'; }) : a.length <= 2; }
+function procurar(txt){ var t = G.norm(txt).replace(/\s+/g, ' ').trim(); if(t.length < 3) return null;
+  for(var i = 0; i < REGRAS.length; i++){ var r = REGRAS[i], m = r[0].exec(t); if(!m || (r[3] !== 'nada' && !cabeca(t, m.index)) || (r[4] && r[4].test(t))) continue;
+    if(r[3] === 'nada' || (COMIDA.test(t) && r[2] !== 'empilhador')) return { nada:true };
+    return { b:r[1], tipo:r[2], perto:r[3] === 'perto', pq:r[5] || '' }; }
+  /* tipos da lista que não têm riscos na base: só as perguntas */
+  if(COMIDA.test(t)) return { nada:true };
+  var tp = G.TIPO[G.deduzTipo(txt)], mt = tp && tp.kr.exec(String(txt));
+  if(!mt || !cabeca(t, mt.index)) return null;
+  /* se uma regra acima já conhecia a palavra e a recusou, não se volta atrás */
+  if(REGRAS.some(function(r){ return r[2] === tp.id && r[0].test(t); })) return { nada:true };
+  return { b:'', tipo:tp.id, perto:false, pq:'' };
+}
+
+/* ---------- máquinas próprias do Rui (fichas de máquina e «Guardar na base») ---------- */
+function chaves(x){ var v = {}; return G.norm(x).split(/[^a-z0-9]+/).filter(function(w){ return w.length > 1 && !LIGA[w] && !LEVES[w]; }).map(function(w){ return w.length > 4 ? w.replace(/s$/, '') : w; }).filter(function(w){ if(v[w]) return false; v[w] = 1; return true; }).sort().join(' '); }
+function proprias(){ var f = ((G.D.defs || {}).fichas || {}).maq || {};
+  return Object.keys(f).map(function(k){ return { o:'maq', id:k, n:f[k].n, nomes:[f[k].n] }; }).concat(G.baseRiscos().maq.map(function(m){ return { o:'base', id:m.id, n:m.n, nomes:[m.n], tipoId:m.tipoId || '' }; })); }
+function propria(nome, tipo){ var k = chaves(nome); if(!k) return null; var l = proprias();
+  var ig = l.filter(function(m){ return m.nomes.some(function(n){ return chaves(n) === k; }); })[0]; if(ig) return { m:ig, perto:false };
+  if(!tipo) return null;
+  var mt = l.filter(function(m){ var s = m.tipoId ? { tipo:m.tipoId } : procurar(m.n); return s && s.tipo === tipo; })[0]; return mt ? { m:mt, perto:true } : null; }
+
+/* G.sugerirEquip(nome, descrição) → null ou { chave, nome, familia, tipo, perto, porque, pelaDesc, riscos(eixo, alvo, nível) } */
+G.sugerirEquip = function(nome, desc){
+  var a = procurar(nome), pd = false; if(a && a.nada) return null;
+  var p = propria(nome, a ? a.tipo : '');
+  if(!a && !p) String(desc || '').split(/[.,;:\n]+/).some(function(f){ var x = procurar(f); if(x && !x.nada){ a = x; pd = true; } return !!a; });
+  var usaP = p && (!p.perto || !a || !a.b || a.perto); if(!a && !p) return null;
+  var t = a && G.TIPO[a.tipo], s = { tipo:a ? a.tipo : '', pelaDesc:pd, tipoNome:t ? t.n : '', familia:t ? (G.FAM[t.f] || {}).nome || '' : '' };
+  if(usaP){ s.chave = p.m.o + ':' + p.m.id; s.nome = p.m.n; s.perto = p.perto; s.porque = p.perto ? 'mesmo tipo, na tua base' : ''; s.o = p.m; }
+  else { s.chave = 'bl:' + a.b + ':' + a.tipo; s.nome = a.b ? BL[a.b].n : s.tipoNome; s.perto = a.perto || pd; s.porque = a.pq; s.bloco = a.b; }
+  if(pd) s.porque = (s.porque ? s.porque + '; ' : '') + 'só pela descrição';
+  return s;
+};
+/* riscos da sugestão para um equipamento do cliente, sem os que o cliente já tem avaliados num posto, grupo ou tema */
+G.riscosSugeridos = function(c, e, s){
+  var l = [], nv = G.nivelCli(c);
+  if(s.bloco) l = G.riscosDoBloco('maquina', e.id, s.bloco, nv);
+  else if(s.o && s.o.o === 'base') l = (porId(G.baseRiscos().maq, s.o.id) || { riscos:[] }).riscos.map(function(r){ return G.copiaRiscoBase(r, 'maquina', e.id, s.o.id); });
+  else if(s.o) l = G.riscosDaMaquina(s.o.id, e.id, nv);
+  var ja = {}; c.riscos.forEach(function(r){ if(r.eixo !== 'maquina' || r.alvoId === e.id) ja[G.norm(r.perigo + '|' + r.risco)] = 1; });
+  var novos = l.filter(function(r){ return !ja[G.norm(r.perigo + '|' + r.risco)]; });
+  novos.forEach(function(r){ if(s.perto || r.porRever){ r.prox = s.nome; delete r.fok; } delete r.porRever; });
+  return { l:novos, ja:l.length - novos.length };
+};
+/* por confirmar: vindo de um equipamento próximo e ainda sem aceitação (gravar o risco no editor também aceita) */
+G.riscoProximo = function(r){ return !!(r && r.prox && !r.fok); };
+G.riscosProximos = function(c, eid){ return (c.riscos || []).filter(function(r){ return G.riscoProximo(r) && (!eid || r.alvoId === eid); }); };
+
+/* aceitar: o tipo (perguntas) e os riscos. As respostas às perguntas básicas ficam: com e.novo as básicas mantêm-se sempre */
+G.aceitarSugestao = function(c, e, s){
+  var x = G.riscosSugeridos(c, e, s), antes = { tipoId:e.tipoId, padrao:e.padrao, maqPerg:e.maqPerg, sug:e.sug };
+  if(s.tipo && !e.tipoId) e.tipoId = s.tipo; if(s.bloco && !s.perto) e.padrao = s.bloco; if(s.o && s.o.o === 'maq') e.maqPerg = s.o.id;
+  e.sug = s.chave; x.l.forEach(function(r){ c.riscos.push(r); }); G.guardar(c);
+  return { n:x.l.length, ja:x.ja, anular:function(){ var ids = {}; x.l.forEach(function(r){ ids[r.id] = 1; }); c.riscos = c.riscos.filter(function(r){ return !ids[r.id]; });
+    Object.keys(antes).forEach(function(k){ if(antes[k] === undefined) delete e[k]; else e[k] = antes[k]; }); G.guardar(c); } };
+};
+
+/* ---------- cartão ---------- */
+/* o que a sugestão traz; o === null: ainda sem equipamento gravado */
+function resumo(c, e, s){ var f = e || { id:'?', tipoId:'', novo:1 }, x = G.riscosSugeridos(c, f, s), alvo = Object.assign({}, f, { novo:1, tipoId:f.tipoId || s.tipo, maqPerg:s.o && s.o.o === 'maq' ? s.o.id : f.maqPerg });
+  return { x:x, q:G.perguntasEquip(alvo).length - G.perguntasEquip(Object.assign({}, f, { novo:1 })).length }; }
+G.cartaoSugestao = function(c, e, s, on, botoes){
+  var r = resumo(c, e, s), n = r.x.l.length, traz = [r.q > 0 ? pl(r.q, 'pergunta', 'perguntas') + ' além das básicas' : '', n ? pl(n, 'risco', 'riscos') : ''].filter(Boolean).join(' e ');
+  if(!traz && !r.x.ja) return '';
+  return '<div class="sg-c' + (s.perto ? ' perto' : '') + (on ? ' on' : '') + '"><span class="pill ' + (s.perto ? 'pe' : 'ok') + '">' + (s.perto ? 'Só parecido' : 'Reconhecido') + '</span><b>' + E(s.nome) + '</b>' +
+    '<p>' + (s.perto ? E((s.familia ? 'Família ' + s.familia + ': ' : '') + s.porque) + '. ' : '') + (traz ? 'Traz ' + traz + '.' : '') + (r.x.ja ? ' ' + pl(r.x.ja, 'risco já está', 'riscos já estão') + ' na avaliação deste cliente.' : '') + (s.perto && n ? ' Os riscos ficam por confirmar e fora dos relatórios até os aceitares.' : '') + '</p>' +
+    (n ? '<details><summary>Ver os riscos</summary><ul>' + r.x.l.map(function(y){ return '<li><b>' + E(y.risco) + '</b> ' + E(y.perigo) + '</li>'; }).join('') + '</ul></details>' : '') + botoes + '</div>'; };
+/* nas perguntas do equipamento (visita): sugestão por aceitar, ou riscos por confirmar */
+G.blocoSugestao = function(c, e){
+  var px = G.riscosProximos(c, e.id).length;
+  if(px) return '<button type="button" class="sg-c perto sg-rv" data-a="proxRever" data-id="' + E(e.id) + '"><span class="pill pe">Rever</span><b>' + pl(px, 'risco por confirmar', 'riscos por confirmar') + '</b><p>Vieram de «' + E(G.riscosProximos(c, e.id)[0].prox) + '». Só saem nos relatórios depois de os aceitares.</p></button>';
+  if(!e.novo || e.sug || c.riscos.some(function(r){ return r.eixo === 'maquina' && r.alvoId === e.id; })) return '';
+  var s = G.sugerirEquip(e.nome, e.desc); return s ? G.cartaoSugestao(c, e, s, false, '<div class="en-bt"><button type="button" class="btn p" data-a="sugAceitar" data-id="' + E(e.id) + '">Juntar</button><button type="button" class="btn l" data-a="sugNao" data-id="' + E(e.id) + '">Não é isto</button></div>') : ''; };
+function eqDe(el){ var c = G.cli(); return [c, c && porId(c.equipamentos, el.getAttribute('data-id'))]; }
+G.avisoAceite = function(c, e, s, r){ var cid = c.id; G.anular((r.n ? pl(r.n, 'risco junto', 'riscos juntos') + (s.perto ? ', por confirmar' : '') : 'Perguntas juntas') + ': ' + s.nome, function(){ if(G.cli(cid)){ r.anular(); if(document.querySelector('#veu .pergunta')) G.refrescarVisita(); else G.render(); } }); };
+G.A.sugAceitar = function(el){ var x = eqDe(el), c = x[0], e = x[1], s = e && G.sugerirEquip(e.nome, e.desc); if(!s) return; var r = G.aceitarSugestao(c, e, s); G.refrescarVisita(); G.avisoAceite(c, e, s, r); };
+G.A.sugNao = function(el){ var x = eqDe(el); if(!x[1]) return; x[1].sug = 'nao'; G.guardar(x[0]); G.refrescarVisita(); };
+
+/* o texto do risco (situação ou medidas) ainda nomeia a máquina de onde veio: aceite assim, o relatório de uma prensa falava de «dobragem» */
+var DIZ = { quinadora:/quinad|dobra/, empilhador:/empilhad/, portapaletes:/porta.?palet|transpalet/, ponte:/\bponte|talha/, portateis:/rebarbad|berbequi/, paletizadora:/paletiz|\bagv/, torno:/\btorn/, cnc:/\bcnc/, compressor:/compressor/, prensa_transfer:/transfer/, autolavadora:/lavadora/, tupia:/tupia/, lixadora:/lixad/, corte_tec:/corte vert/, costura:/costura/, maq_fiacao:/\bcarda|filatori/, cabine_pint:/pintura/ };
+G.riscoFalaDeOutra = function(r, e){ var tx = G.norm([r.perigo].concat(r.medidas || []).join(' ')), nome = G.norm((e && e.nome) || ''), rx = r.bloco && DIZ[r.bloco];
+  if(rx) return rx.test(tx) && !rx.test(nome);
+  return G.norm(r.prox).split(/[^a-z0-9]+/).some(function(w){ return w.length > 4 && !LEVES[w] && nome.indexOf(w.slice(0, 6)) < 0 && tx.indexOf(w.slice(0, 6)) >= 0; }); };
+
+/* ---------- confirmar os riscos vindos de um equipamento próximo (só neste cliente) ---------- */
+G.folhaProximos = function(c, eid, aoFechar){
+  var ed = '';
+  function lista(){ return G.riscosProximos(c, eid); }
+  function corpo(){ var l = lista(); if(!l.length) return '<div class="pronto ok">' + I('visita') + '<div><b>Tudo confirmado</b><span>Os riscos aceites já podem sair nos relatórios.</span></div></div>';
+    var de = {}; l.forEach(function(r){ (de[r.alvoId] = de[r.alvoId] || []).push(r); });
+    return '<p class="mini" style="margin-top:0">Vieram de um equipamento parecido. Aceita só os que existem mesmo neste.</p>' + Object.keys(de).map(function(k){ var e = porId(c.equipamentos, k) || { nome:'Equipamento' };
+      var livres = de[k].filter(function(r){ return !G.riscoFalaDeOutra(r, e); }).length;
+      return '<h3>' + E(e.nome) + ' <span class="mini">de «' + E(de[k][0].prox) + '»</span></h3>' + de[k].map(function(r){ var nv = G.nivel(G.gp(r)), fala = G.riscoFalaDeOutra(r, e), id = E(r.id);
+        return '<div class="fi-rv"><div class="fi-rv-h"><b>' + E(r.risco) + '</b><span class="nivel" style="--c:' + nv.c + '">' + nv.n + '</span></div>' + (ed === r.id ?
+          '<div class="fi-ed"><label class="f">Situação<textarea data-c="t">' + E(r.perigo) + '</textarea></label><label class="f">Medidas (uma por linha)<textarea data-c="m" rows="6">' + E((r.medidas || []).join('\n')) + '</textarea></label><div class="barra"><button class="btn" data-px="x">Cancelar</button><button class="btn p" data-px="g" data-r="' + id + '">Guardar e aceitar</button></div></div>' :
+          '<p>' + E(r.perigo) + '</p><p class="mini">' + E((r.medidas || []).join(' · ')) + '</p>' + (fala ? '<p class="mini sg-fala">O texto ainda fala de «' + E(r.prox) + '»: corrige-o antes de aceitar.</p>' : '') +
+          '<div class="barra">' + (fala ? '' : '<button class="btn sm p" data-px="s" data-r="' + id + '">Serve</button>') + '<button class="btn sm' + (fala ? ' p' : '') + '" data-px="e" data-r="' + id + '">Corrigir</button><button class="btn sm" data-px="n" data-r="' + id + '">Não serve</button></div>') + '</div>'; }).join('') +
+        (livres > 1 ? '<button class="btn" data-px="t" data-r="' + E(k) + '">Li tudo: servem ' + (livres === de[k].length ? 'os ' : 'estes ') + livres + (livres === de[k].length ? '' : ' (menos os que falam da outra máquina)') + '</button>' : ''); }).join(''); }
+  G.folha({ titulo:'Riscos por confirmar', larga:true, corpo:'<div id="px">' + corpo() + '</div>', rodape:'<span style="flex:1"></span><button class="btn p" data-a="fecharFolha">Feito</button>',
+    aoAbrir:function(el){ var d = el.querySelector('#px'); d.addEventListener('click', function(ev){ var b = ev.target.closest('[data-px]'); if(!b) return; var k = b.getAttribute('data-px'), id = b.getAttribute('data-r');
+      if(k === 'e') ed = id; else if(k === 'x') ed = '';
+      else if(k === 'g'){ var bx = b.closest('.fi-ed'), tx = bx.querySelector('[data-c=t]').value.trim(), md = bx.querySelector('[data-c=m]').value.split('\n').map(function(y){ return y.trim(); }).filter(Boolean), rr = porId(c.riscos, id);
+        if(!tx || !md.length){ G.toast('Falta a situação ou as medidas'); return; } rr.perigo = tx; rr.medidas = md;
+        if(G.riscoFalaDeOutra(rr, porId(c.equipamentos, rr.alvoId))) G.toast('Aceite, mas o texto ainda fala de «' + rr.prox + '»'); rr.fok = 1; ed = ''; }
+      else if(k === 't') lista().forEach(function(r){ if(r.alvoId === id && !G.riscoFalaDeOutra(r, porId(c.equipamentos, id))) r.fok = 1; }); else if(k === 's') porId(c.riscos, id).fok = 1; else c.riscos = c.riscos.filter(function(r){ return r.id !== id; });
+      G.guardar(c); d.innerHTML = corpo(); }); }, aoFechar:aoFechar || function(){ G.render(); } });
+};
+G.A.proxRever = function(el){ var x = eqDe(el), c = x[0]; if(!c) return; if(x[1] && document.querySelector('#veu .pergunta') && G.voltarPerguntas) G.folhaProximos(c, x[1].id, G.voltarPerguntas(x[1])); else G.folhaProximos(c, ''); };
+G.cartaoProximos = function(c){ var n = G.riscosProximos(c).length; return n ? '<div class="card fi-card"><button class="fi-passo rv" data-a="proxRever"><div class="tx"><b>' + pl(n, 'risco por confirmar', 'riscos por confirmar') + '</b><span>De equipamentos parecidos. Só entram nos relatórios depois de os aceitares</span></div><span class="pill pe">Rever</span></button></div>' : ''; };
 })();
 
 /* ============================================================

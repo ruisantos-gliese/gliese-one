@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.76.0;nome=Gliese One">
-<title>Gliese One v0.76.0</title>
+<meta name="gliese-app" content="id=one;versao=0.77.0;nome=Gliese One">
+<title>Gliese One v0.77.0</title>
 <!--
-  Gliese One v0.76.0 · 29/12/2026
+  Gliese One v0.77.0 · 29/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1348,6 +1348,23 @@ label.chk.hj-chk{border:0;padding:0;flex:1;min-width:0;display:flex;align-items:
   .fc-cab .g-logo.gr{width:88px;padding:5px 7px}
 }
 
+/* ---------- v0.77 · página Apps ---------- */
+.ap:hover{border-color:var(--line)}
+.ap-d{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.ap-d div{border:1px solid var(--line);border-radius:11px;padding:8px 11px}
+.ap-d .on{border-color:var(--navy2);box-shadow:inset 0 0 0 1px var(--navy2)}
+.ap-d dt{font-size:12.5px;color:#5b6773}
+.ap-d dd{margin:1px 0 0;font-weight:600;font-size:15px}
+.ap .emp-p{margin-top:0}
+.ap .barra{margin:0}
+.ap .ap-b{margin-top:auto}
+.ap-n{margin:0}
+.ap-av{background:#fdf3e3;border-radius:11px;padding:10px 12px;font-size:13.5px;color:#5c4310}
+.ap-av p{margin:0}
+.ap-av .barra{margin-top:8px}
+.ap-l{margin:0 0 12px;padding-left:20px;line-height:1.5}
+@media (max-width:700px){ .ap .btn.sm{min-height:42px} }
+
 </style>
 </head>
 <body>
@@ -1380,7 +1397,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.76.0';
+G.VERSAO = '0.77.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -3021,7 +3038,7 @@ G.nomeDe = nomeDe;
    v0.49 (redesenho, fase 2): 4 entradas. Visita e Relatórios abrem a partir do Hoje, da ficha e do «Mais»;
    Biblioteca e Definições ficam no «Mais». O separador interno continua a chamar-se 'planear'. */
 var TABS = [['hoje', 'Hoje', 'hoje'], ['planear', 'Agenda', 'planear'], ['clientes', 'Clientes', 'clientes'], ['mais', 'Mais', 'defs']];
-var NO_MAIS = ['mais', 'visita', 'relatorios', 'biblioteca', 'defs'];   /* ecrãs que acendem o «Mais» */
+var NO_MAIS = ['mais', 'visita', 'relatorios', 'apps', 'biblioteca', 'defs'];   /* ecrãs que acendem o «Mais» */
 G.NO_MAIS = NO_MAIS;
 G.montarShell = function(){
   var tb = TABS.map(function(t){ return '<button class="tab" data-tab="' + t[0] + '" data-a="tab">' + I(t[2]) + '<span>' + t[1] + '</span><span class="badge" id="bd-' + t[0] + '" hidden></span></button>'; }).join('');
@@ -3045,7 +3062,7 @@ G.V.mais = function(){
   function lin(tab, ic, t, s){ return '<button class="row" data-a="tab" data-tab="' + tab + '">' + I(ic, ' class="i mais-ic"') + '<div class="tx"><b>' + t + '</b><span>' + s + '</span></div>' + I('chev', ' class="i chev"') + '</button>'; }
   return '<h1 class="t">Mais</h1><p class="sub">Gliese One ' + E(G.VERSAO) + '</p>' +
     '<div class="lista">' + lin('visita', 'visita', 'Visitas', 'Começar ou continuar uma visita') + lin('relatorios', 'relatorios', 'Relatórios', 'Relatórios das visitas, por cliente') + '</div>' +
-    '<div class="lista" style="margin-top:14px">' + lin('biblioteca', 'biblio', 'Biblioteca', 'Instruções, notas técnicas, folhetos e modelos') + lin('defs', 'defs', 'Definições', 'Os teus dados, assinatura, nuvem e parâmetros') + '</div>';
+    '<div class="lista" style="margin-top:14px">' + lin('apps', 'app', 'Apps', 'Abrir, atualizar e voltar à versão anterior') + lin('biblioteca', 'biblio', 'Biblioteca', 'Instruções, notas técnicas, folhetos e modelos') + lin('defs', 'defs', 'Definições', 'Os teus dados, assinatura, nuvem e parâmetros') + '</div>';
 };
 
 /* ================= BOTÃO + (ações rápidas em qualquer ecrã) ================= */
@@ -3605,6 +3622,7 @@ var IC = {
 Object.keys(IC).forEach(function(k){ if(!G.IC[k]) G.IC[k] = IC[k]; });
 var IC_APP = { ruido:'ruido', termico:'termico', ilum:'ilum', atex:'atex', ergo:'ergoapp', orc:'euro', form:'app' };
 function icApp(id){ return IC_APP[id] || 'app'; }
+G.icApp = icApp;
 
 /* ---------- conteúdo ---------- */
 var PRINCIPAL = [['hoje', 'Hoje', 'hoje'], ['planear', 'Agenda', 'planear'], ['clientes', 'Clientes', 'clientes'], ['visita', 'Visitas', 'visita'], ['relatorios', 'Relatórios', 'relatorios']];
@@ -3638,7 +3656,7 @@ G.barraHTML = function(){
   return '<div class="marca">' + (G.LOGO || '<b style="font-size:20px;color:#0f3063">GLiese</b>') + '<b>One</b><button id="bl-red" data-a="barraReduzir">' + I('recolher') + '</button></div>' +
     '<button id="bl-proc" data-a="barraProcurar" title="Procurar cliente, app ou ecrã">' + I('procura') + '<span>Procurar</span><kbd>' + (/Mac|iPad|iPhone/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K') + '</kbd></button>' +
     '<div id="bl-nav">' + PRINCIPAL.map(sep).join('') + '<div id="bl-aberto"></div>' +
-      grupo('apps', 'Apps', '<div id="bl-apps"></div>') +
+      grupo('apps', 'Apps', '<div id="bl-apps"></div>' + sep(['apps', 'Gerir apps', 'defs'])) +
       grupo('ferr', 'Ferramentas', FERR.map(function(f){ return '<button class="tab" data-a="barraFerr" data-t="' + f[0] + '" title="' + f[1] + '">' + I(f[2]) + '<span>' + f[1] + '</span></button>'; }).join('') + sep(['biblioteca', 'Biblioteca', 'biblio'])) +
     '</div>' + sep(['defs', 'Definições', 'defs']) +
     '<div class="rodape">Gliese One ' + E(G.VERSAO) + '</div>';
@@ -3650,6 +3668,7 @@ G.barraAtualizar = function(){
   aplicar();
   var c = G.est.cli && G.cli(G.est.cli);
   por('bl-aberto', c ? '<div class="bl-gr so"><span>Cliente aberto</span></div><button class="bl-cli" data-a="barraCliente" title="' + E(c.nome) + '">' + G.marcaEmp(c) + '<span class="tx"><b>' + E(c.nome) + '</b><small>' + E(c.estab || c.localidade || '') + '</small></span></button>' : '');
+  var nr = G.appsPorRever(), br = document.getElementById('bd-apps'); br.hidden = !nr; br.textContent = nr;
   por('bl-apps', G.APPS_MED.map(function(a){ var v = G.appMedVersao(a.id);
     return '<button class="tab" data-a="barraApp" data-t="' + a.id + '" title="' + E(a.n) + (v ? ' v' + E(v) : '') + '"' + (v ? '' : ' disabled') + '>' + I(icApp(a.id)) + '<span>' + E(a.n) + '</span><small>' + E(v || 'em falta') + '</small></button>'; }).join(''));
 };
@@ -3700,7 +3719,7 @@ G.A.barraFerrCli = function(el){ var f = FERR.filter(function(x){ return x[0] ==
 
 /* ---------- Procurar ---------- */
 function destinos(){
-  return PRINCIPAL.concat([['biblioteca', 'Biblioteca', 'biblio'], ['defs', 'Definições', 'defs']]).map(function(t){ return { n:t[1], i:t[2], s:'Ecrã', a:'data-a="barraIr" data-t="' + t[0] + '"' }; })
+  return PRINCIPAL.concat([['apps', 'Apps', 'app'], ['biblioteca', 'Biblioteca', 'biblio'], ['defs', 'Definições', 'defs']]).map(function(t){ return { n:t[1], i:t[2], s:'Ecrã', a:'data-a="barraIr" data-t="' + t[0] + '"' }; })
     .concat(G.APPS_MED.filter(function(a){ return G.appMedVersao(a.id); }).map(function(a){ return { n:a.n, i:icApp(a.id), s:'App v' + G.appMedVersao(a.id) + ' · ' + a.d, a:'data-a="barraApp" data-t="' + a.id + '"' }; }))
     .concat(FERR.map(function(f){ return { n:f[1], i:f[2], s:'Ferramenta', a:'data-a="barraFerr" data-t="' + f[0] + '"' }; }));
 }
@@ -7977,39 +7996,22 @@ G.resumoScie = function(c){
    do cliente; um posto ou equipamento dentro de uma área ligada a
    uma secção passa a essa secção. O pacote (projeto completo) fica
    guardado à parte, para reabrir noutro computador ou no iPad.
-   O HTML da Plant Designer é carregado uma vez nas Definições.
+   A Plant Designer vem embutida e atualiza-se na página Apps.
    ============================================================ */
 (function(){
 'use strict';
 var G = window.G1, E = G.E, I = G.icon;
-var CHAVE_APP = 'app_plantas', CORRER = null;
+var CORRER = null;
 function n01(v){ v = +v; return isNaN(v) ? 0 : Math.max(0, Math.min(1, v)); }
 function dentro(pt, poly){ var x = pt[0], y = pt[1], c = false; for(var i = 0, j = poly.length - 1; i < poly.length; j = i++){ var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1]; if(((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi)) c = !c; } return c; }
 function areaPoly(p){ var s = 0; for(var i = 0, j = p.length - 1; i < p.length; j = i++) s += (p[j][0] + p[i][0]) * (p[j][1] - p[i][1]); return Math.abs(s / 2); }
 function porId(l, id){ return (l || []).filter(function(x){ return x.id === id; })[0] || null; }
 
-/* ---------- app instalada (Definições) ---------- */
-G.appPlantas = function(){ return G.db.por('meta', CHAVE_APP); };
-function lerMeta(html){ var m = /<meta\s+name="gliese-app"\s+content="([^"]*)"/i.exec(html), o = {}; if(m) m[1].split(';').forEach(function(p){ var kv = p.split('='); o[kv[0].trim()] = (kv[1] || '').trim(); }); return o; }
+/* ---------- app: versões e instalação em apps_versoes.js (v0.77) ---------- */
+G.appPlantas = function(){ return G.appMedHtml('plantas'); };
 G.instalarPlantas = async function(html, nome){
-  var meta = lerMeta(html);
-  if(meta.id !== 'plantas') throw new Error('Este ficheiro não é a Plant Designer (falta a etiqueta gliese-app com id=plantas)');
-  await G.db.gravar('meta', { id:CHAVE_APP, html:html, versao:meta.versao || '', link:meta.link || '', ficheiro:nome || '', em:G.hoje() });
-  G.D.defs.plantasVersao = meta.versao || '?'; G.guardarDefs();
-  return meta;
-};
-G.A.instalarPlantas = function(){
-  var i = document.createElement('input'); i.type = 'file'; i.accept = '.html,text/html';
-  i.onchange = function(){ var f = i.files[0]; if(!f) return; var r = new FileReader();
-    r.onload = function(){ G.instalarPlantas(String(r.result), f.name).then(function(m){ G.toast('Plant Designer v' + (m.versao || '?') + ' instalada'); G.render(); }, function(e){ G.toast(e.message); }); };
-    r.readAsText(f); };
-  i.click();
-};
-/* cartão da Plant Designer (mostrado nas Definições › Dados e apps) */
-G.cartaoPlantas = function(){
-  var v = G.D.defs.plantasVersao;
-  return '<div class="card"><h3 style="margin-top:0">Plant Designer</h3><p class="mini">' + (v ? 'Instalada: v' + E(v) + '. Abre-se no separador Plantas de cada cliente, já com as secções, os postos e os equipamentos.' : 'Ainda não instalada. Carrega o ficheiro PlantDesigner_v….html (pasta APPS GLIESE) para desenhar as plantas dentro do Gliese One.') + '</p>' +
-    '<div class="barra"><button class="btn" data-a="instalarPlantas">' + I('imp') + (v ? 'Atualizar a Plant Designer' : 'Instalar a Plant Designer') + '</button></div></div>';
+  if(!/<meta\s+name="gliese-app"\s+content="id=plantas/i.test(html)) throw new Error('Este ficheiro não é a Plant Designer (falta a etiqueta gliese-app com id=plantas)');
+  return G.instalarAppMed(html, nome);
 };
 
 /* ---------- contexto enviado à app ---------- */
@@ -8130,7 +8132,7 @@ function svgPlanta(c, pl){
         (toc ? '<text x="' + (p.x + .016) + '" y="' + (p.y * pl.h / pl.w + .006) + '" font-size=".018" font-family="Inter,system-ui,sans-serif" font-weight="600" fill="#0d1f2d" stroke="#fff" stroke-width=".004" paint-order="stroke">' + E(nome) + '</text>' : '') + '</g>'; }).join('') + '</svg>';
 }
 G.subPlantas = function(c){
-  var L = c.plantas || [], v = G.D.defs.plantasVersao;
+  var L = c.plantas || [], v = G.appMedVersao('plantas');
   setTimeout(function(){ document.querySelectorAll('img[data-plimg]').forEach(function(im){ G.foto(im.getAttribute('data-plimg')).then(function(s){ if(s) im.src = s; }); }); }, 0);
   return '<div class="barra"><button class="btn sm p" data-a="abrirPlantas"' + (v ? '' : ' disabled') + '>' + I('editar') + (L.length ? 'Editar na Plant Designer' : 'Desenhar na Plant Designer') + '</button><button class="btn sm" data-a="importar">' + I('imp') + 'Importar plantas (JSON)</button>' +
     (v ? '' : '<span class="mini">Plantas não disponíveis nesta versão.</span>') + '</div>' +
@@ -8164,7 +8166,7 @@ G.plantasRelatorio = async function(c){
    (3 medições NNN por posto, calibração, fichas individuais,
    relatórios…) ficam disponíveis tal como na versão standalone.
    · App embutida no ficheiro (semente g1-sem-app-<id>) ou versão
-     mais recente instalada nas Definições (meta 'appmed:<id>').
+     instalada na página Apps (apps_versoes.js).
    · Noutro dispositivo (iPad) a última avaliação enviada é reposta
      na app a partir do cliente.
    ============================================================ */
@@ -8184,45 +8186,10 @@ G.APPS_MED = APPS;
 function app(id){ return APPS.filter(function(a){ return a.id === id; })[0] || null; }
 function porId(l, id){ return (l || []).filter(function(x){ return x.id === id; })[0] || null; }
 function lerMeta(html){ var m = /<meta\s+name="gliese-app"\s+content="([^"]*)"/i.exec(html.slice(0, 80000)), o = {}; if(m) m[1].split(';').forEach(function(p){ var i = p.indexOf('='); if(i > 0) o[p.slice(0, i).trim()] = p.slice(i + 1).trim(); }); return o; }
-function cmpV(a, b){ var x = String(a || '0').split(/\D+/).filter(Boolean).map(Number), y = String(b || '0').split(/\D+/).filter(Boolean).map(Number); for(var i = 0; i < Math.max(x.length, y.length); i++){ var d = (x[i] || 0) - (y[i] || 0); if(d) return d > 0 ? 1 : -1; } return 0; }
 function r1(v){ return v == null || isNaN(v) ? null : Math.round(v * 10) / 10; }
 function fmt(v){ return v == null || isNaN(v) ? '–' : String(r1(v)).replace('.', ','); }
 
-/* ---------- versões disponíveis ---------- */
-var CACHE = {};
-function versaoSemente(id){ var el = document.getElementById('g1-sem-app-' + id); return el ? (el.getAttribute('data-v') || '?') : ''; }
-G.appMedVersao = function(id){
-  var inst = G.D.defs.appsMed && G.D.defs.appsMed[id], sem = versaoSemente(id);
-  if(inst && (!sem || cmpV(inst, sem) >= 0)) return inst;
-  return sem;
-};
-G.appMedHtml = async function(id){
-  var inst = G.D.defs.appsMed && G.D.defs.appsMed[id], sem = versaoSemente(id);
-  if(inst && (!sem || cmpV(inst, sem) >= 0)){ var r = await G.db.por('meta', 'appmed:' + id); if(r && r.html) return { html:r.html, versao:r.versao }; }
-  if(sem){ if(!CACHE[id]) CACHE[id] = await G.textoSemente('g1-sem-app-' + id); return { html:CACHE[id], versao:sem }; }
-  return null;
-};
-G.instalarAppMed = async function(html, nome){
-  var m = lerMeta(html);
-  if(!m.id || !app(m.id)) throw new Error('Este ficheiro não é uma app de medição Gliese (falta a etiqueta gliese-app com id=ruido, termico, ilum, atex, ergo, orc ou form)');
-  if(String(m.link) !== '1') throw new Error(app(m.id).n + ' v' + (m.versao || '?') + ' não tem Gliese Link: usa uma versão mais recente');
-  await G.db.gravar('meta', { id:'appmed:' + m.id, html:html, versao:m.versao || '', ficheiro:nome || '', em:G.hoje() });
-  G.D.defs.appsMed = Object.assign({}, G.D.defs.appsMed, (function(){ var o = {}; o[m.id] = m.versao || '?'; return o; })()); G.guardarDefs();
-  return { id:m.id, versao:m.versao, n:app(m.id).n };
-};
-G.A.instalarAppMed = function(){
-  var i = document.createElement('input'); i.type = 'file'; i.accept = '.html,text/html';
-  i.onchange = function(){ var f = i.files[0]; if(!f) return; var r = new FileReader();
-    r.onload = function(){ G.instalarAppMed(String(r.result), f.name).then(function(x){ G.toast(x.n + ' v' + (x.versao || '?') + ' instalada'); G.render(); }, function(e){ G.toast(e.message); }); };
-    r.readAsText(f); };
-  i.click();
-};
-/* cartão nas Definições › Dados e apps */
-G.cartaoAppsMed = function(){
-  return '<div class="card"><h3 style="margin-top:0">Apps</h3><p class="mini">Correm dentro do Gliese One, no separador Medições ou Gestão de cada cliente, com todas as funções da versão standalone. Para atualizar, carrega o HTML novo da pasta APPS GLIESE.</p>' +
-    '<div class="lista">' + APPS.map(function(a){ var v = G.appMedVersao(a.id); return '<div class="row"><div class="tx"><b>' + E(a.n) + '</b><span>' + (v ? 'v' + E(v) : 'não incluída neste ficheiro') + ' · ' + E(a.d) + '</span></div></div>'; }).join('') + '</div>' +
-    '<div class="barra"><button class="btn" data-a="instalarAppMed">' + I('imp') + 'Atualizar uma app (HTML)</button></div></div>';
-};
+/* versões, instalação e página Apps: apps_versoes.js (v0.77) */
 
 /* ---------- contexto do cliente ---------- */
 G.contextoAppMed = function(c, id){
@@ -10030,7 +9997,7 @@ function segDados(){
       '<p class="mini">Os dados ficam neste navegador (' + (G.semIDB ? 'armazenamento simples: as fotos não ficam' : 'IndexedDB') + '). Grava o dossier de cada cliente na pasta dele e faz cópias de segurança regulares. As definições (Gliese, técnico, assinatura, parâmetros) vão na cópia completa; «Exportar definições» leva-as para outro computador ou iPad pelo «Importar».</p>') +
     (G.cartaoVersoes ? G.cartaoVersoes() : '') +
     card('Biblioteca', '<p class="mini" style="margin-top:0">Documentação de apoio (instruções de segurança, notas técnicas, folhetos, documentos oficiais e modelos).</p><div class="barra"><button class="btn" data-a="tab" data-tab="biblioteca">' + I('pasta') + 'Abrir a Biblioteca</button></div>') +
-    (G.cartaoPlantas ? G.cartaoPlantas() : '') + (G.cartaoAppsMed ? G.cartaoAppsMed() : '');
+    (G.cartaoAppsMed ? G.cartaoAppsMed() : '');
 }
 G.V.defs = function(){
   var s = G.est.defSeg;
@@ -10568,11 +10535,7 @@ G.semearTudo = async function(){
     var k = await G.bibCarregar([new File([b64bytes(bz)], 'Biblioteca_Gliese.zip', { type:'application/zip' })]);
     G.D.defs.bibSemente = bz.length; G.guardarDefs(); if(k.novo || k.atualizado) feito.push((k.novo + k.atualizado) + ' documentos na Biblioteca'); }
     catch(e){ G.err(e, 'semente.bib'); } }
-  /* 3. Plant Designer */
-  var pd = semente('g1-sem-plantas');
-  if(pd && G.instalarPlantas){ try{ var html = new TextDecoder().decode(b64bytes(pd)), m = /<meta\s+name="gliese-app"\s+content="[^"]*versao=([^;"]+)/i.exec(html), v = m ? m[1] : '';
-    if(G.D.defs.plantasVersao !== v){ await G.instalarPlantas(html, 'GLIESE_Plant_Designer_v' + v + '.html'); feito.push('Plant Designer v' + v); } }
-    catch(e){ G.err(e, 'semente.plantas'); } }
+  /* a Plant Designer lê-se diretamente da semente (apps_versoes.js) */
   return feito;
 };
 
@@ -13813,15 +13776,18 @@ G.nuvemSincronizar = async function(motivo){
       por(K_FILA, g); enviados++;
     }
     mudou += conta.mudou;
-    var ff = fila().f.slice();
+    var ff = fila().f.slice(), recusada = null;
     for(var k = 0; k < ff.length; k++){
       var ft = await G.db.por('fotos', ff[k]);
-      if(ft && ft.data) await http('/rest/v1/g1_fotos?on_conflict=user_id,id', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:[{ id:ff[k], dados:ft.data }] });
+      /* v0.77: um ficheiro recusado (grande demais, tempo esgotado) fica na fila e não impede os outros de seguir */
+      if(ft && ft.data) try{ await http('/rest/v1/g1_fotos?on_conflict=user_id,id', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:[{ id:ff[k], dados:ft.data }] }); }
+        catch(e){ if(!e.status || e.status === 401) throw e; recusada = e; continue; }
       var g2 = fila(); g2.f = g2.f.filter(function(x){ return x !== ff[k]; }); por(K_FILA, g2);
     }
     por(K_ULT, new Date().toISOString()); if(G.aposSincronizar) G.aposSincronizar();
     estado.txt = 'Sincronizado' + (mudou ? ' · ' + mudou + ' recebido(s)' : '') + (enviados ? ' · ' + enviados + ' enviado(s)' : '');
     if(juntos || nDif) G.toast('Juntei as alterações dos dois dispositivos' + (nDif ? ' · ' + nDif + ' por rever' : ''));
+    if(recusada){ estado.erro = 'Um ficheiro não seguiu para a nuvem: ' + recusada.message; G.err(recusada, 'nuvem.foto.enviar'); }
     if(mudou && motivo !== 'silencio'){ try{ G.render(); }catch(e){} }
     return true;
   }catch(e){
@@ -13833,6 +13799,7 @@ G.nuvemSincronizar = async function(motivo){
 };
 G.nuvemPendentes = function(){ var f = fila(); return Object.keys(f.c).length + Object.keys(f.x).length + (f.d ? 1 : 0) + f.f.length; };
 G.nuvemFotoAlterada = function(id){ if(!sessao()) return; var f = fila(); if(f.f.indexOf(id) < 0) f.f.push(id); por(K_FILA, f); agendar(); };
+G.fotoPorEnviar = function(id){ return fila().f.indexOf(id) >= 0; };
 G.nuvemLigada = function(){ return !!sessao(); };
 G.nuvemExpirada = function(){ return !!(sessao() || {}).caducada; };
 G.nuvemSessao = function(){ var s = sessao(); return s ? s.user : null; };
@@ -19655,6 +19622,192 @@ var apos0 = G.aposSincronizar;
 G.aposSincronizar = function(){ var r = apos0 && apos0.apply(this, arguments); G.carregarLogos().catch(function(e){ G.err(e, 'logos.trazer'); }); return r; };
 })();
 
+/* ============================================================
+   GLIESE ONE · APPS: VERSÕES, ATUALIZAÇÃO E PÁGINA APPS  (v0.77.0)
+   Cada app é um módulo: vem uma versão embutida no ficheiro do Gliese One e o
+   técnico pode instalar outra (HTML), que segue para os outros dispositivos dele.
+   · O HTML fica no armazém 'fotos' deste dispositivo e em g1_fotos, comprimido.
+     Só responde à sessão do próprio técnico: pode trazer assinatura, certificados
+     ou dados de clientes, por isso NUNCA vai para o repositório nem para o site.
+   · Em defs.appsInst[id] fica só o índice:
+       { L:[{ id, v, em, ficheiro, emb }], usa:'' | 'emb' | '<id>|<versão embutida>' }
+     emb = versão embutida quando foi instalada (ou confirmada) pela última vez.
+   · Que versão abre: a instalada só ganha à embutida se tiver número maior. Uma
+     igual ou mais antiga só corre por escolha expressa, e essa escolha cai quando
+     o Gliese One trouxer outra embutida. Se a embutida subir por baixo de uma
+     instalada ainda maior, a app avisa (pode trazer correções que falham na instalada).
+   ============================================================ */
+(function(){
+'use strict';
+var G = window.G1, E = G.E, I = G.icon;
+var PD = { id:'plantas', n:'Plant Designer', d:'Plantas, áreas e marcadores', c:'#0f3063' }, GUARDA = 2;
+var SEM = {}, ABERTAS = {}, AQUI = {};   /* versões embutidas · HTML já lido · instaladas que já estão neste dispositivo */
+G.APPS_TODAS = function(){ return G.APPS_MED.concat([PD]); };
+function app(id){ return G.APPS_TODAS().filter(function(a){ return a.id === id; })[0] || null; }
+function meta(html){ var m = /<meta\s+name="gliese-app"\s+content="([^"]*)"/i.exec(String(html).slice(0, 80000)), o = {}; if(m) m[1].split(';').forEach(function(p){ var i = p.indexOf('='); if(i > 0) o[p.slice(0, i).trim()] = p.slice(i + 1).trim(); }); return o; }
+function cmpV(a, b){ var x = String(a || '0').split(/\D+/).filter(Boolean).map(Number), y = String(b || '0').split(/\D+/).filter(Boolean).map(Number); for(var i = 0; i < Math.max(x.length, y.length); i++){ var d = (x[i] || 0) - (y[i] || 0); if(d) return d > 0 ? 1 : -1; } return 0; }
+
+/* ---------- embutida ---------- */
+function idSemente(id){ return id === 'plantas' ? 'g1-sem-plantas' : 'g1-sem-app-' + id; }
+function vEmb(id){
+  if(SEM[id] != null) return SEM[id];
+  var el = document.getElementById(idSemente(id)), v = '';
+  /* a Plant Designer não traz a versão no elemento: lê-se do início do próprio HTML */
+  if(el) v = el.getAttribute('data-v') || (el.getAttribute('data-gz') !== '1' ? meta(atob(el.textContent.slice(0, 20000).replace(/\s+/g, '').slice(0, 12000))).versao : '') || '?';
+  return SEM[id] = v;
+}
+async function htmlEmb(id){ var k = 'emb:' + id; if(!vEmb(id)) return ''; if(!ABERTAS[k]) ABERTAS[k] = await G.textoSemente(idSemente(id)); return ABERTAS[k]; }
+
+/* ---------- que versão se usa ---------- */
+function reg(id){ var r = (G.D.defs.appsInst || {})[id] || {}; return { L:(r.L || []).slice().sort(function(a, b){ return a.em < b.em ? 1 : -1; }), usa:r.usa || '' }; }
+function porReg(id, r){ G.D.defs.appsInst = Object.assign({}, G.D.defs.appsInst); G.D.defs.appsInst[id] = r; G.guardarDefs(); }
+/* → { v, it (instalada em uso, ou null), emb, tapada (instalada que a embutida ultrapassou), rever } */
+G.appEscolha = function(id){
+  var r = reg(id), emb = vEmb(id), u = r.usa.split('|'), it = r.L.filter(function(x){ return x.id === u[0]; })[0] || r.L[0] || null, o = { v:emb, it:null, emb:emb, tapada:null, rever:false };
+  if(!it || r.usa === 'emb' && emb) return o;
+  var expressa = u[0] === it.id && u[1] === emb;
+  if(!emb || expressa || cmpV(it.v, emb) > 0){ o.it = it; o.v = it.v; o.rever = !!emb && !expressa && cmpV(emb, it.emb) > 0; }
+  else o.tapada = it;
+  return o;
+};
+G.appMedVersao = function(id){ return G.appEscolha(id).v; };
+
+/* ---------- guardar e ler o HTML (comprimido) ---------- */
+async function comprimir(t){
+  if(!window.CompressionStream) return 'txt:' + t;
+  var b = await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+  return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res('gz:' + String(r.result).split(',')[1]); }; r.onerror = function(){ rej(r.error); }; r.readAsDataURL(b); });
+}
+async function descomprimir(d){
+  if(/^txt:/.test(d)) return d.slice(4); if(!/^gz:/.test(d)) return '';
+  var bin = atob(d.slice(3)), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+async function htmlInst(id, it){
+  if(ABERTAS[it.id]) return ABERTAS[it.id];
+  try{ var h = await descomprimir(await G.foto(it.id)), m = meta(h); if(m.id !== id) return ''; AQUI[it.id] = true; return ABERTAS[it.id] = h; }catch(e){ G.err(e, 'apps.ler'); return ''; }
+}
+G.appMedHtml = async function(id){
+  var x = G.appEscolha(id), h = x.it ? await htmlInst(id, x.it) : '', n = app(id).n;
+  if(h){ if(x.rever) G.toast(n + ': a embutida passou a v' + x.emb + '. Revê em Apps que versão queres'); return { html:h, versao:x.v }; }
+  h = await htmlEmb(id); if(!h) return null;
+  if(x.it) G.toast('A v' + x.v + ' ainda não chegou a este dispositivo: aberta a embutida v' + x.emb);
+  return { html:h, versao:x.emb };
+};
+
+/* ---------- instalar ---------- */
+/* o que a embutida faz e o ficheiro não: o número da versão, só por si, não garante as correções */
+async function faltas(id, html){
+  var emb = await htmlEmb(id), L = []; if(!emb) return L;
+  var a = meta(emb), b = meta(html); if(a.kit === '1' && b.kit !== '1') L.push('não tem o desenho nem o envio automático do Gliese One');
+  if(/CERT_ANEXOS/.test(emb) && !/CERT_ANEXOS/.test(html)) L.push('não anexa os certificados da tua conta pela data da medição');
+  if(/ASSIN_CONTA/.test(emb) && !/ASSIN_CONTA/.test(html)) L.push('não usa a assinatura das Definições');
+  var re = /\b(?:VACV|CGAS|CHUM|COPT)\d+\/\d\d\b/g, c = (emb.match(re) || []).filter(function(x, i, l){ return l.indexOf(x) === i && html.indexOf(x) < 0; });
+  if(c.length) L.push('não conhece ' + (c.length === 1 ? 'o certificado ' : 'os certificados ') + c.join(', '));
+  return L;
+}
+G.avaliarApp = async function(html, quer){
+  var m = meta(html), a = app(m.id), v = m.versao || '';
+  if(!m.id || !a) throw new Error('Este ficheiro não é uma app Gliese (falta a etiqueta gliese-app)');
+  if(quer && quer !== m.id) throw new Error('Este ficheiro é ' + a.n + ', não ' + app(quer).n);
+  if(String(m.link) !== '1') throw new Error(a.n + ' v' + (v || '?') + ' não tem Gliese Link: usa uma versão mais recente');
+  if(!/\d/.test(v)) throw new Error(a.n + ': o ficheiro não diz a versão');
+  var emb = vEmb(m.id), L = await faltas(m.id, html);
+  if(emb && cmpV(v, emb) < 0) L.unshift('é mais antiga do que a embutida (v' + emb + ')'); else if(emb && cmpV(v, emb) === 0) L.unshift('tem o mesmo número da embutida (v' + emb + ')');
+  return { id:m.id, n:a.n, versao:v, emb:emb, avisos:L };
+};
+async function deitarFora(id){ delete ABERTAS[id]; delete AQUI[id]; await G.esvaziarFoto(id); }
+/* instala e passa a usar. Ficam as duas últimas instaladas, para poder voltar atrás */
+G.instalarAppMed = async function(html, nome){
+  var x = await G.avaliarApp(html), r = reg(x.id), igual = null;
+  for(var i = 0; i < r.L.length && !igual; i++) if(r.L[i].v === x.versao && await htmlInst(x.id, r.L[i]) === html) igual = r.L[i];
+  var it = igual || { id:G.uid('app_' + x.id + '_') }; Object.assign(it, { v:x.versao, em:new Date().toISOString(), ficheiro:nome || '', emb:x.emb });
+  if(!igual){ await G.db.gravar('fotos', { id:it.id, data:await comprimir(html) }); ABERTAS[it.id] = html; AQUI[it.id] = true; G.enviarFoto(it.id); }
+  var L = [it].concat(r.L.filter(function(y){ return y.id !== it.id && y.v !== it.v; })), fora = r.L.filter(function(y){ return L.slice(0, GUARDA).indexOf(y) < 0 && y.id !== it.id; });
+  porReg(x.id, { L:L.slice(0, GUARDA), usa:it.id + '|' + x.emb });
+  for(var k = 0; k < fora.length; k++) await deitarFora(fora[k].id);
+  return x;
+};
+/* escolher entre a embutida e as instaladas (q = 'emb' ou o id da instalada) */
+G.usarApp = function(id, q){
+  var r = reg(id), it = r.L.filter(function(x){ return x.id === q; })[0]; if(q !== 'emb' && !it) return;
+  if(it) it = Object.assign({}, it, { emb:vEmb(id) });
+  porReg(id, { L:r.L.map(function(x){ return it && x.id === it.id ? it : x; }), usa:it ? it.id + '|' + vEmb(id) : 'emb' });
+};
+G.retirarApp = async function(id, q){
+  var r = reg(id); porReg(id, { L:r.L.filter(function(x){ return x.id !== q; }), usa:r.usa.split('|')[0] === q ? 'emb' : r.usa }); await deitarFora(q);
+};
+
+/* antes da v0.77 a app instalada ficava só neste dispositivo: passa para a conta */
+async function trazerAntigas(){
+  var T = G.APPS_TODAS();
+  for(var i = 0; i < T.length; i++){
+    var id = T[i].id, k = id === 'plantas' ? 'app_plantas' : 'appmed:' + id, x = await G.db.por('meta', k); if(!x || !x.html) continue;
+    if(cmpV(x.versao, vEmb(id)) > 0) try{ var u = G.D.defs.appsInst; if(!u || !u[id]) await G.instalarAppMed(x.html, x.ficheiro); }catch(e){ G.err(e, 'apps.antigas'); continue; }
+    await G.db.apagar('meta', k);
+  }
+}
+/* traz as instaladas em uso, para abrirem sem rede */
+async function trazer(){
+  var T = G.APPS_TODAS(), n = 0;
+  for(var i = 0; i < T.length; i++){ var it = G.appEscolha(T[i].id).it; if(!it || AQUI[it.id]) continue; var d = await G.foto(it.id); if(/^(gz|txt):/.test(d || '')){ AQUI[it.id] = true; n++; } }
+  if(n && G.est.tab === 'apps' && !document.querySelector('#veu.on')) G.render();
+}
+G.carregarApps = async function(){ await trazerAntigas(); await trazer(); };
+var apos0 = G.aposSincronizar;
+G.aposSincronizar = function(){ var r = apos0 && apos0.apply(this, arguments); trazer().catch(function(e){ G.err(e, 'apps.trazer'); }); if(G.est.tab === 'apps' && !document.querySelector('#veu.on')) G.render(); return r; };
+
+/* ---------- página Apps ---------- */
+function onde(it){
+  if(!AQUI[it.id]) return ['pe', 'Por receber neste dispositivo'];
+  if(!G.nuvemLigada()) return ['pe', 'Só neste dispositivo: entra na Nuvem'];
+  return G.fotoPorEnviar(it.id) ? ['pe', 'Por enviar para os outros dispositivos'] : ['ok', 'Na tua conta, para todos os dispositivos'];
+}
+function aviso(id, x){
+  if(x.rever) return '<div class="ap-av"><p>A embutida passou a v' + E(x.emb) + ' depois de instalares a v' + E(x.v) + '. Pode trazer correções que a instalada não tem.</p><div class="barra"><button class="btn sm p" data-a="appUsar" data-t="' + id + '" data-q="emb">Usar a embutida</button><button class="btn sm" data-a="appUsar" data-t="' + id + '" data-q="' + x.it.id + '">Manter a v' + E(x.v) + '</button></div></div>';
+  if(x.it && x.emb && cmpV(x.it.v, x.emb) <= 0) return '<div class="ap-av"><p>Escolheste uma versão ' + (cmpV(x.it.v, x.emb) ? 'mais antiga do que a embutida' : 'com o mesmo número da embutida') + '. Pode não ter as correções da v' + E(x.emb) + '.</p></div>';
+  if(x.tapada) return '<p class="mini ap-n">A v' + E(x.tapada.v) + ' instalada ficou para trás: usa-se a embutida, que é mais recente.</p>';
+  return '';
+}
+function icone(id){ return id === 'plantas' ? 'plantas' : G.icApp(id); }
+function cartao(a){
+  var x = G.appEscolha(a.id), o = x.it ? onde(x.it) : null, r = reg(a.id), inst = x.it || x.tapada || r.L[0];
+  return '<section class="emp ap" data-app="' + a.id + '"><div class="emp-cab"><span class="g-ini">' + I(icone(a.id)) + '</span><div class="tx"><b>' + E(a.n) + '</b><span class="emp-at">' + E(a.d) + '</span></div></div>' +
+    '<dl class="ap-d"><div class="' + (x.it ? '' : 'on') + '"><dt>Embutida</dt><dd>' + (x.emb ? 'v' + E(x.emb) : 'Não incluída') + '</dd></div><div class="' + (x.it ? 'on' : '') + '"><dt>Instalada</dt><dd>' + (inst ? 'v' + E(inst.v) : 'Nenhuma') + '</dd></div></dl>' +
+    '<div class="emp-p"><span class="pill">' + (x.v ? 'Em uso: v' + E(x.v) + (x.it ? ' instalada' : ' embutida') : 'Em falta') + '</span>' + (o ? '<span class="pill ' + o[0] + '">' + o[1] + '</span>' : '') + '</div>' + aviso(a.id, x) +
+    '<div class="barra ap-b"><button class="btn sm p" data-a="' + (a.id === 'plantas' ? 'barraFerr' : 'barraApp') + '" data-t="' + a.id + '"' + (x.v ? '' : ' disabled') + '>Abrir</button><button class="btn sm" data-a="appAtualizar" data-t="' + a.id + '">Atualizar</button>' + (r.L.length ? '<button class="btn sm" data-a="appVersoes" data-t="' + a.id + '">Versões</button>' : '') + '</div></section>';
+}
+G.V.apps = function(){
+  var n = G.appsPorRever();
+  return '<div class="hj-topo"><div><h1 class="t">Apps</h1><p class="sub">' + (n ? n + (n === 1 ? ' app com versão por rever' : ' apps com versão por rever') : 'Cada app atualiza-se sozinha, sem mexer nas outras') + '</p></div><button class="btn p" data-a="appAtualizar">' + I('imp') + 'Atualizar uma app</button></div>' +
+    '<div class="emps">' + G.APPS_TODAS().map(cartao).join('') + '</div><p class="mini" style="margin-top:16px">A versão instalada fica só na tua conta. Nunca vai para o site.</p>';
+};
+G.appsPorRever = function(){ return G.APPS_TODAS().filter(function(a){ return G.appEscolha(a.id).rever; }).length; };
+
+G.A.appAtualizar = async function(el){
+  var quer = el && el.getAttribute('data-t') || '', f = await G.escolherFicheiro('.html,text/html'); if(!f) return;
+  await G.receberApp(await G.lerTexto(f), f.name, quer);
+};
+G.receberApp = async function(html, nome, quer){
+  var x; try{ x = await G.avaliarApp(html, quer); }catch(e){ G.toast(e.message); return; }
+  async function sim(){ var g = await G.instalarAppMed(html, nome); G.toast(g.n + ' v' + g.versao + ' instalada' + (G.nuvemLigada() ? ': segue para os outros dispositivos' : ' só neste dispositivo')); G.render(); }
+  if(!x.avisos.length) return sim();
+  G.folha({ titulo:'Instalar ' + x.n + ' v' + x.versao + '?', corpo:'<p style="margin:0 0 8px">Esta versão:</p><ul class="ap-l">' + x.avisos.map(function(t){ return '<li>' + E(t) + '</li>'; }).join('') + '</ul><p class="mini">Se a instalares, passa a abrir em vez da embutida v' + E(x.emb) + ' em todos os teus dispositivos. Podes voltar atrás em «Versões».</p>',
+    rodape:'<button class="btn" id="ap-sim">Instalar mesmo assim</button><button class="btn p" data-a="fecharFolha">Manter a v' + E(G.appMedVersao(x.id)) + '</button>',
+    aoAbrir:function(f){ f.querySelector('#ap-sim').onclick = function(){ G.fecharFolha(); sim().catch(function(e){ G.err(e, 'apps.instalar'); G.toast('Erro: ' + e.message); }); }; } });
+};
+G.A.appVersoes = function(el){
+  var id = el.getAttribute('data-t'), a = app(id), x = G.appEscolha(id), r = reg(id);
+  function lin(q, v, s, on){ return '<div class="row"><div class="tx"><b>v' + E(v) + '</b><span>' + s + '</span></div>' + (on ? '<span class="pill ok">Em uso</span>' : '<button class="btn sm" data-a="appUsar" data-t="' + id + '" data-q="' + q + '">Usar esta</button>') + (q === 'emb' ? '' : '<button class="btn sm" data-a="appRetirar" data-t="' + id + '" data-q="' + q + '">Retirar</button>') + '</div>'; }
+  G.folha({ titulo:'Versões: ' + a.n, corpo:'<div class="lista">' + (x.emb ? lin('emb', x.emb, 'Embutida no Gliese One ' + E(G.VERSAO), !x.it) : '') +
+    r.L.map(function(i){ return lin(i.id, i.v, 'Instalada a ' + G.dataPT(i.em.slice(0, 10)) + (i.ficheiro ? ' · ' + E(i.ficheiro) : ''), !!x.it && x.it.id === i.id); }).join('') + '</div><p class="mini">Ficam guardadas as duas últimas instaladas. A escolha vale para todos os teus dispositivos.</p>' });
+};
+G.A.appUsar = function(el){ var id = el.getAttribute('data-t'); G.usarApp(id, el.getAttribute('data-q')); G.fecharFolha(); G.render(); G.toast(app(id).n + ': em uso a v' + G.appMedVersao(id)); };
+G.A.appRetirar = function(el){ var id = el.getAttribute('data-t'), q = el.getAttribute('data-q'); G.confirmar('Retirar esta versão de ' + app(id).n + ' de todos os teus dispositivos?', function(){ G.retirarApp(id, q).then(function(){ G.render(); }, function(e){ G.err(e, 'apps.retirar'); G.toast('Erro: ' + e.message); }); }, 'Retirar'); };
+/* cartão em Definições › Dados */
+G.cartaoAppsMed = function(){ return '<div class="card"><h3 style="margin-top:0">Apps</h3><p class="mini">Versões, atualização e voltar à versão anterior.</p><div class="barra"><button class="btn" data-a="tab" data-tab="apps">' + I('app') + 'Abrir a página Apps</button></div></div>'; };
+})();
+
 /* Gliese One · guia.js (v0.8, v0.48)
    Ajuda de cada ecrã: botão «?» no título que abre passos curtos numa folha. */
 (function(){
@@ -19690,6 +19843,11 @@ var GUIAS = {
     'Instruções, notas técnicas, folhetos, documentos oficiais e modelos da Gliese.',
     'Pesquisa por nome ou código, filtra pela categoria e marca ★ os que usas mais.',
     'Para acrescentar documentos, arrasta-os para aqui. O mesmo código substitui a versão anterior.']],
+  apps:['Apps', [
+    'Cada app vem <b>embutida</b> no Gliese One. Podes instalar outra versão (o ficheiro HTML da app) em «Atualizar»: segue pela Nuvem para os teus outros dispositivos.',
+    'A instalada só se usa se for mais recente do que a embutida, ou se a escolheres em <b>Versões</b>. Aí também voltas à anterior ou à embutida.',
+    'Antes de instalar, a app diz o que falta no ficheiro em relação à embutida (certificados, assinatura, envio).',
+    'As versões instaladas ficam só na tua conta, nunca no site.']],
   defs:['Definições', [
     'Os teus dados, os da Gliese e o sonómetro já estão preenchidos.',
     'Falta a tua <b>assinatura</b> em «Técnico»? Carrega uma imagem ou desenha com o dedo. Entra em todos os relatórios.',
@@ -19744,6 +19902,7 @@ async function iniciar(){
   if(h[0] && G.V[h[0]]){ G.est.tab = h[0]; if(h[0] === 'clientes' && h[1] && G.cli(h[1])){ G.est.cli = h[1]; G.est.sub = h[2] || 'resumo'; } }
   G.render();
   G.carregarLogos().catch(function(e){ G.err(e, 'logos'); });   /* v0.76 */
+  G.carregarApps().catch(function(e){ G.err(e, 'apps'); });   /* v0.77 */
   if(G.nuvemIniciar) try{ G.nuvemIniciar(); }catch(e){ G.err(e, 'nuvem.iniciar'); }
   if(G.semIDB) setTimeout(function(){ G.toast(G.semLS ? 'Este browser não grava dados: exporta sempre uma cópia JSON' : 'A gravar no armazenamento simples do browser (as fotos não ficam): exporta cópias JSON'); }, 600);
   /* v0.58: na versão web, abrir sem rede (sw.js publicado ao lado do index.html) */

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- Gliese One v0.78.0 · página onde o trabalhador responde à consulta. Não carrega o Gliese One, não usa cookies nem serviços de terceiros além da base de recolha. -->
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-w+5qQK39qrbdCm1ic4bguhpmC5q7PcNf4o2JKolnV2A=';style-src 'unsafe-inline';img-src data:;connect-src https://bribzccttniiuyxysmpl.supabase.co;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="format-detection" content="telephone=no">
+<title>Consulta aos trabalhadores</title>
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.5 Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom))}
+.logo svg{height:44px;width:auto;display:block}
+h1{font-size:27px;line-height:1.15;letter-spacing:-.025em;color:#0d1f2d;margin:22px 0 4px}
+.sub{color:#5f5f66;margin:0 0 4px}.emp{font-weight:600;margin:0 0 16px}
+.cx{background:#fff;border-radius:18px;padding:18px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cx p{margin:0 0 10px}.cx p:last-child{margin:0}.mat{white-space:pre-wrap;overflow-wrap:anywhere}
+.nt{font-size:15px;color:#3a3a40}summary{cursor:pointer;font-weight:600;color:#0f3063;padding:6px 0}
+fieldset{border:0;margin:0 0 12px;padding:18px;min-width:0;background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+legend{float:left;width:100%;padding:0;margin:0 0 12px;font-weight:600;line-height:1.35}legend+*{clear:both}legend small{display:block;font-weight:400;color:#5f5f66;font-size:14px;margin-top:3px}
+label.o{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 14px;border:1.5px solid #d9d9e0;border-radius:13px;margin:0 0 8px;cursor:pointer}
+label.o:last-child{margin:0}label.o:has(input:checked){border-color:#0f3063;background:#eef3fa;font-weight:600}
+label.o input{width:20px;height:20px;margin:0;flex:none;accent-color:#0f3063}label.o:focus-within{outline:3px solid rgba(15,48,99,.3);outline-offset:1px}
+textarea,input.tx{width:100%;font:inherit;border:1.5px solid #d9d9e0;border-radius:13px;padding:12px 14px;background:#fff;color:inherit}textarea{min-height:110px;resize:vertical}
+textarea:focus,input.tx:focus{outline:3px solid rgba(15,48,99,.3);border-color:#0f3063}
+button{font:inherit;font-weight:600;border:0;border-radius:99px;padding:15px 26px;width:100%;background:#0f3063;color:#fff;cursor:pointer}button[disabled]{opacity:.5}button.s{background:#e6e6eb;color:#1d1d1f}button:focus-visible{outline:3px solid #d42e12;outline-offset:3px}
+.av{color:#b3230b;font-weight:600;margin:12px 0}.prog{position:sticky;top:0;z-index:2;height:5px;background:#e3e3e8}.prog i{display:block;height:100%;width:0;background:#d42e12;transition:width .2s}
+.f{text-align:center;padding-top:36px}.f .logo svg{margin:0 auto}.r{font-size:14px;color:#5f5f66;margin-top:18px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog" role="progressbar" aria-label="Perguntas respondidas" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+<main id="m" aria-live="polite"><div class="f"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="118 168 604 262" role="img" aria-label="Gliese Work Solutions" style="width:auto;display:block" xmlns:c2pa="http://c2pa.org/manifest"><path transform="matrix(1,0,0,-1,172.6973,396.61094)" d="M0 0H3.06L6.174-13.175 9.697 0H12.789L16.173-13.175 19.416 0H22.486L17.735-17.224H14.675L11.217-4.054 7.65-17.224H4.535ZM61.47-8.611C61.47-13.532 58.378-17.644 53.217-17.644 48.045-17.644 44.963-13.532 44.963-8.611 44.963-3.69 48.045 .415 53.217 .415 58.378 .415 61.47-3.69 61.47-8.611M47.98-8.611C47.98-11.92 49.532-15.173 53.217-15.173 56.913-15.173 58.442-11.92 58.442-8.611 58.442-5.31 56.913-2.05 53.217-2.05 49.532-2.05 47.98-5.31 47.98-8.611M85.639 0H93.859C97.631 0 99.57-1.737 99.57-4.655 99.57-7.963 97.265-8.803 96.715-9.002 97.749-9.188 99.269-9.967 99.269-12.687 99.269-14.691 99.57-16.534 100.217-17.224H96.974C96.521-16.478 96.521-15.542 96.521-14.691 96.521-11.534 95.875-10.128 93.095-10.128H88.666V-17.224H85.639ZM88.666-7.839H93.602C95.509-7.839 96.543-6.898 96.543-5.091 96.543-2.896 95.12-2.465 93.558-2.465H88.666ZM124.051 0H127.057V-7.839L134.729 0H138.446L131.572-6.877 138.932-17.224H135.17L129.524-9.002 127.057-11.433V-17.224H124.051ZM192.104-11.483C192.104-14.136 194.045-15.173 196.469-15.173 199.119-15.173 200.111-13.875 200.111-12.568 200.111-11.243 199.389-10.716 198.688-10.44 197.481-9.983 195.919-9.676 193.538-9.021 190.607-8.221 189.724-6.438 189.724-4.655 189.724-1.204 192.924 .415 196.027 .415 199.626 .415 202.643-1.495 202.643-5.091H199.626C199.485-2.866 197.988-2.05 195.919-2.05 194.519-2.05 192.752-2.554 192.752-4.288 192.752-5.501 193.57-6.171 194.799-6.514L199.766-7.839C202.051-8.518 203.128-10.44 203.128-12.24 203.128-16.098 199.69-17.644 196.275-17.644 192.342-17.644 189.152-15.755 189.088-11.483ZM242.769-8.611C242.769-13.532 239.665-17.644 234.515-17.644 229.343-17.644 226.262-13.532 226.262-8.611 226.262-3.69 229.343 .415 234.515 .415 239.665 .415 242.769-3.69 242.769-8.611M229.268-8.611C229.268-11.92 230.819-15.173 234.515-15.173 238.211-15.173 239.751-11.92 239.751-8.611 239.751-5.31 238.211-2.05 234.515-2.05 230.819-2.05 229.268-5.31 229.268-8.611M266.937 0H269.943V-14.618H278.703V-17.224H266.937ZM302.009 0H305.025V-10.039C305.025-12.351 305.166-15.033 309.077-15.033 312.988-15.033 313.14-12.351 313.14-10.039V0H316.146V-11.024C316.146-15.448 313.322-17.644 309.077-17.644 304.821-17.644 302.009-15.448 302.009-11.024ZM339.397 0H353.351V-2.604H347.867V-17.224H344.86V-2.604H339.397ZM376.775 0H379.793V-17.224H376.775ZM420.489-8.611C420.489-13.532 417.408-17.644 412.236-17.644 407.074-17.644 403.982-13.532 403.982-8.611 403.982-3.69 407.074 .415 412.236 .415 417.408 .415 420.489-3.69 420.489-8.611M406.999-8.611C406.999-11.92 408.54-15.173 412.236-15.173 415.932-15.173 417.473-11.92 417.473-8.611 417.473-5.31 415.932-2.05 412.236-2.05 408.54-2.05 406.999-5.31 406.999-8.611M444.528 0H447.717L455.583-12.687 455.637 0H458.503V-17.224H455.324L447.48-4.558 447.405-17.224H444.528ZM485.473-11.483C485.473-14.136 487.423-15.173 489.837-15.173 492.498-15.173 493.479-13.875 493.479-12.568 493.479-11.243 492.757-10.716 492.057-10.44 490.85-9.983 489.287-9.676 486.917-9.021 483.975-8.221 483.113-6.438 483.113-4.655 483.113-1.204 486.291 .415 489.405 .415 493.004 .415 496.011-1.495 496.011-5.091H493.004C492.864-2.866 491.355-2.05 489.287-2.05 487.887-2.05 486.119-2.554 486.119-4.288 486.119-5.501 486.938-6.171 488.178-6.514L493.145-7.839C495.418-8.518 496.495-10.44 496.495-12.24 496.495-16.098 493.068-17.644 489.643-17.644 485.721-17.644 482.542-15.755 482.456-11.483ZM14.675 60.642H48.584C48.498 53.339 47.28 48.609 44.974 46.573 42.765 44.73 37.614 43.779 29.674 43.779H5.84C-1.4 43.779-6.573 44.602-9.536 46.21-12.435 47.782-14.234 50.458-15.031 54.371-15.56 56.981-15.817 62.32-15.817 70.255-15.817 81.424-14.74 88.718-12.629 91.931-9.816 96.185-3.136 98.453 7.229 98.679L17.638 98.789 31.149 98.679C35.826 98.679 39.748 97.892 42.83 96.354 46.859 94.277 48.81 91.244 48.81 87.099L64.369 86.304C64.455 97.071 60.684 104.053 53.163 107.848 47.959 110.496 39.823 111.84 28.984 111.84H6.766C-4.396 111.84-12.747 110.412-18.069 107.611-23.468 104.779-27.132 99.988-28.953 93.37-30.332 88.208-31.032 79.777-31.032 68.311-31.032 53.156-28.845 43.246-24.319 38.013-19.449 32.28-9.461 29.368 5.387 29.368H30.008C43.627 29.368 52.958 32.001 57.742 37.183 62.278 42.118 64.477 51.325 64.477 65.331V74.14H14.675ZM101.068 46.589C97.631 49.326 95.875 55.898 95.875 66.129L95.993 111.258H80.778L80.542 69.113C80.391 52.631 82.826 42.118 87.987 36.983 93.159 31.866 103.762 29.368 120.408 29.368H156.139V43.208H120.969C110.593 43.208 103.901 44.351 101.068 46.589M168.529 111.258H183.744V29.368004H168.529ZM400.523 74.274C395.082 77.156 387.022 78.611 376.561 78.611 374.179 78.611 370.699 78.477 365.914 78.21 361.281 77.94 357.726 77.806 355.366 77.806 340.766 77.806 333.353 81.2 333.353 87.899 333.353 94.383 337.178 97.531 345.055 97.531H381.15C390.783 97.531 395.471 94.345 395.471 87.783L411.481 86.993C411.481 103.357 401.698 111.258 382.39 111.258H344.139C335.368 111.258 328.741 109.669 324.409 106.528 319.335 102.792 316.771 96.599 316.771 88.125 316.771 78.762 320.499 72.125 327.857 68.402 333.063 65.843 340.885 64.54 351.109 64.54 353.717 64.54 357.618 64.634 362.726 64.825 367.951 65.019 371.723 65.116 374.266 65.116 380.568 65.116 385.363 64.551 388.563 63.435 393.66 61.706 396.16 58.544 396.16 53.76 396.16 49.518 394.748 46.673 391.871 45.067 389.63 43.831 386.139 43.208 381.484 43.208H346.778C337.285 43.208 332.674 46.4 332.674 52.96L317.223 53.749C317.191 45.749 319.141 40.101 323.041 36.181 327.535 31.658 334.71 29.368 344.354 29.368H384.576C393.725 29.368 400.48 31.047 404.65 34.362 409.424 38.163 411.837 44.688 411.837 53.76 411.837 63.419 408.023 70.325 400.523 74.274M527.538 77.488C527.387 84.989 527.236 89.321 527.074 90.737 526.277 97.771 522.786 103.031 516.698 106.348 510.342 109.835 500.461 111.598 487.336 111.598H469.58C457.76 111.598 449.064 110.46 443.72 108.223 438.02 105.844 434.131 101.437 432.169 95.128 430.467 89.882 429.605 81.087 429.605 68.995 429.605 57.729 430.585 49.394 432.514 44.197 434.734 38.427 438.785 34.419 444.561 32.28 449.743 30.354 458.062 29.368 469.343 29.368H487.11C502.174 29.368 512.001 30.595 517.119 33.112 524.025 36.367 527.538 43.359 527.538 53.872L512.884 54.667C512.959 48.79 510.783 45.677 506.235 44.321 503.348 43.433 496.84 42.985 486.873 42.985H470.032C459.182 42.985 452.199 44.046 449.301 46.147 445.746 48.739 443.925 55.077 443.903 64.997H527.538ZM443.914 78.267C444.098 86.875 446.015 92.44 449.614 94.786 452.685 96.764 459.667 97.761 470.377 97.761H486.766C495.741 97.761 501.84 97.378 504.899 96.629 509.426 95.56 511.925 93.254 512.572 89.553 512.658 89.148 512.819 86.843 512.991 78.267ZM291.363 106.348C285.006 109.835 275.126 111.598 261.991 111.598H244.233C232.425 111.598 223.719 110.46 218.385 108.223 212.686 105.844 208.795 101.437 206.834 95.128 205.121 89.887 204.27 81.092 204.27 68.995 204.27 57.729 205.25 49.388 207.189 44.197 209.398 38.427 213.45 34.419 219.225 32.28 224.396 30.354 232.727 29.368 244.019 29.368H261.775C276.85 29.368 286.665 30.595 291.772 33.112 298.689 36.367 302.191 43.359 302.191 53.872L287.549 54.667C287.625 48.79 285.459 45.677 280.9 44.321 278.014 43.433 271.494 42.985 261.539 42.985H244.697C233.836 42.985 226.876 44.046 223.967 46.147 220.399 48.739 218.59 55.083 218.568 64.997H302.191V77.488C302.041 84.989 301.891 89.321 301.729 90.737 300.953 97.771 297.462 103.031 291.363 106.348M218.579 78.267C218.762 86.875 220.67 92.44 224.279 94.786 227.35 96.764 234.332 97.761 245.042 97.761H261.42C270.406 97.761 276.505 97.378 279.564 96.629 284.079 95.56 286.59 93.254 287.236 89.553 287.333 89.148 287.463 86.832 287.646 78.267Z" fill="#0f3063" fill-rule="evenodd"/><path transform="matrix(1,0,0,-1,664.4082,224.62223)" d="M0 0C0 24.041-19.567 43.602-43.605 43.602-60.048 43.602-74.39 34.447-81.813 20.967-52.397 13.924-25.04 4.9-.452-5.945-.183-3.992 0-2.021 0 0M-243.458 29.797C-360.484 29.797-464.053 3.151-526.428-37.488-450.357-7.356-351.52 10.861-243.458 10.861-135.396 10.861-36.569-7.356 39.501-37.488-22.875 3.151-126.443 29.797-243.458 29.797" fill="#d42e12" fill-rule="evenodd"/></svg></div><p>A abrir o questionário…</p></div></main>
+<noscript>Este questionário precisa de JavaScript. Peça o formulário em papel.</noscript>
+<script>/* ============================================================
+   CONSULTA AOS TRABALHADORES · cifra (WebCrypto do browser, sem bibliotecas)
+   Link: …/consulta/#<código 24>.<chave 22>. O que vem depois de # nunca é enviado ao servidor pelo browser.
+   · Questionário: AES-GCM com a chave do link. O servidor guarda-o sem o conseguir ler.
+   · Resposta: chave ECDH P-256 de uso único + chave pública da consulta → HKDF-SHA-256 → AES-GCM.
+     Só abre com a chave privada, que está na ficha do cliente. Nem quem respondeu a volta a abrir.
+   · O tamanho é arredondado a 1 KB para não denunciar quem escreveu mais ou menos.
+   ============================================================ */
+var CSTX = (function(){
+'use strict';
+var S = (typeof crypto !== 'undefined' && crypto.subtle) || null, INFO = new TextEncoder().encode('gliese-one-consulta-v1');
+function b64(b){ b = new Uint8Array(b); var s = ''; for(var i = 0; i < b.length; i += 4096) s += String.fromCharCode.apply(null, b.subarray(i, i + 4096)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function de(s){ s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while(s.length % 4) s += '='; var t = atob(s), u = new Uint8Array(t.length); for(var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+function rnd(n){ return crypto.getRandomValues(new Uint8Array(n)); }
+function junta(){ var l = [].map.call(arguments, function(x){ return new Uint8Array(x); }), o = new Uint8Array(l.reduce(function(s, x){ return s + x.length; }, 0)), p = 0; l.forEach(function(x){ o.set(x, p); p += x.length; }); return o; }
+function texto(o, bloco){ var t = new TextEncoder().encode(JSON.stringify(o)); if(!bloco) return t; var u = new Uint8Array(Math.ceil((t.length + 1) / bloco) * bloco).fill(32); u.set(t); return u; }
+function objeto(b){ return JSON.parse(new TextDecoder().decode(b)); }
+function aes(k){ return S.importKey('raw', k, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+var EC = { name:'ECDH', namedCurve:'P-256' };
+async function derivar(priv, pub, sal){
+  var z = await S.deriveBits({ name:'ECDH', public:pub }, priv, 256), h = await S.importKey('raw', z, 'HKDF', false, ['deriveKey']);
+  return S.deriveKey({ name:'HKDF', hash:'SHA-256', salt:sal, info:INFO }, h, { name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']);
+}
+return {
+  b64:b64, de:de, ha:!!S,
+  uuid:function(){ var b = rnd(16); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; var h = [].map.call(b, function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); },
+  /* chaves de uma consulta nova */
+  chaves:async function(){ var k = await S.generateKey(EC, true, ['deriveBits']), j = await S.exportKey('jwk', k.privateKey); return { token:b64(rnd(18)), chave:b64(rnd(16)), pub:b64(await S.exportKey('raw', k.publicKey)), priv:{ x:j.x, y:j.y, d:j.d } }; },
+  hashHex:async function(t){ return [].map.call(new Uint8Array(await S.digest('SHA-256', new TextEncoder().encode(t))), function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); },
+  fecharDef:async function(def, chave){ var iv = rnd(12); return b64(junta(iv, await S.encrypt({ name:'AES-GCM', iv:iv }, await aes(de(chave)), texto(def)))); },
+  abrirDef:async function(txt, chave){ var b = de(txt); return objeto(await S.decrypt({ name:'AES-GCM', iv:b.subarray(0, 12) }, await aes(de(chave)), b.subarray(12))); },
+  fecharResp:async function(resp, pub){
+    var k = await S.generateKey(EC, true, ['deriveBits']), e = await S.exportKey('raw', k.publicKey), iv = rnd(12);
+    var a = await derivar(k.privateKey, await S.importKey('raw', de(pub), EC, false, []), new Uint8Array(e));
+    return b64(junta(e, iv, await S.encrypt({ name:'AES-GCM', iv:iv }, a, texto(resp, 1024))));
+  },
+  abrirResp:async function(txt, priv){
+    var b = de(txt), e = b.slice(0, 65), pk = await S.importKey('jwk', { kty:'EC', crv:'P-256', x:priv.x, y:priv.y, d:priv.d, ext:true }, EC, false, ['deriveBits']);
+    return objeto(await S.decrypt({ name:'AES-GCM', iv:b.subarray(65, 77) }, await derivar(pk, await S.importKey('raw', e, EC, false, []), e), b.subarray(77)));
+  }
+};
+})();
+(function(){
+'use strict';
+var URL_ = 'https://bribzccttniiuyxysmpl.supabase.co', CH = 'sb_publishable_C-gCk45VNe1gjYKKmYGBhA_VZmE4WrB', M = document.getElementById('m'), P = document.getElementById('prog'), LOGO = M.querySelector('.logo').innerHTML;
+var D = null, TOK = '', ID = '', UMA = false;
+/* tudo o que vem de fora entra por textContent, nunca como HTML */
+function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; [].slice.call(arguments, 3).forEach(function(f){ if(f) e.appendChild(f); }); return e; }
+function logo(){ var d = el('div', 'logo'); d.innerHTML = LOGO; return d; }
+function fim(tit, tx, bt, fn){ P.hidden = true; M.textContent = ''; var f = el('div', 'f', null, logo(), el('h1', '', tit), el('p', '', tx)); if(bt){ var b = el('button', 's', bt); b.type = 'button'; b.onclick = fn; f.appendChild(b); } M.appendChild(f); window.scrollTo(0, 0); }
+async function rpc(n, o){ var r = await fetch(URL_ + '/rest/v1/rpc/' + n, { method:'POST', headers:{ apikey:CH, 'Content-Type':'application/json' }, body:JSON.stringify(o), cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer' }); if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+function marca(v){ var k = 'consulta_' + ID; try{ if(v) localStorage.setItem(k, '1'); return localStorage.getItem(k); }catch(e){ return null; } }
+function dataPT(d){ var p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+var SEM = 'Peça o link certo ou o formulário em papel a quem lhe enviou a consulta.';
+async function abrir(){
+  var h = /^#([A-Za-z0-9_-]{24})\.([A-Za-z0-9_-]{22})$/.exec(location.hash);
+  if(!h) return fim('Link incompleto', 'Falta parte do endereço. ' + SEM);
+  if(!CSTX.ha) return fim('Este browser não serve', 'Abra o link no Safari, no Chrome ou no Edge atualizados, ou peça o formulário em papel.');
+  TOK = h[1]; var r;
+  try{ r = await rpc('g1_consulta_abrir', { codigo_link:TOK }); }catch(e){ return fim('Sem ligação', 'Não foi possível abrir o questionário. Verifique a internet e tente outra vez.', 'Tentar outra vez', function(){ location.reload(); }); }
+  if(!r) return fim('Consulta não encontrada', SEM);
+  if(r.estado !== 'aberta') return fim('Consulta encerrada', 'O prazo para responder terminou. Se ainda quiser dar a sua opinião, fale com quem lhe enviou a consulta.');
+  try{ D = await CSTX.abrirDef(r.def, h[2]); }catch(e){ return fim('Link incompleto', 'O endereço não está completo. ' + SEM); }
+  ID = (await CSTX.hashHex(TOK)).slice(0, 12);
+  if(marca()) return fim('Já foi enviada uma resposta', 'Neste aparelho já se respondeu a esta consulta. Cada trabalhador responde uma vez.', 'Outra pessoa vai responder', ver);
+  ver();
+}
+function opcao(q, i, tipo, txt){ var n = el('input'); n.type = tipo; n.name = q; n.value = i; return el('label', 'o', null, n, el('span', '', txt)); }
+function campo(q){
+  var f = el('fieldset'); f.id = 'q-' + q.id; f.appendChild(el('legend', '', null, q.n ? el('span', 'nu', '') : null, el('span', '', q.t), q.tp === 'multi' ? el('small', '', 'Pode escolher mais do que uma') : null));
+  var d = el('div');
+  if(q.tp === 'texto'){ var t = el('textarea'); t.name = q.id; t.maxLength = 1000; t.setAttribute('aria-label', q.t); d.appendChild(t); d.appendChild(el('p', 'r', 'Não escreva nomes, dados de saúde nem nada que identifique alguém.')); d.lastChild.style.margin = '8px 0 0'; }
+  else { q.ops.forEach(function(o, i){ d.appendChild(opcao(q.id, i, q.tp === 'multi' ? 'checkbox' : 'radio', o)); });
+    if(q.outra){ var x = el('input', 'tx'); x.name = q.id + '~o'; x.maxLength = 120; x.placeholder = 'Outra (escreva qual)'; x.setAttribute('aria-label', 'Outra: escreva qual'); d.appendChild(x); } }
+  f.appendChild(d); return f;
+}
+function ver(){
+  UMA = false; ID_RESP = CSTX.uuid(); M.textContent = ''; document.title = D.tit;
+  M.appendChild(logo()); M.appendChild(el('h1', '', D.tit)); M.appendChild(el('p', 'sub', D.sub)); M.appendChild(el('p', 'emp', D.emp));
+  var a = el('div', 'cx nt', null, el('p', '', 'A sua opinião conta. São ' + (D.q.some(function(q){ return q.cond; }) ? 'até ' : '') + D.q.length + ' perguntas e pode deixar em branco as que não quiser responder.' + (D.fim ? ' Responda até ' + dataPT(D.fim) + '.' : '')),
+    el('p', '', 'O questionário não pede o nome nem o e-mail. Os resultados só são apresentados em conjunto.'));
+  var s = el('details', '', null, el('summary', '', 'Como são tratadas as respostas')); (D.info || []).forEach(function(t){ s.appendChild(el('p', '', t)); }); a.appendChild(s); M.appendChild(a);
+  if(D.mat) M.appendChild(el('div', 'cx', null, el('p', '', 'O que está em consulta'), el('p', 'mat', D.mat))), M.lastChild.firstChild.style.fontWeight = '600';
+  var f = el('form'); f.noValidate = true;
+  if((D.secs || []).length) f.appendChild(campo({ id:'~s', t:'Em que área trabalha?', tp:'unica', ops:D.secs.concat('Prefiro não dizer') }));
+  D.q.forEach(function(q, i){ f.appendChild(campo(Object.assign({}, q, { n:i + 1 }))); });
+  var av = el('p', 'av'), b = el('button', '', 'Enviar resposta'); av.setAttribute('role', 'alert'); b.type = 'submit'; f.appendChild(av); f.appendChild(b); f.appendChild(el('p', 'r', 'Depois de enviada, a resposta não se pode consultar nem alterar.'));
+  f.onchange = f.oninput = function(){ mostrar(f); }; f.onsubmit = function(e){ e.preventDefault(); enviar(f, b, av); }; M.appendChild(f); mostrar(f); window.scrollTo(0, 0);
+}
+var ID_RESP = '';
+function ler(f){
+  var r = {}, s = f.querySelector('input[name="~s"]:checked');
+  D.q.forEach(function(q){ if(f.querySelector('#q-' + q.id).hidden) return;
+    if(q.tp === 'texto'){ var t = f.elements[q.id].value.trim(); if(t) r[q.id] = t; return; }
+    var m = [].map.call(f.querySelectorAll('input[name="' + q.id + '"]:checked'), function(x){ return +x.value; });
+    if(q.tp === 'unica'){ if(m.length) r[q.id] = m[0]; return; }
+    if(q.outra){ var o = f.elements[q.id + '~o'].value.trim(); if(o) m.push(o); } if(m.length) r[q.id] = m; });
+  var i = s ? +s.value : -1; return { v:1, s:i < (D.secs || []).length ? i : -1, r:r };
+}
+function mostrar(f){
+  D.q.forEach(function(q){ if(!q.cond) return; var c = f.querySelector('input[name="' + q.cond.q + '"]:checked'); f.querySelector('#q-' + q.id).hidden = !(c && q.cond.v.indexOf(+c.value) >= 0); });
+  /* só se numeram as que estão à vista */
+  [].forEach.call(f.querySelectorAll('fieldset:not([hidden]) .nu'), function(x, i){ x.textContent = i + 1 + '. '; });
+  var v = D.q.filter(function(q){ return q.tp !== 'texto' && !f.querySelector('#q-' + q.id).hidden; }), r = ler(f).r, p = v.length ? Math.round(v.filter(function(q){ return r[q.id] != null; }).length * 100 / v.length) : 0;
+  P.hidden = false; P.firstChild.style.width = p + '%'; P.setAttribute('aria-valuenow', p);
+}
+async function enviar(f, b, av){
+  var o = ler(f), r; av.textContent = '';
+  if(!Object.keys(o.r).length){ av.textContent = 'Responda a pelo menos uma pergunta.'; return; }
+  if(UMA) return; UMA = true; b.disabled = true; b.textContent = 'A enviar…';
+  try{ r = await rpc('g1_consulta_responder', { codigo_link:TOK, resposta:ID_RESP, dados_cifrados:await CSTX.fecharResp(o, D.pub) }); }catch(e){ r = 'rede'; }
+  if(r === 'ok'){ marca(1); return fim('Resposta enviada', 'Obrigado. Pode fechar esta página.'); }
+  if(r === 'fechada') return fim('Consulta encerrada', 'O prazo terminou antes de a resposta chegar.');
+  if(r === 'cheia') return fim('Não foi possível receber', 'Esta consulta já atingiu o número máximo de respostas. Fale com quem lhe enviou o link ou use o formulário em papel.');
+  UMA = false; b.disabled = false; b.textContent = 'Enviar resposta'; av.textContent = 'A resposta não seguiu. Verifique a internet e toque outra vez em «Enviar». O que escreveu continua aqui.';
+}
+window.addEventListener('hashchange', function(){ location.reload(); });
+abrir();
+})();
+</script>
+</body>
+</html>

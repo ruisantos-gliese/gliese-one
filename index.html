@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.73.0;nome=Gliese One">
-<title>Gliese One v0.73.0</title>
+<meta name="gliese-app" content="id=one;versao=0.74.0;nome=Gliese One">
+<title>Gliese One v0.74.0</title>
 <!--
-  Gliese One v0.73.0 · 29/12/2026
+  Gliese One v0.74.0 · 29/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1168,6 +1168,143 @@ body.modo-visita #main{margin-left:auto!important;margin-right:auto;max-width:92
 @media (pointer:coarse){.sg-c summary{padding:10px 0;margin-top:0}}
 .sg-fala{color:var(--pe);font-weight:600}
 
+/* ============================================================
+   v0.74 · Página de trabalho: conteúdo centrado no espaço livre,
+   barra lateral com tudo e Hoje em blocos
+   ============================================================ */
+:root{--side:260px;--pag:1240px}
+body.barra-min{--side:80px}
+
+/* ---------- centragem: a margem de cada lado é igual, contada a partir da barra ---------- */
+@media screen and (min-width:901px){
+  #main{max-width:none;margin-left:var(--side);padding-left:max(32px,calc((100% - var(--side) - var(--pag))/2));padding-right:max(32px,calc((100% - var(--side) - var(--pag))/2))}
+  body.modo-visita #main{padding-left:36px;padding-right:36px}
+}
+
+/* ---------- fundo liso (por defeito) ---------- */
+body.liso{background:#eef0f3;--card:#fff;--card2:#f7f8fa;--vidro:none;--borda:1px solid #dfe3e8;--sh:0 1px 2px rgba(13,31,45,.04)}
+body.liso #fundo{display:none}
+body.liso .btn:not(.p):not(.r):not(.g):not(.l){background:#fff;box-shadow:inset 0 0 0 1px #d5dae0}
+body.liso :is(.card,.lista,.folha) .btn:not(.p):not(.r):not(.g):not(.l){background:#f0f2f5;box-shadow:none}
+
+/* ---------- barra lateral ---------- */
+#side{padding:14px 10px 12px}
+body.liso #side{background:#fff}
+#side .marca{padding:2px 8px 12px;min-height:44px}
+#bl-red{margin-left:auto;border:0;background:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#5b6773;padding:0}
+#bl-red:hover{background:var(--fill)}
+#bl-proc{display:flex;align-items:center;gap:10px;border:0;border-radius:10px;background:var(--fill);color:#515c67;padding:9px 12px;font-size:14px;margin:0 2px 8px;text-align:left}
+#bl-proc svg.i{width:18px;height:18px}
+#bl-proc kbd{margin-left:auto;font:500 12px var(--ff)}
+#bl-nav{flex:1;min-height:0;overflow-y:auto;padding:2px;margin-bottom:6px;scrollbar-width:thin}
+#side .tab{padding:8px 11px;min-height:38px;font-size:14px;gap:11px}
+#side .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side .tab small{margin-left:auto;font-size:11.5px;color:#65717c}
+#side .tab[disabled]{opacity:.5;cursor:default}
+.bl-gr{display:flex;align-items:center;width:100%;border:0;background:none;padding:14px 11px 5px;font-size:12.5px;font-weight:600;color:#65717c;text-align:left}
+.bl-gr svg.i{width:15px;height:15px;margin-left:auto;transition:transform .15s;transform:rotate(90deg)}
+.bl-gr[aria-expanded=false] svg.i{transform:none}
+.bl-cli{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.6);padding:8px;text-align:left}
+.bl-cli:hover{background:var(--fill)}
+.bl-cli .tx{min-width:0}
+.bl-cli b,.bl-cli small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl-cli b{font-size:13.5px;font-weight:600}
+.bl-cli small{font-size:12px;color:#65717c}
+.g-ini{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--navy2);background:#e6eefa}
+.g-ini svg.i{width:18px;height:18px}
+#side > .tab{width:auto;margin:0 2px;flex:none}
+#side .rodape{margin-top:6px}
+#side .nuvem-ind{margin:6px 2px 0}
+#side :focus-visible,.hj-cols :focus-visible{outline:2.5px solid #1d56ad;outline-offset:1px}
+/* reduzida: só ícones (o nome aparece ao passar o rato) */
+body.barra-min #side{padding-left:8px;padding-right:8px}
+body.barra-min #side .marca{padding:2px 0 10px;justify-content:center}
+body.barra-min #side .marca svg:not(.i),body.barra-min #side .marca b,body.barra-min #bl-proc span,body.barra-min #bl-proc kbd,body.barra-min #side .tab small,
+body.barra-min .bl-gr.so,body.barra-min .bl-cli .tx,body.barra-min #side .rodape{display:none!important}
+body.barra-min #bl-red{margin:0}
+body.barra-min #side .tab,body.barra-min #bl-proc{justify-content:center;padding-left:0;padding-right:0;position:relative}
+body.barra-min #side .tab span:not(.badge){display:none}
+body.barra-min #side .tab .badge{position:absolute;top:2px;right:4px;font-size:10px;padding:0 5px}
+body.barra-min .bl-gr{padding:6px 0;justify-content:center;border-top:1px solid var(--line);border-radius:0;margin-top:6px}
+body.barra-min .bl-gr span{display:none}
+body.barra-min .bl-gr svg.i{margin:0}
+body.barra-min .bl-cli{justify-content:center;padding:4px;border:0;background:none;margin-top:6px}
+body.barra-min #side .nuvem-ind{font-size:0;justify-content:center;gap:0;padding:9px 0}
+/* escolher cliente e Procurar */
+.bl-q{width:100%;margin-bottom:12px}
+.bl-q input{width:100%}
+#bl-res .row{min-height:52px}
+
+/* ---------- Hoje ---------- */
+.hj-topo{display:flex;align-items:flex-start;gap:14px;justify-content:space-between}
+.hj-topo > .btn{margin-top:8px;flex:none}
+.hj-cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+.hj-cols.uma{grid-template-columns:minmax(0,1fr)}
+.hj-col{display:grid;gap:18px;min-width:0}
+.hj-col > *{margin:0!important;min-width:0}
+.hj-b{padding:16px 18px}
+.hj-b > header{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:32px}
+.hj-b > header h2{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:700}
+.hj-b > header .hj-d{margin-left:auto;display:flex;gap:6px;align-items:center}
+.hj-b .lista{background:none;border:0;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0;overflow:visible}
+.hj-b .row{padding:10px 0;min-height:54px}
+.hj-b .row .tx span{color:#5f6a75}
+.hj-b button.row:hover{background:none}
+.hj-b button.row:hover b{color:#1d56ad}
+.hj-b details.hj-mais{margin:4px 0 0}
+.hj-b .mini{margin:2px 0}
+.hj-todos{margin-top:8px}
+.hj-num{margin:0 0 8px;font-size:15px;color:#4a5562}
+.hj-num b{font-size:26px;letter-spacing:-.02em;color:var(--tx)}
+.hj-b .hj-prog{margin-bottom:6px;height:8px;border-radius:5px}
+.hj-b .hj-prog i{background:var(--navy2)}
+/* «Agora» em navy: o único cartão escuro da página */
+.hj-agora,.hj-agora.em-curso,.hj-agora.de-hoje,.hj-agora.vazio-a{background:var(--navy);color:#fff;border:0;padding:22px 24px}
+.hj-agora .hj-et{color:#c3ced8;text-transform:none;letter-spacing:0;font-size:13.5px}
+.hj-agora .hj-nome{font-size:24px;letter-spacing:-.02em}
+.hj-agora .hj-det{color:#c3ced8}
+.hj-agora .hj-prog{background:rgba(255,255,255,.16)}
+.hj-agora .hj-prog i{background:#7fb0ff}
+.hj-agora .btn,body.liso .card.hj-agora .btn:not(.p):not(.r):not(.g):not(.l){background:#23394b;color:#fff;box-shadow:none}
+.hj-agora .btn:hover,body.liso .card.hj-agora .btn:not(.p):not(.r):not(.g):not(.l):hover{background:#2f485c}
+.hj-agora .btn.p{background:var(--red)}
+.hj-agora .btn.p:hover{background:#b9260d}
+.hj-agora :focus-visible{outline-color:#fff!important}
+.hj-factos{display:flex;flex-wrap:wrap;gap:12px 32px;margin:0 0 18px;padding-top:14px;border-top:1px solid #2b4051}
+.hj-factos dt{font-size:12.5px;color:#a9b8c4}
+.hj-factos dd{margin:1px 0 0;font-weight:600;font-size:14.5px}
+/* Esta semana */
+.hj-sem{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.hj-dia{background:rgba(118,118,128,.09);border-radius:12px;padding:8px 6px;min-height:118px;min-width:0}
+.hj-dia.hj{box-shadow:inset 0 0 0 2px var(--navy2)}
+.hj-dia small{display:block;font-size:12.5px;color:#515c67;padding:0 3px 6px;text-transform:capitalize}
+.hj-dia .mini{padding:0 3px}
+.hj-ev{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 7px;margin-bottom:5px;font-size:12.5px;line-height:1.25}
+.hj-ev b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+.hj-ev span{color:#5f6a75;font-size:12px}
+.hj-ev.por-confirmar{border-style:dashed;border-color:#b98a1d}
+.hj-ev.por-fechar{border-color:var(--red)}
+.hj-ev.feita{opacity:.72}
+.hj-ev:hover{border-color:#1d56ad}
+/* Personalizar */
+label.chk.hj-chk{border:0;padding:0;flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:40px;margin:0}
+@media (min-width:901px){ .hj-pesq{display:none} }
+@media (max-width:1180px){ .hj-cols{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:700px){
+  .hj-cols,.hj-col{gap:14px}
+  .hj-b{padding:14px 16px}
+  .hj-agora,.hj-agora.em-curso,.hj-agora.de-hoje,.hj-agora.vazio-a{padding:18px}
+  .hj-factos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hj-sem{display:block}
+  .hj-dia{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;min-height:0;margin-bottom:6px;padding:8px 10px;align-items:center}
+  .hj-dia small{padding:0}
+  .hj-dia.livre:not(.hj){display:none}
+  .hj-ev{min-height:44px}
+  .hj-ev:last-child{margin-bottom:0}
+  .hj-b .row .btn.sm{min-height:40px}
+}
+@media (max-width:900px){ body.liso #tabbar{background:rgba(255,255,255,.97);border-color:#dfe3e8} }
+
 </style>
 </head>
 <body>
@@ -1199,7 +1336,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.73.0';
+G.VERSAO = '0.74.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -2836,18 +2973,16 @@ function nomeDe(lista, id){ var o = lista.filter(function(x){ return x.id === id
 G.nomeDe = nomeDe;
 
 /* ================= SHELL ================= */
-/* v0.49 (redesenho, fase 2): 4 entradas. Visita e Relatórios abrem a partir do Hoje, da ficha e do «Mais»;
+/* TABS: barra de baixo (iPhone e iPad ao alto); a barra lateral é o barra.js (v0.74).
+   v0.49 (redesenho, fase 2): 4 entradas. Visita e Relatórios abrem a partir do Hoje, da ficha e do «Mais»;
    Biblioteca e Definições ficam no «Mais». O separador interno continua a chamar-se 'planear'. */
 var TABS = [['hoje', 'Hoje', 'hoje'], ['planear', 'Agenda', 'planear'], ['clientes', 'Clientes', 'clientes'], ['mais', 'Mais', 'defs']];
-var TABS_LADO = [];
 var NO_MAIS = ['mais', 'visita', 'relatorios', 'biblioteca', 'defs'];   /* ecrãs que acendem o «Mais» */
 G.NO_MAIS = NO_MAIS;
 G.montarShell = function(){
   var tb = TABS.map(function(t){ return '<button class="tab" data-tab="' + t[0] + '" data-a="tab">' + I(t[2]) + '<span>' + t[1] + '</span><span class="badge" id="bd-' + t[0] + '" hidden></span></button>'; }).join('');
   document.getElementById('app').innerHTML =
-    '<nav id="side"><div class="marca">' + (G.LOGO || '<b style="font-size:20px;color:#0f3063">GLiese</b>') + '<b>One</b></div>' + tb +
-    TABS_LADO.map(function(t){ return '<button class="tab" data-tab="' + t[0] + '" data-a="tab">' + I(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') +
-    '<div class="rodape">Gliese One ' + E(G.VERSAO) + '<br>Gliese - Work Solutions, Lda.</div></nav>' +
+    '<nav id="side" aria-label="Navegação">' + G.barraHTML() + '</nav>' +   /* v0.74: barra.js */
     '<main id="main"></main><nav id="tabbar">' + tb + '</nav>' +
     '<button id="fab" data-a="fab" title="Ações rápidas" aria-label="Ações rápidas">' + I('mais') + '</button>';
 };
@@ -2857,6 +2992,7 @@ G.atualizarBadges = function(){
   [['planear', atr], ['hoje', curso]].forEach(function(b){ var els = document.querySelectorAll('#bd-' + b[0]); for(var i = 0; i < els.length; i++){ els[i].hidden = !b[1]; els[i].textContent = b[1]; } });
   /* v0.49: Visita, Relatórios, Biblioteca e Definições acendem o «Mais» */
   var m = document.querySelectorAll('.tab[data-tab=mais]'); for(var j = 0; j < m.length; j++) m[j].classList.toggle('on', NO_MAIS.indexOf(G.est.tab) >= 0);
+  G.barraAtualizar();
   var fab = document.getElementById('fab'); if(fab) fab.hidden = G.est.tab === 'visita' && !!G.est.cli;
 };
 
@@ -3389,6 +3525,157 @@ G.A.csvTodasNC = function(){
   G.vistos().forEach(function(c){ c.ncs.forEach(function(n){ L.push([c.nome, n.prio, n.texto, G.descrOrigem(c, n), n.medida, G.dataPT(n.criada), G.dataPT(n.prazo), n.estado]); }); });
   G.descarregar('NC_todos_os_clientes_' + G.hoje() + '.csv', G.csv(L), 'text/csv');
 };
+})();
+
+/* ============================================================
+   GLIESE ONE · BARRA LATERAL (v0.74.0)
+   Pedido do Rui (29/12/2026): tudo acessível na barra lateral, com as
+   apps à mão e cada app como módulo independente.
+   · Principal: Hoje, Agenda, Clientes, Visitas, Relatórios (com contagens)
+   · Cliente aberto: volta à ficha onde estava
+   · Apps: lê G.APPS_MED, por isso uma app nova nesse módulo aparece aqui
+     sozinha. Abrir pergunta sempre o cliente (o aberto vem em primeiro),
+     para não gravar medições no cliente errado.
+   · Ferramentas: Formação e Plantas (por cliente) e Biblioteca
+   · Procurar (⌘K ou Ctrl+K): clientes, apps e ecrãs
+   Só no computador e iPad deitado: até 900 px continua a barra de baixo.
+   O estado (reduzida, grupos fechados) é deste dispositivo: localStorage.
+   ============================================================ */
+(function(){
+'use strict';
+var G = window.G1, E = G.E, I = G.icon;
+
+/* ---------- ícones próprios da barra ---------- */
+var IC = {
+  recolher:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M9.5 5v14"/>',
+  ruido:'<path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.500a8 8 0 0 1 0 11"/>',
+  termico:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8"/>',
+  ilum:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.600L7 7M17 17l1.4 1.400M18.4 5.600L17 7M7 17l-1.4 1.4"/>',
+  atex:'<path d="M12 3l9.5 17h-19zM12 10v4M12 17v.1"/>',
+  ergoapp:'<circle cx="13" cy="4.5" r="2"/><path d="M12 9l-3 5 4 2-1 5M12 9l5 3M9 14l-4 5"/>',
+  euro:'<path d="M17 6.500A6.5 6.5 0 1 0 17 17.500M4 10.500h9M4 13.500h9"/>',
+  form:'<path d="M2.5 9L12 4.5 21.5 9 12 13.500zM6.5 11v5c3 2.5 8 2.5 11 0v-5"/>',
+  plantas:'<path d="M4 4h16v16H4zM4 11h7V4M11 14v6M15 11h5"/>',
+  app:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'
+};
+Object.keys(IC).forEach(function(k){ if(!G.IC[k]) G.IC[k] = IC[k]; });
+var IC_APP = { ruido:'ruido', termico:'termico', ilum:'ilum', atex:'atex', ergo:'ergoapp', orc:'euro' };
+function icApp(id){ return IC_APP[id] || 'app'; }
+
+/* ---------- conteúdo ---------- */
+var PRINCIPAL = [['hoje', 'Hoje', 'hoje'], ['planear', 'Agenda', 'planear'], ['clientes', 'Clientes', 'clientes'], ['visita', 'Visitas', 'visita'], ['relatorios', 'Relatórios', 'relatorios']];
+/* ferramentas que trabalham dentro de um cliente: [id, nome, ícone, separador da ficha, tipo de gestão] */
+var FERR = [['form', 'Formação', 'form', 'gest', 'formacoes'], ['plantas', 'Plantas', 'plantas', 'plantas', '']];
+
+/* ---------- estado deste dispositivo ---------- */
+var K = 'g1_barra', est = { min:null, fec:[] };
+try{ var g = JSON.parse(localStorage.getItem(K) || '{}'); if(typeof g.min === 'boolean') est.min = g.min; if(Array.isArray(g.fec)) est.fec = g.fec; }catch(e){ G.err(e, 'barra.ler', 'aviso'); }
+function gravar(){ try{ localStorage.setItem(K, JSON.stringify(est)); }catch(e){ G.err(e, 'barra.gravar', 'aviso'); } }
+/* sem escolha feita, reduz-se sozinha nos ecrãs até 1100 px (iPad deitado) */
+function reduzida(){ return est.min == null ? window.innerWidth <= 1100 : est.min; }
+function aplicar(){
+  var m = reduzida(), b = document.getElementById('bl-red'); document.body.classList.toggle('barra-min', m);
+  if(b){ var t = m ? 'Alargar a barra' : 'Reduzir a barra'; b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', String(!m)); }
+}
+window.addEventListener('resize', function(){ if(est.min == null) aplicar(); });
+G.A.barraReduzir = function(){ est.min = !reduzida(); gravar(); aplicar(); };
+G.A.barraGrupo = function(el){
+  var k = el.getAttribute('data-k'), i = est.fec.indexOf(k); if(i >= 0) est.fec.splice(i, 1); else est.fec.push(k);
+  gravar(); el.setAttribute('aria-expanded', String(i >= 0)); document.getElementById('bl-g-' + k).hidden = i < 0;
+};
+
+/* ---------- montagem ---------- */
+function sep(t){ return '<button class="tab" data-tab="' + t[0] + '" data-a="tab" title="' + t[1] + '">' + I(t[2]) + '<span>' + t[1] + '</span><span class="badge" id="bd-' + t[0] + '" hidden></span></button>'; }
+function grupo(k, nome, h){
+  var ab = est.fec.indexOf(k) < 0;
+  return '<button class="bl-gr" data-a="barraGrupo" data-k="' + k + '" aria-expanded="' + ab + '" aria-controls="bl-g-' + k + '"><span>' + nome + '</span>' + I('chev') + '</button><div id="bl-g-' + k + '"' + (ab ? '' : ' hidden') + '>' + h + '</div>';
+}
+G.barraHTML = function(){
+  return '<div class="marca">' + (G.LOGO || '<b style="font-size:20px;color:#0f3063">GLiese</b>') + '<b>One</b><button id="bl-red" data-a="barraReduzir">' + I('recolher') + '</button></div>' +
+    '<button id="bl-proc" data-a="barraProcurar" title="Procurar cliente, app ou ecrã">' + I('procura') + '<span>Procurar</span><kbd>' + (/Mac|iPad|iPhone/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K') + '</kbd></button>' +
+    '<div id="bl-nav">' + PRINCIPAL.map(sep).join('') + '<div id="bl-aberto"></div>' +
+      grupo('apps', 'Apps', '<div id="bl-apps"></div>') +
+      grupo('ferr', 'Ferramentas', FERR.map(function(f){ return '<button class="tab" data-a="barraFerr" data-t="' + f[0] + '" title="' + f[1] + '">' + I(f[2]) + '<span>' + f[1] + '</span></button>'; }).join('') + sep(['biblioteca', 'Biblioteca', 'biblio'])) +
+    '</div>' + sep(['defs', 'Definições', 'defs']) +
+    '<div class="rodape">Gliese One ' + E(G.VERSAO) + '</div>';
+};
+function por(id, h){ var e = document.getElementById(id); if(e && e._h !== h){ e.innerHTML = h; e._h = h; } }
+/* corre a seguir a cada ecrã (G.atualizarBadges) */
+G.barraAtualizar = function(){
+  if(!document.getElementById('bl-nav')) return;
+  aplicar();
+  var c = G.est.cli && G.cli(G.est.cli);
+  por('bl-aberto', c ? '<div class="bl-gr so"><span>Cliente aberto</span></div><button class="bl-cli" data-a="barraCliente" title="' + E(c.nome) + '"><span class="g-ini">' + E(G.iniciais(c.nome)) + '</span><span class="tx"><b>' + E(c.nome) + '</b><small>' + E(c.estab || c.localidade || '') + '</small></span></button>' : '');
+  por('bl-apps', G.APPS_MED.map(function(a){ var v = G.appMedVersao(a.id);
+    return '<button class="tab" data-a="barraApp" data-t="' + a.id + '" title="' + E(a.n) + (v ? ' v' + E(v) : '') + '"' + (v ? '' : ' disabled') + '>' + I(icApp(a.id)) + '<span>' + E(a.n) + '</span><small>' + E(v || 'em falta') + '</small></button>'; }).join(''));
+};
+G.iniciais = function(n){ return String(n || '?').replace(/[^A-Za-zÀ-ÿ0-9 ]/g, '').split(/\s+/).filter(function(w){ return w.length > 2 || /^\d/.test(w); }).slice(0, 2).map(function(w){ return w.charAt(0).toUpperCase(); }).join('') || String(n || '?').charAt(0); };
+G.A.barraCliente = function(){ G.ir('clientes'); window.scrollTo(0, 0); };
+
+/* ---------- lista com procura (escolher cliente e Procurar) ----------
+   o.linhas(q) devolve HTML com .row; Enter abre a primeira, setas percorrem */
+function folhaLista(o){
+  G.folha({ titulo:o.titulo, corpo:'<div class="procura bl-q">' + I('procura') + '<input type="search" id="bl-in" autocomplete="off" enterkeyhint="go" placeholder="' + E(o.ph) + '" aria-label="' + E(o.ph) + '"></div><div class="lista" id="bl-res">' + o.linhas('') + '</div>',
+    aoAbrir:function(f){
+      var q = f.querySelector('#bl-in'), r = f.querySelector('#bl-res');
+      q.addEventListener('input', function(){ r.innerHTML = o.linhas(q.value.trim()); });
+      f.addEventListener('keydown', function(ev){
+        var L = [].slice.call(r.querySelectorAll('button.row')), i = L.indexOf(document.activeElement);
+        if(ev.key === 'Enter' && ev.target === q && L[0]){ ev.preventDefault(); L[0].click(); }
+        else if(ev.key === 'ArrowDown' && L.length){ ev.preventDefault(); L[Math.min(i + 1, L.length - 1)].focus(); }
+        else if(ev.key === 'ArrowUp' && L.length){ ev.preventDefault(); if(i <= 0) q.focus(); else L[i - 1].focus(); }
+      });
+      q.focus();
+    } });
+}
+function linCli(c, a, x){ return '<button class="row" data-a="' + a + '" data-cli="' + c.id + '"' + (x || '') + '><span class="g-ini">' + E(G.iniciais(c.nome)) + '</span><div class="tx"><b>' + E(c.nome) + G.marcaTecnico(c) + '</b><span>' + E([c.estab, c.localidade, c.nif ? 'NIF ' + c.nif : ''].filter(Boolean).join(' · ')) + '</span></div>' + (c.id === G.est.cli ? '<span class="pill bl">Aberto</span>' : '') + '</button>'; }
+/* sem procura: o cliente aberto, os recentes e depois os outros da carteira */
+function sugeridos(){
+  var L = [], ja = {}, ab = G.est.cli && G.cli(G.est.cli);
+  (ab ? [ab] : []).concat(G.recentes ? G.recentes() : [], G.vistos()).forEach(function(c){ if(!ja[c.id]){ ja[c.id] = 1; L.push(c); } });
+  return L.slice(0, 8);
+}
+function escolherCliente(titulo, acao, t){
+  folhaLista({ titulo:titulo, ph:'Cliente: nome, NIF ou localidade', linhas:function(q){
+    var L = q ? G.procurarClientes(q, 12) : sugeridos();
+    return L.length ? L.map(function(c){ return linCli(c, acao, ' data-t="' + t + '"'); }).join('') : '<div class="vazio">' + (q ? 'Nenhum cliente com «' + E(q) + '».' : 'Ainda sem clientes neste dispositivo.') + '</div>'; } });
+}
+
+/* ---------- apps e ferramentas ---------- */
+function appDe(id){ return G.APPS_MED.filter(function(a){ return a.id === id; })[0]; }
+function abrirEm(cli, sub, gest){ if(gest) G.abrirGestTipo(gest); G.ir('clientes', { cli:cli, sub:sub }); window.scrollTo(0, 0); }
+G.A.barraApp = function(el){ var a = appDe(el.getAttribute('data-t')); if(a) escolherCliente('Abrir ' + a.n + ': para que cliente?', 'barraAppCli', a.id); };
+/* por trás da app fica o separador do cliente onde os resultados aparecem */
+G.A.barraAppCli = function(el){
+  var id = el.getAttribute('data-t'); G.fecharFolha();
+  if(id === 'orc') abrirEm(el.getAttribute('data-cli'), 'gest', 'orcamentos'); else abrirEm(el.getAttribute('data-cli'), 'med');
+  return G.A.abrirAppMed(el);
+};
+G.A.barraFerr = function(el){ var f = FERR.filter(function(x){ return x[0] === el.getAttribute('data-t'); })[0]; escolherCliente(f[1] + ': de que cliente?', 'barraFerrCli', f[0]); };
+G.A.barraFerrCli = function(el){ var f = FERR.filter(function(x){ return x[0] === el.getAttribute('data-t'); })[0]; G.fecharFolha(); abrirEm(el.getAttribute('data-cli'), f[3], f[4]); };
+
+/* ---------- Procurar ---------- */
+function destinos(){
+  return PRINCIPAL.concat([['biblioteca', 'Biblioteca', 'biblio'], ['defs', 'Definições', 'defs']]).map(function(t){ return { n:t[1], i:t[2], s:'Ecrã', a:'data-a="barraIr" data-t="' + t[0] + '"' }; })
+    .concat(G.APPS_MED.filter(function(a){ return G.appMedVersao(a.id); }).map(function(a){ return { n:a.n, i:icApp(a.id), s:'App v' + G.appMedVersao(a.id) + ' · ' + a.d, a:'data-a="barraApp" data-t="' + a.id + '"' }; }))
+    .concat(FERR.map(function(f){ return { n:f[1], i:f[2], s:'Ferramenta', a:'data-a="barraFerr" data-t="' + f[0] + '"' }; }));
+}
+G.A.barraIr = function(el){ G.fecharFolha(); G.A.tab({ getAttribute:function(){ return el.getAttribute('data-t'); } }); };
+G.A.barraProcurar = function(){
+  folhaLista({ titulo:'Procurar', ph:'Cliente, app ou ecrã', linhas:function(q){
+    var n = G.norm(q), D = q ? destinos().filter(function(d){ return G.norm(d.n + ' ' + d.s).indexOf(n) >= 0; }) : [], C = q ? G.procurarClientes(q, 8) : sugeridos();
+    var h = C.map(function(c){ return linCli(c, 'barraAbrirCli'); }), k = D.map(function(d){ return '<button class="row" ' + d.a + '><span class="g-ini">' + I(d.i) + '</span><div class="tx"><b>' + E(d.n) + '</b><span>' + E(d.s) + '</span></div></button>'; });
+    /* o nome do ecrã ou da app a começar pelo que se escreveu vem antes dos clientes */
+    var L = D.some(function(d){ return G.norm(d.n).indexOf(n) === 0; }) ? k.concat(h) : h.concat(k);
+    return L.join('') || '<div class="vazio">' + (q ? 'Nada com «' + E(q) + '».' : 'Escreve o nome de uma app ou de um ecrã.') + '</div>'; } });
+};
+G.A.barraAbrirCli = function(el){ G.fecharFolha(); G.A.panorama(el); };
+document.addEventListener('keydown', function(ev){
+  if(!(ev.metaKey || ev.ctrlKey) || ev.altKey || ev.shiftKey || String(ev.key).toLowerCase() !== 'k') return;
+  /* não por cima de uma app, de uma folha com trabalho a meio nem durante a visita */
+  if(document.body.classList.contains('am-aberto') || document.body.classList.contains('modo-visita') || document.getElementById('veu').classList.contains('on')) return;
+  ev.preventDefault(); G.A.barraProcurar();
+});
 })();
 
 /* ============================================================
@@ -9558,6 +9845,12 @@ G.perMeses = function(tipo, alto){ var p = PER.filter(function(x){ return x[0] =
 G.CERTS_SON = [
   { cert:'VACV262/25 (ISQ)', de:'2025-07-23', validade:'2026-07-22' },
   { cert:'VACV339/26 (ISQ)', de:'2026-09-28', validade:'2027-09-27' } ];
+/* outros equipamentos (v0.74, bloco do Hoje): certificados sem prazo escrito; aviso aos 12 meses da calibração.
+   Certificado novo: mudar aqui e na tabela da app (ferramentas/termico_ilum_v43.py) */
+G.CERTS_OUTROS = [
+  { n:'Luxímetro', cert:'COPT725/26 (ISQ)', de:'2026-09-25' },
+  { n:'Termohigrómetro', cert:'CHUM3854/26 (ISQ)', de:'2026-09-01' },
+  { n:'Anemómetro', cert:'CGAS1341/26 (ISQ)', de:'2026-09-10' } ];
 var CERT_ATUAL = G.CERTS_SON[G.CERTS_SON.length - 1];
 G.certConhecido = function(cert, validade){ return G.CERTS_SON.filter(function(x){ return x.cert === cert && x.validade === validade; })[0] || null; };
 /* certificado para uma data de medição; sem data, ou depois do último conhecido, o das Definições */
@@ -9932,7 +10225,7 @@ var CAP = [
  '<li>Faz uma <b>cópia de segurança completa</b> no fim de cada dia de trabalho.</li></ol>' +
  '<p>A app abre com duplo clique (Safari, Chrome ou Edge), funciona sem internet e grava neste navegador. Nada é enviado nem marcado sem confirmares.</p>'],
 ['navegar', 'Como está organizada',
- '<ul><li><b>Hoje</b>: visitas do dia, atrasos e prazos a chegar.</li><li><b>Planear</b>: o que está em dívida por cliente, planeador do mês e fila de pedidos ao SafeMed/Outlook.</li><li><b>Visita</b>: o trabalho de terreno (checklists, NC, assinatura).</li><li><b>Relatórios</b>: relatório de visita e anual, em PDF.</li><li><b>Clientes</b>: a ficha de cada cliente com os separadores Ficha, Organização, Equipamentos, Avaliação de riscos, Plano de ação, Medições, Gestão, Plantas, Visitas e Documentos.</li><li><b>Biblioteca</b> e <b>Definições</b> na barra lateral (no iPhone, em <b>Mais</b>).</li></ul>' +
+ '<ul><li><b>Hoje</b>: visitas do dia, atrasos e prazos a chegar.</li><li><b>Planear</b>: o que está em dívida por cliente, planeador do mês e fila de pedidos ao SafeMed/Outlook.</li><li><b>Visita</b>: o trabalho de terreno (checklists, NC, assinatura).</li><li><b>Relatórios</b>: relatório de visita e anual, em PDF.</li><li><b>Clientes</b>: a ficha de cada cliente com os separadores Ficha, Organização, Equipamentos, Avaliação de riscos, Plano de ação, Medições, Gestão, Plantas, Visitas e Documentos.</li><li>Na barra lateral do computador estão também as <b>Apps</b> (cada uma com a sua versão; ao abrir, escolhes o cliente), <b>Formação</b>, <b>Plantas</b>, <b>Biblioteca</b>, <b>Definições</b> e <b>Procurar</b> (⌘K ou Ctrl+K). O botão ao lado do logótipo reduz a barra a ícones. No iPhone, Biblioteca e Definições estão em <b>Mais</b>.</li></ul>' +
  '<p>O botão redondo <b>↑</b> no canto volta ao topo da página ou da checklist aberta.</p>'],
 ['clientes', 'Clientes e organização',
  '<p>Cada cliente tem um só registo: secções, funções, postos, trabalhadores e inventário de equipamentos. Todos os módulos leem e escrevem aqui (dado único).</p><ul><li><b>Organização</b>: secções (a «Geral» existe sempre), postos com as funções em chips, trabalhadores ligados ao posto.</li><li><b>Equipamentos</b>: tipo (com ícone), quantidade, secção, marcação CE, verificação DL 50/2005 e manutenção. Na visita, o que não consta da lista pede só nome, fotografia e descrição e fica aqui; completa-se depois na ficha. Os da lista trazem perguntas próprias e uma avaliação de riscos pronta, que entra com um toque; a que foi escrita pelo Claude só sai nos relatórios depois de a aceitares, uma vez para todos os clientes (também em Biblioteca). Se a app reconhecer o nome, sugere as perguntas e os riscos dessa máquina; se só conhecer uma parecida, di-lo, e os riscos ficam por confirmar, fora dos relatórios, até os aceitares. A descrição e a fotografia não saem nos relatórios.</li><li><b>Vários espaços</b>: cada grupo de trabalhadores (posto) pode ter mais do que um espaço. O primeiro é o principal; as pessoas contam uma só vez.</li><li><b>Exportar o dossier</b> do cliente para a pasta dele no OneDrive; volta a entrar pelo «Importar».</li></ul>'],
@@ -9967,10 +10260,10 @@ var CAP = [
  '<li><b>SCIE</b>: categoria de risco por UT (incluindo utilização mista) e todas as obrigações com prazos (MAP, RS e delegado, registos, inspeção regular, simulacros, equipa, formação, manutenção). Sincroniza sozinho com o plano de ação.</li></ul>'],
 ['plantas', 'Plantas',
  '<p>Instala uma vez a Plant Designer em Definições › Dados e apps. No separador Plantas do cliente abre já com as secções, os postos e os equipamentos; ao «Enviar», as plantas e o projeto ficam no cliente e saem no relatório anual.</p>'],
-['hoje', 'Hoje: o que fazer agora e «A seguir»',
- '<p>O ecrã Hoje mostra só o que precisa de ti. Em cima, o cartão <b>Agora</b>: a visita em curso (com a percentagem feita e «Continuar visita») ou a próxima visita marcada (com «Começar visita», Preparar, Mapa, Ligar e Ficha). Por baixo, a <b>pesquisa de cliente</b> (Enter abre o primeiro).</p><ul><li><b>A seguir</b>: no máximo 5 linhas por ordem de prioridade (visitas por fechar no SafeMed, por confirmar, pedidos ao SafeMed, contactos e visitas em atraso, NC fora de prazo, alertas de contratos, formação e prazos, sincronização). O resto fica em «Mais».</li><li>«Ver» abre a lista numa folha: por fechar (Foi feita ou Remarcar, também a deslizar), próximos 7 dias (Mapa, Ligar, Pedir documentos, Preparar e Roteiro em PDF) ou a lista do alerta.</li></ul>'],
+['hoje', 'Hoje: o que fazer agora e «Precisa de ti»',
+ '<p>O ecrã Hoje mostra só o que precisa de ti. Em cima, o cartão <b>Agora</b>: a visita em curso (com a percentagem feita e «Continuar visita») ou a próxima visita marcada (com «Começar visita», Preparar, Mapa, Ligar e Ficha). No iPhone, a <b>pesquisa de cliente</b> vem antes (Enter abre o primeiro); no computador está na barra lateral.</p><ul><li><b>Precisa de ti</b>: no máximo 5 linhas por ordem de prioridade (visitas por fechar no SafeMed, por confirmar, pedidos ao SafeMed, contactos e visitas em atraso, NC fora de prazo, alertas de contratos, formação e prazos, sincronização). O resto fica em «Mais».</li><li>«Ver» abre a lista numa folha: por fechar (Foi feita ou Remarcar, também a deslizar), próximos 7 dias (Mapa, Ligar, Pedir documentos, Preparar e Roteiro em PDF) ou a lista do alerta.</li><li><b>Esta semana</b>, <b>Relatórios por enviar</b> (visitas concluídas na app nos últimos 90 dias sem marca de enviado), <b>Visitas de contrato</b> no ano, <b>Equipamentos de medição</b> e <b>Abertos há pouco</b>. Em <b>Personalizar</b> escolhes os blocos, a ordem e o fundo.</li></ul>'],
 ['preparar', 'Preparar visitas e alertas',
- '<p>Em <b>Hoje › A seguir › visitas nos próximos 7 dias</b> estão as visitas da semana. Cada uma tem:</p><ul><li><b>Mapa</b> e <b>Ligar</b>: abrem a morada e o telefone do estabelecimento.</li><li><b>Pedir documentos</b>: cria um pedido; o Claude prepara no Outlook o rascunho ao cliente com a lista (lista de trabalhadores, FAT dos admitidos, registos de formação, manutenção de extintores, acidentes e evidências das NC). Nunca é enviado sem ti.</li><li><b>Preparar</b>: ficha em PDF com identificação, contacto, contrato, última visita, NC abertas com caixa «verificado», admitidos sem formação de acolhimento, prazos dos próximos 90 dias e documentos a verificar.</li></ul><p><b>Roteiro em PDF</b> junta a semana por dia, com moradas e contactos.</p><p><b>Alertas</b>: contratos do SafeMed que terminam em 60 dias, trabalhadores admitidos depois da última visita sem formação registada (Lei 102/2009, art. 20.º) e obrigações SCIE ou avaliações a caducar.</p>'],
+ '<p>Em <b>Hoje › Esta semana › Próximos 7 dias</b> estão as visitas da semana. Cada uma tem:</p><ul><li><b>Mapa</b> e <b>Ligar</b>: abrem a morada e o telefone do estabelecimento.</li><li><b>Pedir documentos</b>: cria um pedido; o Claude prepara no Outlook o rascunho ao cliente com a lista (lista de trabalhadores, FAT dos admitidos, registos de formação, manutenção de extintores, acidentes e evidências das NC). Nunca é enviado sem ti.</li><li><b>Preparar</b>: ficha em PDF com identificação, contacto, contrato, última visita, NC abertas com caixa «verificado», admitidos sem formação de acolhimento, prazos dos próximos 90 dias e documentos a verificar.</li></ul><p><b>Roteiro em PDF</b> junta a semana por dia, com moradas e contactos.</p><p><b>Alertas</b>: contratos do SafeMed que terminam em 60 dias, trabalhadores admitidos depois da última visita sem formação registada (Lei 102/2009, art. 20.º) e obrigações SCIE ou avaliações a caducar.</p>'],
 ['planear', 'Planear, SafeMed e Outlook',
  '<p>O planeador propõe o mês (mais atrasados primeiro, agrupados por código postal, sem segunda de manhã nem sexta à tarde). Também entram os clientes com medições a renovar, obrigações SCIE ou admitidos sem formação; o motivo aparece a vermelho e passa à ficha de preparação da visita. Marcar, remarcar, desmarcar, confirmar, concluir e enviar entram numa <b>fila de pedidos</b> gravada em <i>GlieseOne_pedidos.json</i>. O Claude trata-os no SafeMed e no Outlook (sempre com a tua confirmação) e devolve <i>GlieseOne_agenda.json</i>, que a app importa.</p>'],
 ['documentos', 'Documentos do cliente',
@@ -14462,11 +14755,14 @@ function resumo(R){ var n = {}; R.forEach(function(r){ var k = G.nivel(G.gp(r)).
 G.A.obAbrir = function(){ var k = G.est.obSel || ''; G.est.obSel = ''; G.render(); var c = G.cli(); if(c && /^[ep]:/.test(k)) G.fichaLocal(c, k[0] === 'e' ? 'e' : 'p', k.slice(2)); };
 })();
 
-/* Gliese One · hoje.js (v0.50, redesenho fase 3)
-   Ecrã Hoje num só sítio: título e data, cartão «Agora» (visita em curso ou a próxima,
-   com um botão principal), pesquisa de cliente e «A seguir» com no máximo 5 linhas.
-   Substitui as camadas antigas (vistas, sincro, preparar, vidro, panorama); as funções
-   delas continuam disponíveis (alertas, roteiro, por fechar, preparar, pedir documentos). */
+/* Gliese One · hoje.js (v0.50; refeito na v0.74 como página de trabalho do Rui)
+   Título e data, e blocos em duas colunas (uma no iPhone):
+   · principal: Agora (visita em curso ou a próxima), Precisa de ti (máx. 5 linhas), Esta semana
+   · lateral: Relatórios por enviar, Visitas de contrato no ano, Equipamentos de medição, Abertos há pouco
+   «Personalizar» mostra, esconde e ordena os blocos. A escolha fica nas definições (segue para
+   os outros dispositivos) num só texto, para a fusão da nuvem não misturar duas ordens:
+   hojeBlocos = 'agora,seguir,semana|rel,contrato,equip,rec|escondidos'.
+   Regra: cada número abre a lista que o explica. */
 (function(){
 var G = window.G1, E = G.E, I = G.icon;
 
@@ -14493,31 +14789,41 @@ function extras(c, v){
     (t ? '<a class="btn" href="' + t + '">Ligar</a>' : '') +
     '<button class="btn" data-a="abrirCliente"' + a + '>' + I('clientes') + 'Ficha</button>';
 }
+/* factos do cliente no cartão «Agora» */
+function factos(c){
+  var nc = G.ncsAbertas(c).length, at = G.ncsAtraso(c).length, y = null;
+  try{ y = G.resumoAnoContrato(c); }catch(e){ G.err(e, 'hoje.contrato'); }
+  var L = [['Trabalhadores', c.trabalhadores.length || '–'], ['NC em aberto', nc + (at ? ', ' + at + ' fora de prazo' : '')]];
+  if(y && y.total) L.push(['Visitas do ano de contrato', y.feitas + ' de ' + y.total]);
+  if(c.interlocutor) L.push(['Contacto', c.interlocutor]);
+  return '<dl class="hj-factos">' + L.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + E(x[1]) + '</dd></div>'; }).join('') + '</dl>';
+}
 function agora(){
   var x = curso();
   if(x){ var p = { pct:G.pctVisita(x.c, x.v) };
     return '<section class="card hj-agora em-curso"><span class="hj-et">Visita em curso</span><h2 class="hj-nome">' + E(x.c.nome) + '</h2>' +
       '<p class="hj-det">' + E([x.c.estab, x.c.localidade].filter(Boolean).join(' · ')) + (x.c.estab || x.c.localidade ? ' · ' : '') + p.pct + '% feito</p>' +
-      '<div class="hj-prog"><i style="width:' + Math.max(3, p.pct) + '%"></i></div>' +
+      '<div class="hj-prog"><i style="width:' + Math.max(3, p.pct) + '%"></i></div>' + factos(x.c) +
       '<div class="hj-acoes"><button class="btn p hj-main" data-a="abrirVisita" data-cli="' + x.c.id + '" data-vis="' + x.v.id + '">Continuar visita</button>' + extras(x.c, x.v) + '</div></section>';
   }
   var px = proxima();
   if(px){ var c = px.c, v = px.v, hj = v.data === G.hoje();
     return '<section class="card hj-agora' + (hj ? ' de-hoje' : '') + '"><span class="hj-et">' + (hj ? 'Visita de hoje' : 'Próxima visita') + '</span><h2 class="hj-nome">' + E(c.nome) + '</h2>' +
-      '<p class="hj-det">' + quando(v) + (c.localidade ? ' · ' + E(c.localidade) : '') + ' · ' + (v.confirmada ? 'confirmada' : 'por confirmar') + '</p>' +
+      '<p class="hj-det">' + quando(v) + (c.localidade ? ' · ' + E(c.localidade) : '') + ' · ' + (v.confirmada ? 'confirmada' : 'por confirmar') + '</p>' + factos(c) +
       '<div class="hj-acoes"><button class="btn p hj-main" data-a="iniciarVisita" data-cli="' + c.id + '" data-vis="' + v.id + '">Começar visita</button>' +
       '<button class="btn" data-a="prepVisita" data-cli="' + c.id + '" data-vis="' + v.id + '">' + I('exp') + 'Preparar</button>' + extras(c, v) + '</div></section>';
   }
   return '<section class="card hj-agora vazio-a"><span class="hj-et">Próxima visita</span><h2 class="hj-nome">Nenhuma visita marcada</h2><p class="hj-det">Marca as visitas na Agenda: ela propõe datas pelos clientes em atraso.</p>' +
     '<div class="hj-acoes"><button class="btn p hj-main" data-a="tab" data-tab="planear">Abrir Agenda</button></div></section>';
 }
-/* «A seguir»: lista única por prioridade (a visita em curso já está no cartão de cima) */
+/* «Precisa de ti»: lista única por prioridade (a visita em curso já está no cartão de cima) */
 function lista(){
   var L = (G.aSeguir ? G.aSeguir() : []).filter(function(x){ return x.p > 0; }).map(function(x){
     if(/irSecao/.test(x.a)) x.a = /Por fechar/.test(x.a) ? 'data-a="verPorFechar"' : 'data-a="verSemana"';
     return x; });
   var R = G.roteiro ? G.roteiro(7) : [];
-  if(R.length && !L.some(function(x){ return /verSemana/.test(x.a); }))
+  /* com o bloco «Esta semana» à vista, a linha dos próximos 7 dias seria repetida */
+  if(R.length && visivel('semana') === false && !L.some(function(x){ return /verSemana/.test(x.a); }))
     L.push({ p:2.5, c:'#2f6fd6', i:'cal', t:R.length + ' visita(s) nos próximos 7 dias', d:'Mapa, Ligar, Pedir documentos e Preparar', a:'data-a="verSemana"', b:'Ver' });
   var A = G.alertas ? G.alertas() : {};
   [['fimContrato', 'ano(s) de contrato a terminar sem visita', '#c62828'], ['semVisita', 'contrato(s) que ficaram sem visita', '#c62828'], ['admissoes', 'admitido(s) sem formação registada', '#c62828'], ['contratos', 'contrato(s) a terminar em 30 dias', '#a87400'], ['prazos', 'obrigação(ões) a caducar em 60 dias', '#a87400']].forEach(function(k){
@@ -14528,26 +14834,139 @@ function lista(){
 function linha(x){ return '<div class="row"><span class="ico" style="--c:' + x.c + '">' + I(x.i) + '</span><div class="tx"><b>' + E(x.t) + '</b><span>' + E(x.d) + '</span></div><button class="btn sm" ' + x.a + '>' + E(x.b) + '</button></div>'; }
 function blocoSeguir(){
   var L = lista();
-  if(!L.length) return '<h2 class="s">A seguir</h2><div class="lista seguir"><div class="vazio">Está tudo em dia.</div></div>';
+  if(!L.length) return bloco('Precisa de ti', '', '<div class="lista seguir"><div class="vazio">Está tudo em dia.</div></div>');
   var mais = L.slice(5);
-  return '<h2 class="s">A seguir <span class="pill">' + L.length + '</span></h2><div class="lista seguir">' + L.slice(0, 5).map(linha).join('') + '</div>' +
-    (mais.length ? '<details class="hj-mais"><summary>Mais ' + mais.length + '</summary><div class="lista seguir">' + mais.map(linha).join('') + '</div></details>' : '');
+  return bloco('Precisa de ti', '<span class="pill">' + L.length + '</span>', '<div class="lista seguir">' + L.slice(0, 5).map(linha).join('') + '</div>' +
+    (mais.length ? '<details class="hj-mais"><summary>Mais ' + mais.length + '</summary><div class="lista seguir">' + mais.map(linha).join('') + '</div></details>' : ''));
 }
 function estadoSinc(){
   var sm = G.D.defs.safemedEm; if(!sm) return 'SafeMed por sincronizar';
   var d = Math.floor((Date.now() - new Date(sm)) / 864e5);
   return 'SafeMed ' + (d <= 0 ? 'sincronizado hoje' : d === 1 ? 'sincronizado ontem' : 'sincronizado há ' + d + ' dias');
 }
+function bloco(tit, dir, corpo){ return '<section class="card hj-b"><header><h2>' + tit + '</h2>' + (dir ? '<div class="hj-d">' + dir + '</div>' : '') + '</header>' + corpo + '</section>'; }
+function ini(c){ return '<span class="g-ini">' + E(G.iniciais(c.nome)) + '</span>'; }
+function plural(n, um, varios){ return n + ' ' + (n === 1 ? um : varios); }
+
+/* ---------- Esta semana (ao fim de semana mostra a seguinte) ---------- */
+function blocoSemana(){
+  var h = G.hoje(), dw = (new Date(h + 'T12:00:00').getDay() + 6) % 7, prox = dw > 4, seg = G.somaDias(h, prox ? 7 - dw : -dw), D = {};
+  G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(/^(marcada|em curso|concluida)$/.test(v.estado) && v.data >= seg && v.data <= G.somaDias(seg, 6)) (D[v.data] = D[v.data] || []).push([c, v]); }); });
+  var html = '';
+  for(var i = 0; i < 7; i++){
+    var d = G.somaDias(seg, i), L = (D[d] || []).sort(function(a, b){ return (a[1].hora || '') < (b[1].hora || '') ? -1 : 1; }), fer = G.feriado(d);
+    if(i > 4 && !L.length) continue;   /* sábado e domingo só com visitas */
+    html += '<div class="hj-dia' + (d === h ? ' hj' : '') + (L.length ? '' : ' livre') + '"><small>' + new Date(d + 'T12:00:00').toLocaleDateString('pt-PT', { weekday:'short' }).replace('.', '').slice(0, 3) + ' <b>' + Number(d.slice(8)) + '</b></small><div>' +
+      L.map(function(x){ var v = x[1], e = v.estado === 'concluida' ? 'feita' : v.estado === 'em curso' ? 'em curso' : v.porFechar ? 'por fechar' : v.confirmada ? '' : 'por confirmar';
+        return '<button class="hj-ev' + (e ? ' ' + e.replace(' ', '-') : '') + '" data-a="abrirCliente" data-cli="' + x[0].id + '" title="' + E(x[0].nome) + '"><b>' + E(x[0].nome) + '</b><span>' + E([v.hora, e].filter(Boolean).join(', ')) + '</span></button>'; }).join('') +
+      (L.length ? '' : '<span class="mini">' + E(fer || 'Livre') + '</span>') + '</div></div>'; }
+  return bloco(prox ? 'Próxima semana' : 'Esta semana', '<button class="btn sm" data-a="verSemana">Próximos 7 dias</button><button class="btn sm" data-a="hjAgendaMes">Agenda</button>', '<div class="hj-sem">' + html + '</div>');
+}
+G.A.hjAgendaMes = function(){ G.est.agTab = 'mes'; G.ir('planear'); window.scrollTo(0, 0); };
+
+/* ---------- Relatórios por enviar: visitas concluídas na app nos últimos 90 dias sem marca de enviado ---------- */
+G.relPorEnviar = function(){
+  var h = G.hoje(), de = G.somaDias(h, -90), L = [];
+  G.vistos().forEach(function(c){ c.visitas.forEach(function(v){ if(v.estado === 'concluida' && !v.importada && !v.enviado && v.data >= de && v.data <= h) L.push([c, v]); }); });
+  return L.sort(function(a, b){ return a[1].data < b[1].data ? -1 : 1; });
+};
+function blocoRel(){
+  var L = G.relPorEnviar(), h = G.hoje();
+  return bloco('Relatórios por enviar', L.length ? '<span class="pill">' + L.length + '</span>' : '', L.length ? '<div class="hj-l">' + L.slice(0, 4).map(function(x){ var n = G.difDias(h, x[1].data);
+      return '<button class="row" data-a="abrirRelatorio" data-cli="' + x[0].id + '" data-vis="' + x[1].id + '">' + ini(x[0]) + '<div class="tx"><b>' + E(x[0].nome) + '</b><span>Visita de ' + G.dataPT(x[1].data) + (x[1].rascunho ? ' · rascunho no Outlook' : '') + '</span></div><span class="pill' + (n > 5 ? ' ko' : '') + '">' + (n ? plural(n, 'dia', 'dias') : 'hoje') + '</span></button>'; }).join('') + '</div>' +
+      (L.length > 4 ? '<button class="btn sm hj-todos" data-a="tab" data-tab="relatorios">Ver todos</button>' : '') : '<p class="mini">Nenhum nos últimos 90 dias.</p>');
+}
+
+/* ---------- Visitas de contrato no ano civil (períodos de contrato cuja visita, ou data proposta, cai no ano) ---------- */
+function contratoAno(){
+  var a = G.hoje().slice(0, 4), r = { a:a, total:0, feitas:0, marcadas:0, planeadas:0, falta:0, L:[] };
+  G.vistos().forEach(function(c){ if(!G.planeavelAno(c)) return;
+    G.coberturaAno(c, a).forEach(function(x){ var e = x.vis && x.vis.estado; r.total++;
+      if(e === 'concluida' || e === 'em curso'){ r.feitas++; return; }
+      if(e === 'marcada') r.marcadas++; else if(e === 'planeada') r.planeadas++; else r.falta++;
+      r.L.push({ c:c, data:x.data, e:e === 'marcada' ? 'Marcada' : e === 'planeada' ? 'Planeada' : 'Por marcar' }); }); });
+  r.L.sort(function(x, y){ return x.data < y.data ? -1 : 1; });
+  return r;
+}
+function blocoContrato(){
+  var r; try{ r = contratoAno(); }catch(e){ G.err(e, 'hoje.contratoAno'); return ''; }
+  if(!r.total) return bloco('Visitas de contrato em ' + r.a, '', '<p class="mini">Sem visitas de contrato previstas este ano.</p>');
+  var n = r.total - r.feitas, det = [[r.marcadas, 'marcada', 'marcadas'], [r.planeadas, 'planeada', 'planeadas'], [r.falta, 'por marcar', 'por marcar']].filter(function(x){ return x[0]; }).map(function(x){ return plural(x[0], x[1], x[2]); }).join(', ');
+  return bloco('Visitas de contrato em ' + r.a, '', '<p class="hj-num"><b>' + r.feitas + '</b> de ' + r.total + ' feitas</p><div class="hj-prog"><i style="width:' + Math.round(r.feitas / r.total * 100) + '%"></i></div>' +
+    (n ? '<div class="row"><div class="tx"><b>' + (n === 1 ? 'Falta 1' : 'Faltam ' + n) + '</b><span>' + det + '</span></div><button class="btn sm" data-a="hjContrato">Ver</button></div>' : '<p class="mini">Todas feitas.</p>'));
+}
+G.A.hjContrato = function(){
+  var r = contratoAno(), h = G.hoje();
+  G.folha({ titulo:'Visitas de contrato por fazer em ' + r.a, larga:true, corpo:'<div class="lista">' + (r.L.map(function(x){
+      return '<button class="row" data-a="abrirCliAlerta" data-cli="' + x.c.id + '"><div class="tx"><b>' + E(x.c.nome) + (x.c.estab ? ' · ' + E(x.c.estab) : '') + '</b><span>' + (x.e === 'Por marcar' ? 'Data proposta ' : x.e + ' para ') + G.dataPT(x.data) + '</span></div><span class="pill' + (x.data < h ? ' ko">Data passada' : '">' + x.e) + '</span></button>'; }).join('') || '<div class="vazio">Todas feitas.</div>') + '</div>' +
+      '<p class="mini">Conta os períodos de contrato cuja visita, ou data proposta, cai em ' + r.a + '. Clientes sem instalações, rescindidos ou suspensos não entram.</p>',
+    rodape:'<button class="btn" data-a="hjPlanoAno">Plano do ano na Agenda</button><span style="flex:1"></span><button class="btn" data-a="fecharFolha">Fechar</button>' });
+};
+G.A.hjPlanoAno = function(){ G.fecharFolha(); G.A.planoAnoCarteira(); };
+
+/* ---------- Equipamentos de medição ---------- */
+function blocoEquip(){
+  var h = G.hoje(), s = G.certSon(), n = s.validade ? G.difDias(s.validade, h) : null;
+  var L = [['Sonómetro', s.cert, n == null ? ['', 'Sem data'] : n < 0 ? ['ko', 'Caducado a ' + G.dataPT(s.validade)] : [n < 60 ? 'pe' : 'ok', 'Válido até ' + G.dataPT(s.validade)]]]
+    .concat(G.CERTS_OUTROS.map(function(x){ var m = G.difDias(h, x.de); return [x.n, x.cert, [m > 365 ? 'ko' : m > 305 ? 'pe' : 'ok', 'Calibrado a ' + G.dataPT(x.de)]]; }));
+  return bloco('Equipamentos de medição', '', '<div class="hj-l">' + L.map(function(x){ return '<button class="row" data-a="hjEquip"><div class="tx"><b>' + E(x[0]) + '</b><span>' + E(x[1] || 'Sem certificado') + '</span></div><span class="pill ' + x[2][0] + '">' + x[2][1] + '</span></button>'; }).join('') + '</div>');
+}
+G.A.hjEquip = function(){ G.est.defSeg = 'equip'; G.ir('defs'); window.scrollTo(0, 0); };
+
+/* ---------- Abertos há pouco ---------- */
+function blocoRec(){
+  var L = (G.recentes ? G.recentes() : []).slice(0, 4);
+  return bloco('Abertos há pouco', '', L.length ? '<div class="hj-l">' + L.map(function(c){ return '<button class="row" data-a="abrirCliente" data-cli="' + c.id + '" data-sub="pano">' + ini(c) + '<div class="tx"><b>' + E(c.nome) + '</b><span>' + E(c.estab || c.localidade || '') + '</span></div></button>'; }).join('') + '</div>' : '<p class="mini">Os clientes que abrires aparecem aqui.</p>');
+}
+
+/* ---------- blocos e personalização ---------- */
+var BLOCOS = { agora:['Agora: visita em curso ou a próxima', agora], seguir:['Precisa de ti', blocoSeguir], semana:['Esta semana', blocoSemana],
+  rel:['Relatórios por enviar', blocoRel], contrato:['Visitas de contrato no ano', blocoContrato], equip:['Equipamentos de medição', blocoEquip], rec:['Abertos há pouco', blocoRec] };
+var PADRAO = [['agora', 'seguir', 'semana'], ['rel', 'contrato', 'equip', 'rec']];
+/* {cols:[[…],[…]], off:[…]}: blocos desconhecidos saem, blocos novos entram no fim da sua coluna */
+function arranjo(){
+  var p = String(G.D.defs.hojeBlocos || '').split('|').map(function(x){ return x.split(',').filter(function(k, i, l){ return BLOCOS[k] && l.indexOf(k) === i; }); });
+  return { off:p[2] || [], cols:PADRAO.map(function(pad, i){ var l = (p[i] || []).filter(function(k){ return pad.indexOf(k) >= 0; }); return l.concat(pad.filter(function(k){ return l.indexOf(k) < 0; })); }) };
+}
+function gravarArranjo(a){ G.D.defs.hojeBlocos = a.cols[0].join(',') + '|' + a.cols[1].join(',') + '|' + a.off.join(','); G.guardarDefs(); }
+function visivel(k){ return arranjo().off.indexOf(k) < 0; }
+function corpoPers(){
+  var a = arranjo();
+  return ['Coluna principal', 'Coluna lateral'].map(function(t, i){ var C = a.cols[i];
+    return '<h3>' + t + '</h3><div class="lista">' + C.map(function(k, j){ var n = E(BLOCOS[k][0]);
+      return '<div class="row"><label class="chk hj-chk"><input type="checkbox" data-hj-ver="' + k + '"' + (a.off.indexOf(k) < 0 ? ' checked' : '') + '><span>' + n + '</span></label>' +
+        '<button class="btn sm" data-a="hjMover" data-k="' + k + '" data-d="-1" aria-label="Subir ' + n + '"' + (j ? '' : ' disabled') + '>Subir</button><button class="btn sm" data-a="hjMover" data-k="' + k + '" data-d="1" aria-label="Descer ' + n + '"' + (j < C.length - 1 ? '' : ' disabled') + '>Descer</button></div>'; }).join('') + '</div>'; }).join('') +
+    '<h3>Fundo</h3><div class="lista"><div class="row"><label class="chk hj-chk"><input type="checkbox" data-hj-fundo' + (G.D.defs.fundo === 'ondas' ? ' checked' : '') + '><span>Fundo com ondas de cor (em toda a app)</span></label></div></div>';
+}
+function refazerPers(){ var e = document.getElementById('hj-pers'); if(e) e.innerHTML = corpoPers(); G.render(); }
+G.A.hjPers = function(){ G.folha({ titulo:'Personalizar o Hoje', corpo:'<div id="hj-pers">' + corpoPers() + '</div>', rodape:'<button class="btn" data-a="hjRepor">Repor</button><span style="flex:1"></span><button class="btn p" data-a="fecharFolha">Feito</button>' }); };
+G.A.hjMover = function(el){
+  var a = arranjo(), k = el.getAttribute('data-k'), d = Number(el.getAttribute('data-d'));
+  a.cols.forEach(function(C){ var i = C.indexOf(k); if(i < 0 || !C[i + d]) return; C[i] = C[i + d]; C[i + d] = k; });
+  gravarArranjo(a); refazerPers();
+  var b = document.querySelector('#hj-pers [data-k="' + k + '"][data-d="' + d + '"]:not([disabled])') || document.querySelector('#hj-pers [data-k="' + k + '"]:not([disabled])'); if(b) b.focus();
+};
+G.A.hjRepor = function(){ G.D.defs.hojeBlocos = ''; G.D.defs.fundo = ''; G.guardarDefs(); G.aplicarFundo(); refazerPers(); };
+document.addEventListener('change', function(ev){
+  var t = ev.target, k = t.getAttribute && t.getAttribute('data-hj-ver');
+  if(k){ var a = arranjo(); a.off = a.off.filter(function(x){ return x !== k; }); if(!t.checked) a.off.push(k); gravarArranjo(a); G.render(); }
+  else if(t.hasAttribute && t.hasAttribute('data-hj-fundo')){ G.D.defs.fundo = t.checked ? 'ondas' : ''; G.guardarDefs(); G.aplicarFundo(); }
+});
+/* fundo liso por defeito; as ondas da v0.11 ficam como opção */
+G.aplicarFundo = function(){ document.body.classList.toggle('liso', G.D.defs.fundo !== 'ondas'); };
+
 G.V.hoje = function(){
   var cls = G.vistos();
-  var html = '<h1 class="t">Hoje</h1><p class="sub">' + E(dataLonga()) + (cls.length ? ' · ' + E(estadoSinc()) : '') + '</p>';
+  var html = '<div class="hj-topo"><div><h1 class="t">Hoje</h1><p class="sub">' + E(dataLonga()) + (cls.length ? ' · ' + E(estadoSinc()) : '') + '</p></div>' + (cls.length ? '<button class="btn" data-a="hjPers">Personalizar</button>' : '') + '</div>';
   if(!cls.length){
     var nv = G.nuvemLigada && G.nuvemLigada();
     return html + '<div class="card vazio-nuvem hj-vazio"><h3 style="margin-top:0">' + I('clientes') + 'Ainda sem clientes neste dispositivo</h3><p class="mini">' +
       (nv ? 'A nuvem está ligada mas ainda não tem clientes. No computador onde tens os clientes, entra em Definições › Nuvem com a mesma conta: os clientes sobem e aparecem aqui.' : 'Entra na nuvem com a tua conta para trazer os clientes do computador. No computador, os clientes vêm do SafeMed (Agenda › Pedidos ao SafeMed › Sincronizar clientes).') +
       '</p><div class="barra"><button class="btn p" data-a="irNuvem">Abrir Nuvem</button><button class="btn" data-a="importar">' + I('imp') + 'Importar</button><button class="btn" data-a="novoCliente">' + I('mais') + 'Novo cliente</button></div></div>';
   }
-  return html + agora() + (G.caixaPesquisa ? G.caixaPesquisa() : '') + blocoSeguir();
+  var a = arranjo(), cols = a.cols.map(function(C){ return C.filter(function(k){ return a.off.indexOf(k) < 0; }).map(function(k){ return BLOCOS[k][1](); }).join(''); });
+  /* a pesquisa fica aqui para o iPhone; no computador está na barra lateral (Procurar) */
+  return html + (G.caixaPesquisa ? '<div class="hj-pesq">' + G.caixaPesquisa() + '</div>' : '') + '<div class="hj-cols' + (cols[0] && cols[1] ? '' : ' uma') + '">' + cols.map(function(h){ return h ? '<div class="hj-col">' + h + '</div>' : ''; }).join('') + '</div>';
 };
 
 /* folhas que substituem as secções antigas do Hoje */
@@ -18911,10 +19330,11 @@ G.A.certTirar = function(el){
 var G = window.G1, E = G.E;
 var GUIAS = {
   hoje:['Hoje', [
-    'O cartão de cima é o que tens para fazer agora: a visita em curso ou a próxima visita marcada. O botão grande começa ou continua a visita.',
+    'O cartão escuro é o que tens para fazer agora: a visita em curso ou a próxima visita marcada. O botão grande começa ou continua a visita.',
     '<b>Preparar</b> faz a ficha da visita em PDF (NC abertas, prazos, documentos a pedir). Mapa e Ligar usam a morada e o telefone da ficha.',
-    'Procura qualquer cliente pelo nome, NIF ou localidade e carrega em Enter para abrir.',
-    '<b>A seguir</b> junta tudo o que precisa de ti, por ordem: visitas por fechar no SafeMed, visitas por confirmar, pedidos ao SafeMed, atrasos, NC fora de prazo e alertas de contratos e formação. Toca em «Ver» para tratar.']],
+    '<b>Precisa de ti</b> junta tudo o que está por tratar, por ordem: visitas por fechar no SafeMed, por confirmar, pedidos ao SafeMed, atrasos, NC fora de prazo e alertas de contratos e formação. Toca em «Ver» para tratar.',
+    '<b>Personalizar</b> mostra, esconde e ordena os blocos. A escolha segue para os teus outros dispositivos.',
+    'Para abrir um cliente, uma app ou um ecrã: <b>Procurar</b> na barra lateral (⌘K ou Ctrl+K). No iPhone, a pesquisa está neste ecrã.']],
   clientes:['Clientes', [
     'A lista é a tua carteira do SafeMed: dados, estabelecimentos, contactos, contratos e trabalhadores.',
     'Cada estabelecimento tem a sua ficha.',
@@ -18980,6 +19400,7 @@ async function iniciar(){
   await G.iniciarDados();
   if(G.semearDefs) G.semearDefs();
   if(G.acertarCertSon && G.acertarCertSon()) G.guardarDefs();   /* v0.72: certificado novo do sonómetro */
+  G.aplicarFundo();
   if(G.aplicarParametros) G.aplicarParametros();
   if(G.aplicarPadroes) try{ G.aplicarPadroes(); }catch(e){ G.err(e, 'padroes'); }
   if(G.bibPronta) await G.bibPronta();

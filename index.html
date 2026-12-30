@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.79.0;nome=Gliese One">
-<title>Gliese One v0.79.0</title>
+<meta name="gliese-app" content="id=one;versao=0.80.0;nome=Gliese One">
+<title>Gliese One v0.80.0</title>
 <!--
-  Gliese One v0.79.0 · 30/12/2026
+  Gliese One v0.80.0 · 30/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1415,6 +1415,19 @@ button.emp-cab:focus-visible::after{outline:2px solid var(--navy2);outline-offse
 .sit-fs{border:0;padding:0;margin:0;min-width:0;opacity:.6}
 @media (max-width:420px){ .sit-b{font-size:13.5px;gap:6px;padding:0 4px} .emp-l .btn{min-height:42px} }
 
+/* ---------- v0.80 · voltar: linha no topo dos ecrãs e visor de documentos (voltar.js) ---------- */
+.nav-volta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 6px}
+.nav-volta .btn.l{padding-left:0;padding-right:0;min-height:40px;margin:0}
+.nav-volta.mv{margin:0}
+.vd-painel{position:fixed;inset:0;z-index:950;background:#e8e8ed;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.vd-painel iframe{flex:1;border:0;width:100%;background:#fff}
+.vd-top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid #dfe3e8}
+.vd-top .btn{flex:none;min-height:40px}
+.vd-top .btn[hidden]{display:none}
+.vd-t{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-painel,#pd-painel{padding-top:env(safe-area-inset-top,0px)}
+@media print{.nav-volta{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -1448,7 +1461,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.79.0';
+G.VERSAO = '0.80.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -1695,10 +1708,10 @@ G.confirmar = function(msg, sim, txtSim){
 /* ---------- navegação ---------- */
 G.ir = function(tab, extra){
   G.est.tab = tab; if(extra) Object.assign(G.est, extra);
-  try{ history.replaceState(null, '', '#' + tab + (G.est.cli && (tab === 'clientes') ? '/' + G.est.cli + '/' + G.est.sub : '')); }catch(e){ /* file:// em alguns browsers */ G.err(e, 'hash'); }
   G.render();
 };
 G.render = function(){
+  if(G.marcarLocal) G.marcarLocal();   /* v0.80: endereço e histórico (voltar.js) */
   var tabs = document.querySelectorAll('[data-tab]');
   for(var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === G.est.tab);
   var m = document.getElementById('main');
@@ -6279,7 +6292,7 @@ function previsao(c, v){
     '<button class="btn" data-a="prazosRel" data-cli="' + E(c.id) + '" data-vis="' + E(v.id) + '" title="Prazos do plano de ação a contar da data desta visita">Prazos</button>' +
     (rst ? '<button class="btn" data-a="escolherRel" title="Escolher o que entra no relatório: secções, quadros e linhas">Escolher conteúdo</button>' : '') +
     (rst ? '<button class="btn" data-a="relatoriosRST" data-cli="' + E(c.id) + '" data-vis="' + E(v.id) + '" title="Vista gestor, médico, trabalhador, ficha de posto, afixação, plano e IPAR">' + I('relatorios') + 'Outros relatórios</button>' : '') +
-    '<button class="btn" data-a="pdfRel">' + I('relatorios') + 'Descarregar PDF</button>' + (rst ? '<button class="btn" data-a="abrirRelSep">Abrir em separador</button>' : '') +
+    '<button class="btn" data-a="pdfRel">' + I('relatorios') + 'Descarregar PDF</button>' + (rst ? '<button class="btn" data-a="abrirRelSep">Abrir em grande</button>' : '') +
     '<button class="btn p" data-a="fecharEnviar" title="Grava o relatório e o dossier na pasta do cliente, pede o rascunho com o PDF e abre o PDF">' + I('mail') + 'Fechar e enviar</button>' +
     '<button class="btn" data-a="gravarRel">' + I('pasta') + 'Gravar na pasta</button><button class="btn" data-a="emailRel">' + I('mail') + 'Enviar ao cliente</button>' +
     (v.enviado ? '<button class="btn" data-a="relEnviado" title="Tocar para anular">Enviado a ' + G.dataPT(v.enviado) + '</button>' : '<button class="btn" data-a="relEnviado">Marcar como enviado</button>') +
@@ -8151,7 +8164,7 @@ G.A.abrirPlantas = async function(){
   p.style.cssText = 'position:fixed;inset:0;z-index:900;background:#ece6e0;display:flex;flex-direction:column';
   var kit = G.appTemKit && G.appTemKit(a.html);
   p.innerHTML = '<div class="barra" style="margin:0;padding:10px 16px;' + (kit ? 'display:none;' : '') + 'border-bottom:1px solid var(--line, #e5e5ea);align-items:center"><b style="flex:1">Plant Designer v' + E(a.versao || '') + ' · ' + E(c.nome) + '</b><span class="mini" style="margin-right:10px">No fim, «Enviar à RST Avença» na app envia as plantas para este cliente</span><button class="btn p" data-a="fecharPlantas">Voltar ao Gliese One</button></div><iframe title="Plant Designer" style="flex:1;border:0;width:100%"></iframe>';
-  document.body.appendChild(p);
+  document.body.appendChild(p); G.garantirSaida(p, p.firstChild);
   var fr = p.querySelector('iframe'), d = fr.contentWindow.document; d.open(); d.write(html); d.close();
   CORRER = { c:c.id, win:fr.contentWindow, nonce:nonce, pronto:false, aceite:null };
   G._plantasCorrer = CORRER;
@@ -8317,7 +8330,7 @@ G.temaApp = function(id){ return '<style id="g1-tema">' + TEMA_BASE + '@media sc
 /* prepara o HTML de uma app: shim do Gliese Link no início do <head>, tema no fim */
 G.appTemKit = function(html){ return String(lerMeta(html).kit || '') === '1'; };
 G.prepararApp = function(html, id, shimTxt){
-  html = G.trocarHubTexto(html);
+  html = G.trocarHubTexto(html); shimTxt += G.SHIM_VOLTAR;   /* v0.80: documentos no visor, com saída */
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head([^>]*)>/i, '<head$1>' + shimTxt) : shimTxt + html;
   /* apps refeitas com o kit Gliese One (v8/v4…) já têm o design certo: sem tema por cima */
   if(G.appTemKit(html)) return html;
@@ -8339,7 +8352,7 @@ G.A.abrirAppMed = async function(el){
   var p = document.createElement('div'); p.id = 'am-painel'; p.className = 'am-painel' + (G.appTemKit(h.html) ? ' kit' : '');
   p.innerHTML = '<div class="am-top" style="--c:' + a.c + '"><div class="am-tx"><b>' + E(a.n) + ' v' + E(h.versao || '') + '</b><span>' + E(c.nome) + ' · no fim toca em «Enviar» na app para os resultados ficarem neste cliente</span></div>' +
     '<button class="btn" data-a="fecharAppMed">Voltar ao Gliese One</button></div><iframe title="' + E(a.n) + '"></iframe>';
-  document.body.appendChild(p); document.body.classList.add('am-aberto');
+  document.body.appendChild(p); document.body.classList.add('am-aberto'); G.garantirSaida(p, p.firstChild);
   var fr = p.querySelector('iframe'), d = fr.contentWindow.document; d.open(); d.write(html); d.close();
   CORRER = { id:id, c:c.id, win:fr.contentWindow, nonce:nonce, pronto:false, aceite:null, f:fid, kit:!!(fid && el.getAttribute('data-kit')) };
   G._appMedCorrer = CORRER;
@@ -9300,7 +9313,7 @@ G.abrirRelatoriosRST = function(c, visId, acao){
     w.App.go = function(passo){ if(passo === 'av_rel' || passo === 'av_portal' || passo === 'arquivo') return ir.apply(w.App, arguments); if(w.toast) w.toast('No Gliese One este ponto trata-se no separador do cliente'); };
     ir.call(w.App, 'av_rel');
     /* documentos abertos em novos separadores passam pela camada de layout (números, tabelas, escolher conteúdo) */
-    var wo = w.open;
+    G.ligarJanela(w); var wo = w.open;   /* v0.80: abrem no visor */
     w.open = function(){ var x = wo.apply(w, arguments); try{ if(x && x.document && x.document.write){ var ow = x.document.write.bind(x.document); x.document.write = function(t){ return ow(G.melhorarDocRST ? G.melhorarDocRST(String(t)) : t); }; } }catch(e){} return x; };
     p.querySelector('.rst-carregar').remove(); fr.style.opacity = 1;
     if(acao === 'visita' && visId) w.App.avRelVisita(visId);
@@ -18188,23 +18201,7 @@ G.docDaMoldura = function(fr){
   var h = '<!DOCTYPE html>' + fr.contentDocument.documentElement.outerHTML; if(G.semEditar) h = G.semEditar(h);
   return h.replace(/<div id="rg-panel"[\s\S]*?<\/div><\/div>(?=\s*(<button|<script|<\/body))/i, '');
 };
-function movel(){ return /^(iPad|iPhone)$/.test(G.dispositivo()); }
-/* separador próprio: o documento sozinho, com «Guardar PDF». No iPad é o caminho certo, porque imprimir uma
-   moldura no Safari pode imprimir a app em vez do documento. Tem de ser chamado logo no toque */
-G.abrirDoc = function(h, nome){
-  var barra = '<div class="g1-barra"><button onclick="window.print()">Guardar PDF</button><button onclick="window.close()" class="s">Fechar</button><span>' +
-    (movel() ? 'No ecrã de impressão, toca em Partilhar e depois em «Guardar em Ficheiros».' : 'Na impressão, escolhe «Guardar como PDF».') + '</span></div>' +
-    '<style>.g1-barra{position:sticky;top:0;z-index:10000;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:#0d1f2d;color:#fff;font:14px Inter,Arial,sans-serif}.g1-barra button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#0f3063;font:700 15px Inter,Arial,sans-serif}.g1-barra .s{background:rgba(255,255,255,.18);color:#fff}.gd-bar,.pv-bar,.rg-fab,.rg-btn,#rg-panel{display:none!important}@media print{.g1-barra{display:none!important}}</style>';
-  h = h.replace(/<title>[^<]*<\/title>/i, '').replace(/<\/head>/i, function(){ return '<title>' + E(nome) + '</title></head>'; }).replace(/<body[^>]*>/i, function(x){ return x + barra; });
-  var w = window.open('', '_blank');
-  if(w){ w.document.open(); w.document.write(h); w.document.close(); return true; }
-  G.toast('O browser bloqueou o separador: autoriza as janelas desta página e tenta outra vez'); return false;
-};
-G.imprimirMoldura = function(fr, nome){
-  if(movel()) return G.abrirDoc(G.docDaMoldura(fr), nome);
-  try{ fr.contentDocument.title = nome; }catch(e){ G.err(e, 'pdf.titulo'); }
-  fr.contentWindow.focus(); fr.contentWindow.print(); G.toast('Na impressão, escolhe «Guardar como PDF»'); return true;
-};
+/* G.abrirDoc e G.imprimirMoldura: voltar.js (v0.80) */
 
 /* ---------- ver o relatório a meio da visita ---------- */
 /* a cópia nunca é gravada: guardar um objeto marcado como cópia não faz nada */
@@ -18216,7 +18213,7 @@ G.verRelatorio = function(c, v, t){
   var tipos = [['mensal', 'Relatório de visita'], ['registo', 'Registo de visita'], ['anual', 'Relatório anual'], ['tecnico', 'Relatório técnico']], nome = '', P = [];
   t = t || (v.ambito === 'anual' ? 'anual' : 'mensal');
   G.folha({ titulo:'Ver relatório · ' + c.nome, larga:true, corpo:'<div class="seg vr-tipos">' + tipos.map(function(x){ return '<button data-vr="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div id="vr-est"></div><div id="vr-doc"></div>',
-    rodape:'<button class="btn" id="vr-pt" hidden></button><span style="flex:1"></span><button class="btn" id="vr-sep" disabled>Abrir em separador</button><button class="btn p" id="vr-pdf" disabled>' + I('relatorios') + 'Descarregar PDF</button>',
+    rodape:'<button class="btn" id="vr-pt" hidden></button><span style="flex:1"></span><button class="btn" id="vr-sep" disabled>Abrir em grande</button><button class="btn p" id="vr-pdf" disabled>' + I('relatorios') + 'Descarregar PDF</button>',
     aoAbrir:function(el){
       el.classList.add('vr');
       var est = el.querySelector('#vr-est'), doc = el.querySelector('#vr-doc'), bs = el.querySelector('#vr-sep'), bp = el.querySelector('#vr-pdf'), pt = el.querySelector('#vr-pt');
@@ -19030,7 +19027,7 @@ var pedido = 0;
 G.verDoc = function(c, k){
   var x = achar(c, k); if(!x || x.nao) return; var nome = '', P = [];
   G.folha({ titulo:x.n + ' · ' + c.nome, larga:true, corpo:'<div id="vr-est"></div><div id="vr-doc"><div class="vazio">A preparar o documento…</div></div>',
-    rodape:'<button class="btn" id="vr-pt" hidden></button><span style="flex:1"></span><button class="btn" id="vr-sep" disabled>Abrir em separador</button><button class="btn p" id="vr-pdf" disabled>' + I('relatorios') + 'Descarregar PDF</button>',
+    rodape:'<button class="btn" id="vr-pt" hidden></button><span style="flex:1"></span><button class="btn" id="vr-sep" disabled>Abrir em grande</button><button class="btn p" id="vr-pdf" disabled>' + I('relatorios') + 'Descarregar PDF</button>',
     aoAbrir:async function(el){
       el.classList.add('vr'); var meu = ++pedido, est = el.querySelector('#vr-est'), doc = el.querySelector('#vr-doc'), bs = el.querySelector('#vr-sep'), bp = el.querySelector('#vr-pdf'), pt = el.querySelector('#vr-pt');
       try{
@@ -20061,6 +20058,198 @@ Object.keys(GUIAS).forEach(function(k){
     return h.slice(0, i) + G.guia(k) + h.slice(i);
   };
 });
+})();
+
+/* ============================================================
+   GLIESE ONE · VOLTAR (v0.80.0)
+   Nenhum ecrã, documento ou app fica sem saída. Três peças:
+   1. Documentos: tudo o que abria uma janela nova (cartaz, relatórios, fichas, plantas, orçamentos, PDF)
+      abre num visor dentro da app, com «‹ Voltar» e «Início» fora do documento: não saem na impressão nem no PDF.
+      Vale para a app e para o que corre nela (apps, motor RST, Plant Designer): G.ligarJanela(w) troca o window.open.
+   2. Ecrãs: a mesma linha «‹ Voltar · Início» no topo de todos, menos no Hoje.
+   3. Retroceder do browser (botão, gesto): fecha primeiro o que está por cima (documento, app, folha) e só depois muda de ecrã.
+   ============================================================ */
+(function(){
+'use strict';
+var G = window.G1, E = G.E, nativo = window.open.bind(window);
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function ios(){ return /^(iPad|iPhone)$/.test(G.dispositivo()); }
+function instalada(){ return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+
+/* ---------- 1. visor de documentos ---------- */
+var L = [];   /* visores abertos, o de cima é o último */
+function visor(o){
+  o = o || {};
+  var p = document.createElement('div'); p.className = 'vd-painel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Documento');
+  p.innerHTML = '<div class="vd-top"><button class="btn" data-a="vdVoltar">‹ Voltar</button><button class="btn l" data-a="irInicio">Início</button><b class="vd-t"></b><button class="btn p" data-a="vdPdf" hidden>Guardar PDF</button></div><iframe title="Documento"></iframe>';
+  document.body.appendChild(p);
+  var fr = p.querySelector('iframe'), x = { p:p, fr:fr, o:o, t0:document.title, foco:document.activeElement }; L.push(x);
+  if(o.url) fr.src = o.url;
+  ligarDoc(x); fr.addEventListener('load', function(){ ligarDoc(x); acertar(x); }); setTimeout(function(){ acertar(x); }, 700);
+  p.querySelector('[data-a=vdVoltar]').focus({ preventScroll:true });
+  return x;
+}
+function win(x){ try{ return x.fr.contentWindow && x.fr.contentWindow.document ? x.fr.contentWindow : null; }catch(e){ return null; } }   /* página de outro sítio: sem acesso */
+/* «Fechar» e «Guardar em PDF» do próprio documento continuam a funcionar */
+function ligarDoc(x){
+  var w = win(x); if(!w) return;
+  if(!w.__vdPrint) w.__vdPrint = w.print;
+  w.close = function(){ fechar(x); }; w.print = function(){ imprimir(x); };
+  G.ligarJanela(w);
+}
+function acertar(x){
+  var w = win(x), d = w && w.document, b = x.p.querySelector('[data-a=vdPdf]'), t = (d && d.title) || x.o.nome || ''; if(L.indexOf(x) < 0) return;
+  x.p.querySelector('.vd-t').textContent = t.replace(/_/g, ' ');
+  if(t) document.title = t;   /* é o nome proposto para o PDF */
+  if(!d || !d.body) return;
+  if(!d.__vdEsc){ d.__vdEsc = 1; d.addEventListener('keydown', function(ev){ if(ev.key === 'Escape') fechar(x); }); }
+  if(/^blob:/.test(x.o.url || '') && ios() && !x.ficheiro) fetch(x.o.url).then(function(r){ return r.blob(); }).then(function(f){ if(f.type !== 'application/pdf') return; x.ficheiro = f; b.textContent = 'Guardar ou partilhar'; b.hidden = false; }).catch(function(e){ G.err(e, 'visor.pdf'); });
+  if(!x.o.url || (/^blob:/.test(x.o.url) && d.contentType === 'text/html')) b.hidden = !d.body.children.length || $$('[onclick*="print("]', d).some(function(k){ return k.getClientRects().length; })   /* o documento já tem o seu botão */;
+}
+function fechar(x){
+  var i = L.indexOf(x); if(i < 0) return; L.splice(i, 1); x.p.remove(); document.title = x.t0;
+  try{ if(x.foco && x.foco.focus) x.foco.focus({ preventScroll:true }); }catch(e){}
+}
+function imprimir(x){
+  var w = win(x); if(!w) return;
+  if(!ios()){ w.focus(); (w.__vdPrint || w.constructor.prototype.print).call(w); return; }
+  imprimirIOS(x.o.crua ? x.o.crua : G.docDaMoldura(x.fr), w.document.title || x.o.nome || 'Documento', function(){ try{ w.dispatchEvent(new Event('afterprint')); }catch(e){} });
+}
+/* iPhone e iPad: imprimir uma moldura no Safari pode imprimir a app em vez do documento. No Safari vai a um separador
+   próprio, com «‹ Voltar»; na app instalada um separador não teria saída, por isso o documento ocupa a página e volta */
+function imprimirIOS(h, nome, fim){
+  if(!instalada()){
+    var w = nativo('', '_blank');
+    if(w){ w.document.open(); w.document.write(comBarra(h, nome)); w.document.close(); setTimeout(function(){ try{ w.print(); }catch(e){} }, 500); if(fim) fim(); return; }
+  }
+  naPagina(h, nome, fim);
+}
+var SEM_BARRAS = '<style>.gd-bar,.pv-bar,.km-bar,.rg-fab,.rg-btn,#rg-panel{display:none!important}</style>';
+function comTitulo(h, nome){ return h.replace(/<title>[^<]*<\/title>/i, '').replace(/<\/head>/i, function(){ return '<title>' + E(nome) + '</title>' + SEM_BARRAS + '</head>'; }); }
+function comBarra(h, nome){
+  var volta = "window.close();setTimeout(function(){location.href='" + location.href.replace(/['"<>\\]/g, '') + "'},400)";
+  return comTitulo(h, nome).replace(/<body[^>]*>/i, function(m){ return m + '<div class="g1-barra"><button class="s" onclick="' + volta + '">‹ Voltar</button><button onclick="window.print()">Guardar PDF</button><span>No ecrã de impressão, toca em Partilhar e depois em «Guardar em Ficheiros».</span></div>' +
+    '<style>.g1-barra{position:sticky;top:0;z-index:10000;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:#0d1f2d;color:#fff;font:14px Inter,Arial,sans-serif}.g1-barra button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#0f3063;font:700 15px Inter,Arial,sans-serif}.g1-barra .s{background:rgba(255,255,255,.18);color:#fff}@media print{.g1-barra{display:none!important}}</style>'; });
+}
+function naPagina(h, nome, fim){
+  var d = new DOMParser().parseFromString(comTitulo(h, nome), 'text/html'), H = document.documentElement, B = document.body, pos = window.scrollY, t0 = document.title, cl = [H.getAttribute('class'), B.getAttribute('class'), H.getAttribute('style'), B.getAttribute('style')];
+  var folhas = $$('style,link[rel~=stylesheet]').map(function(s){ var m = s.media; s.media = 'not all'; return [s, m]; });
+  var filhos = $$(':scope > *', B).map(function(n){ var v = n.style.getPropertyValue('display'), k = n.style.getPropertyPriority('display'); n.style.setProperty('display', 'none', 'important'); return [n, v, k]; });
+  $$('script', d).forEach(function(s){ s.remove(); });
+  var novos = [];
+  function por(pai, n){ n = document.importNode(n, true); pai.appendChild(n); novos.push(n); return n; }
+  $$('style,link[rel~=stylesheet]', d.head).forEach(function(n){ por(document.head, n); });
+  H.className = d.documentElement.className; B.className = d.body.className; H.setAttribute('style', d.documentElement.getAttribute('style') || ''); B.setAttribute('style', d.body.getAttribute('style') || '');
+  var barra = document.createElement('div'); barra.id = 'vd-pagina'; barra.innerHTML = '<style>#vd-pagina{position:sticky;top:0;z-index:10000;display:flex;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0d1f2d}#vd-pagina button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#0f3063;font:700 15px Inter,Arial,sans-serif}@media print{#vd-pagina{display:none!important}}</style><button>‹ Voltar</button><button>Guardar PDF</button>';
+  B.appendChild(barra); novos.push(barra);
+  Array.prototype.slice.call(d.body.childNodes).forEach(function(n){ por(B, n); });
+  document.title = nome; window.scrollTo(0, 0);
+  function repor(){
+    if(!NP) return; NP = null; novos.forEach(function(n){ n.remove(); });
+    folhas.forEach(function(x){ if(x[1]) x[0].media = x[1]; else x[0].removeAttribute('media'); });
+    filhos.forEach(function(x){ x[0].style.removeProperty('display'); if(x[1]) x[0].style.setProperty('display', x[1], x[2]); });
+    [[H, 'class', 0], [B, 'class', 1], [H, 'style', 2], [B, 'style', 3]].forEach(function(x){ if(cl[x[2]] == null) x[0].removeAttribute(x[1]); else x[0].setAttribute(x[1], cl[x[2]]); });
+    document.title = t0; window.scrollTo(0, pos); if(fim) fim();
+  }
+  NP = repor; marcar();
+  var bs = barra.querySelectorAll('button'); bs[0].onclick = repor; bs[1].onclick = function(){ window.print(); };
+  setTimeout(function(){ window.print(); }, 300);   /* volta-se pelo botão: no iOS o «afterprint» pode chegar antes de o PDF estar feito */
+}
+var NP = null;
+
+/* window.open de qualquer janela da app: documentos nossos no visor; outros sítios (mapa, Claude) no browser, como antes */
+function nosso(u){ if(!u || /^about:blank$/i.test(u) || /^blob:/i.test(u)) return true; try{ var x = new URL(u, location.href); return /^https?:$/.test(x.protocol) && x.origin === location.origin; }catch(e){ return false; } }
+G.ligarJanela = function(w){
+  if(w.__vdLigada !== w.document){ w.__vdLigada = w.document;
+    w.document.addEventListener('click', function(ev){ var a = ev.target.closest && ev.target.closest('a[target=_blank]'); if(!a || a.hasAttribute('download') || !a.getAttribute('href') || !nosso(a.href)) return; ev.preventDefault(); visor({ url:a.href, nome:a.title || '' }); }, true); }
+  w.open = function(u){ u = String(u || ''); if(!nosso(u)) return nativo.apply(window, arguments); return visor(/^(about:blank)?$/i.test(u) ? {} : { url:u }).fr.contentWindow; };
+};
+/* documento completo (HTML) no visor, com «Guardar PDF» */
+G.abrirDoc = function(h, nome){ var w = visor({ nome:nome, crua:h }).fr.contentWindow; w.document.open(); w.document.write(comTitulo(h, nome)); w.document.close(); return true; };
+G.imprimirMoldura = function(fr, nome){
+  if(ios()){ imprimirIOS(G.docDaMoldura(fr), nome); return true; }
+  try{ fr.contentDocument.title = nome; }catch(e){ G.err(e, 'pdf.titulo'); }
+  fr.contentWindow.focus(); fr.contentWindow.print(); G.toast('Na impressão, escolhe «Guardar como PDF»'); return true;
+};
+G.A.vdVoltar = function(){ var x = L[L.length - 1]; if(x) fechar(x); };
+G.A.vdPdf = function(){
+  var x = L[L.length - 1]; if(!x) return; if(!x.ficheiro) return imprimir(x);
+  var f = new File([x.ficheiro], (x.o.nome || 'Documento').replace(/(\.pdf)?$/i, '.pdf'), { type:'application/pdf' });
+  if(navigator.canShare && navigator.canShare({ files:[f] })) return navigator.share({ files:[f] }).catch(function(e){ if(e.name !== 'AbortError') throw e; });
+  G.descarregar(f.name, f);
+};
+document.addEventListener('keydown', function(ev){ if(L.length && (ev.metaKey || ev.ctrlKey) && String(ev.key).toLowerCase() === 'p'){ ev.preventDefault(); imprimir(L[L.length - 1]); } }, true);   /* imprime o documento, não a app */
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && L.length){ ev.stopImmediatePropagation(); G.A.vdVoltar(); } }, true);
+/* apps embutidas e instaladas: abrem documentos no visor e, em ecrã estreito, «‹ Gliese One» não foge ao deslizar a barra */
+G.SHIM_VOLTAR = '<script>try{if(window.parent!==window&&window.parent.G1&&window.parent.G1.ligarJanela)window.parent.G1.ligarJanela(window)}catch(e){}<' + '/script><style>@media screen and (max-width:900px){#g1-side .g1-voltar{position:sticky;left:-10px;z-index:3;flex:none;align-self:flex-start;min-height:40px;background:#f4f1f2;border-radius:0 12px 12px 0;box-shadow:6px 0 8px -4px rgba(13,31,45,.18)}}</style>';
+/* o topo do Gliese One só se esconde quando a app mostra mesmo o seu «‹ Gliese One» */
+G.garantirSaida = function(p, topo){
+  setTimeout(function(){ if(!document.contains(p) || p.style.display === 'none') return; var d = null; try{ d = p.querySelector('iframe').contentDocument; }catch(e){}
+    var b = d && d.querySelector('.g1-voltar,.g1-voltar-pd'); if(!b || !b.getClientRects().length) topo.style.setProperty('display', 'flex', 'important'); }, 2500);
+};
+
+/* ---------- 3. retroceder do browser ---------- */
+var CAMPOS = ['tab', 'cli', 'sub', 'vis', 'relCli', 'relVis'], marca = false, chaveAt = null, nivel = 0, aRepor = false;
+function local(){ var o = {}; CAMPOS.forEach(function(k){ o[k] = G.est[k] == null ? null : G.est[k]; }); return o; }
+function chave(e){ return e.tab + '|' + (e.tab === 'clientes' ? e.cli || '' : e.tab === 'visita' ? (e.vis ? e.cli + '/' + e.vis : '') : e.tab === 'relatorios' ? (e.relVis ? e.relCli + '/' + e.relVis : '') : ''); }
+function url(e){ return '#' + e.tab + (e.cli && e.tab === 'clientes' ? '/' + e.cli + '/' + e.sub : ''); }
+function escrever(modo, m){ var e = local(); try{ history[modo]({ g1:nivel, marca:m, e:e }, '', url(e)); }catch(x){ G.err(x, 'historico', 'aviso'); } }
+/* chamada em cada G.render: ecrã novo entra no histórico; mudar de separador dentro do cliente só atualiza */
+G.marcarLocal = function(){
+  var k = chave(local());
+  if(chaveAt === null){ var s = history.state; nivel = s && s.g1 || 0; chaveAt = k; marca = false; escrever('replaceState', false); return; }
+  if(k === chaveAt || aRepor){ chaveAt = k; escrever('replaceState', marca); return; }
+  chaveAt = k; if(marca){ marca = false; escrever('replaceState', false); return; }
+  nivel++; escrever('pushState', false);
+};
+/* o que está por cima do ecrã, de cima para baixo; devolve como se fecha */
+function kitOu(p, f){ return function(){ var w = null; try{ w = p.querySelector('iframe').contentWindow; }catch(e){} if(w && w.G1KIT && w.G1KIT.embutida) w.G1KIT.fechar(); else f(); }; }   /* a app grava e envia antes de sair */
+function camada(){
+  if(NP) return NP;
+  if(L.length) return G.A.vdVoltar;
+  var a = document.getElementById('am-painel'), d = document.getElementById('pd-painel');
+  if(a) return kitOu(a, G.A.fecharAppMed); if(d) return kitOu(d, G.A.fecharPlantas);
+  if(document.querySelector('.rst-painel')) return G.A.fecharRST;
+  if(document.getElementById('veu').classList.contains('on')) return G.fecharFolha;
+  return null;
+}
+function marcar(){ if(marca || chaveAt === null) return; marca = true; nivel++; escrever('pushState', true); }
+window.addEventListener('popstate', function(ev){
+  var s = ev.state, f = camada(), era = marca; if(!s || !s.e){ return; }
+  nivel = s.g1 || 0; marca = !!s.marca;
+  if(f){ f(); if(camada()) marcar(); return; }
+  if(chave(s.e) === chaveAt && era && !marca && nivel > 0){ history.back(); return; }   /* entrada deixada por uma folha já fechada */
+  if(chave(s.e) === chaveAt) return;
+  var at = document.activeElement; if(at && at !== document.body && at.blur) at.blur();   /* grava o campo que estava a ser escrito */
+  Object.assign(G.est, s.e); aRepor = true; try{ G.render(); }finally{ aRepor = false; }
+});
+
+/* ---------- 2. «‹ Voltar · Início» em todos os ecrãs ---------- */
+G.A.navVoltar = function(){ if(nivel > 0) history.back(); else G.ir('hoje'); };
+G.A.irInicio = function(){
+  if(NP) NP(); while(L.length) G.A.vdVoltar();
+  var n = 0; (function seguir(){ var f = camada();
+    if(!f){ G.ir('hoje'); window.scrollTo(0, 0); return; }
+    if(n === 0 || !document.getElementById('am-painel') && !document.getElementById('pd-painel')) f();   /* a app fecha-se quando acabar de gravar */
+    if(n++ < 80) setTimeout(seguir, 100); })();
+};
+var dr0 = G.depoisRender;
+G.depoisRender = function(){
+  if(dr0) dr0.apply(this, arguments);
+  var m = document.getElementById('main'); if(!m || G.est.tab === 'hoje' || m.querySelector('.nav-volta')) return;
+  var b = m.querySelector('[data-a=voltarClientes],[data-a=voltarRel],.mv-sair'), l = document.createElement('div'), ini = '<button class="btn l" data-a="irInicio">Início</button>';
+  l.className = 'nav-volta no-print';
+  if(b && b.classList.contains('mv-sair')){ l.className += ' mv'; b.parentNode.insertBefore(l, b); l.innerHTML = ini; l.insertBefore(b, l.firstChild); return; }
+  l.innerHTML = b ? ini : '<button class="btn l" data-a="navVoltar">‹ Voltar</button>' + ini;
+  if(b){ b.parentNode.insertBefore(l, b); b.style.paddingLeft = ''; l.insertBefore(b, l.firstChild); } else m.insertBefore(l, m.firstChild);
+  var r = m.querySelector('.g1-volta'); if(r){ r.style.cssText = 'color:#0f3063;font-weight:600'; r.classList.remove('sm'); l.insertBefore(r, l.firstChild); }
+};
+
+G.ligarJanela(window);
+if(window.MutationObserver){
+  var ob = new MutationObserver(function(){ if(!marca && camada()) marcar(); });
+  ob.observe(document.body, { childList:true }); ob.observe(document.getElementById('veu'), { attributes:true, attributeFilter:['class'] });
+}
 })();
 
 /* ============================================================

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.83.0;nome=Gliese One">
-<title>Gliese One v0.83.0</title>
+<meta name="gliese-app" content="id=one;versao=0.83.1;nome=Gliese One">
+<title>Gliese One v0.83.1</title>
 <!--
-  Gliese One v0.83.0 · 30/12/2026
+  Gliese One v0.83.1 · 30/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1468,7 +1468,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.83.0';
+G.VERSAO = '0.83.1';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -9274,6 +9274,12 @@ G.carregarMotorRST = async function(fr, c, op){
   if(!(await ate(function(){ return w.App && w.App.avRelAnual && w.App.avAbrirDossier && w.GAV && typeof w.defAv === 'function'; }))) throw new Error('Não foi possível preparar o relatório. Tenta de novo; se repetir, vê Definições › Diagnóstico.');
   /* v0.69: o equipamento com verificação incompleta não conta como ponto verificado */
   var rv = w.GAV.resumoVis; w.GAV.resumoVis = function(v){ var r = rv(v); r.feitos -= (v.itens || []).filter(function(i){ return i.status === 'INC'; }).length; return r; };
+  /* v0.83.1: com um só valor a fatia dá a volta completa, o arco começa e acaba no mesmo ponto e nada se desenha; passa a anel inteiro */
+  var donut = w.donutSVG; w.donutSVG = function(dados, tam){
+    var h = donut(dados, tam), u = dados.filter(function(d){ return d.value > 0; }); if(u.length !== 1) return h;
+    var R = tam / 2, r = R * 0.62;
+    return h.replace(/<path d="M[^>]*\/>/, '<circle cx="' + R + '" cy="' + R + '" r="' + ((R + r) / 2) + '" fill="none" stroke="' + u[0].color + '" stroke-width="' + (R - r) + '"/>');
+  };
   /* fotografias em memória (o motor não tem IndexedDB) */
   var mem = {};
   w.idbGet = function(k){ return Promise.resolve(Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null); };

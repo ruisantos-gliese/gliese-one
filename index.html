@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.81.0;nome=Gliese One">
-<title>Gliese One v0.81.0</title>
+<meta name="gliese-app" content="id=one;versao=0.82.0;nome=Gliese One">
+<title>Gliese One v0.82.0</title>
 <!--
-  Gliese One v0.81.0 · 30/12/2026
+  Gliese One v0.82.0 · 30/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1238,6 +1238,10 @@ body.barra-min #side .nuvem-ind{font-size:0;justify-content:center;gap:0;padding
 /* ---------- Hoje ---------- */
 .hj-topo{display:flex;align-items:flex-start;gap:14px;justify-content:space-between}
 .hj-topo > .btn{margin-top:8px;flex:none}
+/* v0.82: versão ao lado do título (pedido do Rui, para ver no iPhone); com a barra lateral aberta já está no rodapé dela */
+.hj-tit{display:flex;align-items:baseline;gap:10px}
+.hj-ver{font-size:13px;font-weight:500;color:var(--tx2);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media screen and (min-width:901px){ body:not(.barra-min) .hj-ver{display:none} }
 .hj-cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
 .hj-cols.uma{grid-template-columns:minmax(0,1fr)}
 .hj-col{display:grid;gap:18px;min-width:0}
@@ -1463,7 +1467,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.81.0';
+G.VERSAO = '0.82.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -15120,7 +15124,7 @@ G.aplicarFundo = function(){ document.body.classList.toggle('liso', G.D.defs.fun
 
 G.V.hoje = function(){
   var cls = G.vistos();
-  var html = '<div class="hj-topo"><div><h1 class="t">Hoje</h1><p class="sub">' + E(dataLonga()) + (cls.length ? ' · ' + E(estadoSinc()) : '') + '</p></div>' + (cls.length ? '<button class="btn" data-a="hjPers">Personalizar</button>' : '') + '</div>';
+  var html = '<div class="hj-topo"><div><div class="hj-tit"><h1 class="t">Hoje</h1><span class="hj-ver" title="Versão da Gliese One">v' + E(G.VERSAO) + '</span></div><p class="sub">' + E(dataLonga()) + (cls.length ? ' · ' + E(estadoSinc()) : '') + '</p></div>' + (cls.length ? '<button class="btn" data-a="hjPers">Personalizar</button>' : '') + '</div>';
   if(!cls.length){
     var nv = G.nuvemLigada && G.nuvemLigada();
     return html + '<div class="card vazio-nuvem hj-vazio"><h3 style="margin-top:0">' + I('clientes') + 'Ainda sem clientes neste dispositivo</h3><p class="mini">' +

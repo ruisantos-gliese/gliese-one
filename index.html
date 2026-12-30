@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.78.0;nome=Gliese One">
-<title>Gliese One v0.78.0</title>
+<meta name="gliese-app" content="id=one;versao=0.80.0;nome=Gliese One">
+<title>Gliese One v0.80.0</title>
 <!--
-  Gliese One v0.78.0 · 29/12/2026
+  Gliese One v0.80.0 · 30/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1365,6 +1365,69 @@ label.chk.hj-chk{border:0;padding:0;flex:1;min-width:0;display:flex;align-items:
 .ap-l{margin:0 0 12px;padding-left:20px;line-height:1.5}
 @media (max-width:700px){ .ap .btn.sm{min-height:42px} }
 
+/* ---------- v0.79 · cartão de cliente refeito e estado em semáforo ---------- */
+.emp{position:relative}
+.emp-topo{display:flex;gap:8px 10px;align-items:flex-start;justify-content:space-between}
+.emp-serv{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.etq{font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:7px;border:1px solid #c9d2dd;color:#33414f;white-space:nowrap}
+.etq.st{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.etq.ar{border-color:var(--navy2);color:var(--navy2)}
+button.emp-cab{background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+/* o cartão inteiro abre os dados gerais; Ligar, Mapa e a escolha do estabelecimento ficam por cima */
+button.emp-cab::after{content:"";position:absolute;inset:0;border-radius:16px}
+button.emp-cab:focus-visible{outline:none}
+button.emp-cab:focus-visible::after{outline:2px solid var(--navy2);outline-offset:2px}
+.emp-cab small{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp .btn,.emp-est{position:relative;z-index:1}
+.emp-est{margin:0;width:100%;min-height:40px;font-size:14px;padding:6px 34px 6px 12px;-webkit-appearance:none;appearance:none;background:#f3f6fa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3063' stroke-width='2'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 9px center/18px}
+.emp-ct{border-top:1px solid var(--line);padding-top:4px}
+.emp-l{display:flex;gap:10px;align-items:center;min-height:46px;padding:4px 0}
+.emp-l>svg{width:19px;height:19px;flex:none;color:#5b6773}
+.emp-l .tx{flex:1;min-width:0}
+.emp-l b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.emp-l b.falta{font-weight:400;color:#5b6773}
+.emp-l small{display:block}
+.emp-l .btn{flex:none;min-width:66px;min-height:38px;justify-content:center}
+.sem{display:inline-flex;gap:3px;background:var(--navy);border-radius:9px;padding:4px 5px;flex:none}
+.sem i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}
+.sem .ativo.on,.sit-b.ativo i{background:#35c270}
+.sem .suspenso.on,.sit-b.suspenso i{background:#ffb612}
+.sem .rescindido.on,.sit-b.rescindido i{background:#ff4d3a}
+.sit-et{display:inline-flex;gap:7px;align-items:center;font-size:13px;flex:none;max-width:60%}
+.sit-et b{font-weight:600}
+.emp.sit-suspenso{border-color:#e3b341;background:#fffaf0}
+.emp.sit-rescindido{border-color:#e2a6a0;background:#fdf6f5}
+.sit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 0}
+.sit-b{display:flex;gap:9px;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:13px;background:#fff;color:#4a5560;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.sit-b i{width:15px;height:15px;border-radius:50%;opacity:.35;flex:none}
+.sit-b.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.sit-b.on i{opacity:1}
+.folha:has(.sit-lista){background:#fff}
+.sit-ex{margin:8px 0 14px}
+.sit-lista{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.sit-faixa{display:flex;gap:12px;align-items:center;margin:10px 0}
+.sit-faixa .tx{flex:1;min-width:0}
+.sit-faixa .tx b,.sit-faixa .tx span{display:block}
+.sit-faixa .tx span{font-size:13.5px;color:#4a5560}
+.sit-faixa.suspenso{background:#fffaf0;border:1px solid #e3b341}
+.sit-faixa.rescindido{background:#fdf6f5;border:1px solid #e2a6a0}
+.sit-nota{background:#fff3d6;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.sit-fs{border:0;padding:0;margin:0;min-width:0;opacity:.6}
+@media (max-width:420px){ .sit-b{font-size:13.5px;gap:6px;padding:0 4px} .emp-l .btn{min-height:42px} }
+
+/* ---------- v0.80 · voltar: linha no topo dos ecrãs e visor de documentos (voltar.js) ---------- */
+.nav-volta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 6px}
+.nav-volta .btn.l{padding-left:0;padding-right:0;min-height:40px;margin:0}
+.nav-volta.mv{margin:0}
+.vd-painel{position:fixed;inset:0;z-index:950;background:#e8e8ed;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.vd-painel iframe{flex:1;border:0;width:100%;background:#fff}
+.vd-top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid #dfe3e8}
+.vd-top .btn{flex:none;min-height:40px}
+.vd-top .btn[hidden]{display:none}
+.vd-t{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-painel,#pd-painel{padding-top:env(safe-area-inset-top,0px)}
+@media print{.nav-volta{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -1398,7 +1461,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.78.0';
+G.VERSAO = '0.80.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -1645,10 +1708,10 @@ G.confirmar = function(msg, sim, txtSim){
 /* ---------- navegação ---------- */
 G.ir = function(tab, extra){
   G.est.tab = tab; if(extra) Object.assign(G.est, extra);
-  try{ history.replaceState(null, '', '#' + tab + (G.est.cli && (tab === 'clientes') ? '/' + G.est.cli + '/' + G.est.sub : '')); }catch(e){ /* file:// em alguns browsers */ G.err(e, 'hash'); }
   G.render();
 };
 G.render = function(){
+  if(G.marcarLocal) G.marcarLocal();   /* v0.80: endereço e histórico (voltar.js) */
   var tabs = document.querySelectorAll('[data-tab]');
   for(var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === G.est.tab);
   var m = document.getElementById('main');
@@ -2790,7 +2853,7 @@ G.planoCliente = function(c){
   return { nivel:nivel, ult:ult, prox:prox, marcada:null, tipo:'seminst' };
 };
 /* nível do planeamento (G.nivel é o nível de risco): aceita o nível «semserv» sem o pôr nos filtros do Planear */
-G.nivelPlano = function(k){ return k === 'semserv' ? G.NIVEL_SEDE : G.NIVEIS[k]; };
+G.nivelPlano = function(k){ return k === 'semserv' ? G.NIVEL_SEDE : G.SITUACOES[k] || G.NIVEIS[k]; };
 
 /* ---------- registar o contacto anual ---------- */
 G.A.registarContacto = function(el){
@@ -2885,24 +2948,28 @@ function automatico(c, cart){
   var t = normalizar(c.safemed.tecnico);
   return t && t !== EU ? t : OUTRO;
 }
-G.tecnicoDe = function(c, cart){ return normalizar(c.tecnico) || automatico(c, cart); };
+/* v0.79: suspenso sem serviços no SafeMed continua a ser dele (tem de aparecer nas listagens) */
+G.tecnicoDe = function(c, cart){ return normalizar(c.tecnico) || (c.situacao === 'suspenso' ? EU : automatico(c, cart)); };
 G.nomeTecnico = function(t){ return t === EU ? (eu() || 'Eu') : t === OUTRO ? 'Outro técnico' : t; };
 
 /* ---------- filtro ---------- */
 function filtro(){ return G.est.verTec || EU; }
 function passa(t, f){ return f === '*' || t === f || (f === OUTRO && t !== EU); }
+/* v0.79: os rescindidos (estado.js) não entram em nenhuma vista, seja qual for o filtro */
+function vivos(){ return G.D.clientes.filter(function(c){ return c.situacao !== 'rescindido'; }); }
+G.vivos = vivos;
 G.vistos = function(){
-  var f = filtro(); if(f === '*') return G.D.clientes;
+  var f = filtro(), T = vivos(); if(f === '*') return T;
   var cart = carteira();
-  return G.D.clientes.filter(function(c){ return passa(G.tecnicoDe(c, cart), f); });
+  return T.filter(function(c){ return passa(G.tecnicoDe(c, cart), f); });
 };
 /* listas de escolha: se a procura não encontra nada nos vistos, procura em todos */
-G.vistosOuTodos = function(teste){ var L = G.vistos().filter(teste); return L.length ? L : G.D.clientes.filter(teste); };
+G.vistosOuTodos = function(teste){ var L = G.vistos().filter(teste); return L.length ? L : vivos().filter(teste); };
 G.marcaTecnico = function(c){ var t = G.tecnicoDe(c); return t === EU ? '' : ' <span class="pill">' + E(G.nomeTecnico(t)) + '</span>'; };
 
 function contar(){
-  var r = { todos:G.D.clientes.length, eu:0, outros:0, nomes:{} }, cart = carteira();
-  G.D.clientes.forEach(function(c){ var t = G.tecnicoDe(c, cart); if(t === EU) r.eu++; else { r.outros++; if(t !== OUTRO) r.nomes[t] = (r.nomes[t] || 0) + 1; } });
+  var T = vivos(), r = { todos:T.length, eu:0, outros:0, nomes:{} }, cart = carteira();
+  T.forEach(function(c){ var t = G.tecnicoDe(c, cart); if(t === EU) r.eu++; else { r.outros++; if(t !== OUTRO) r.nomes[t] = (r.nomes[t] || 0) + 1; } });
   return r;
 }
 function op(v, n, s){ return '<option value="' + E(v) + '"' + (v === s ? ' selected' : '') + '>' + E(n) + '</option>'; }
@@ -2915,7 +2982,7 @@ G.selTecnico = function(){
 /* por baixo da lista de clientes: o que ficou fora da vista, para nada desaparecer em silêncio */
 G.foraDaVista = function(teste){
   var v = {}; G.vistos().forEach(function(c){ v[c.id] = 1; });
-  var n = G.D.clientes.filter(function(c){ return !v[c.id] && (!teste || teste(c)); }).length; if(!n) return '';
+  var n = vivos().filter(function(c){ return !v[c.id] && (!teste || teste(c)); }).length; if(!n) return '';
   return '<p class="mini tec-fora">' + (teste ? 'A procura também encontra ' : 'Fora desta vista: ') + n + (n > 1 ? ' fichas' : ' ficha') + (filtro() === EU ? ' de outros técnicos' : '') + '. <button class="btn l sm" data-a="tecVer" data-f="*">Ver todos</button></p>';
 };
 G.avisoTecnico = function(){
@@ -3120,7 +3187,7 @@ G.V.hoje = function(){
 var filtro = '';
 G.V.clientes = function(){
   if(G.est.cli && G.cli()) return fichaCliente(G.cli());
-  var cls = G.vistos().filter(function(c){ var q = G.norm(filtro); return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '') + ' ' + (c.estab || '')).indexOf(q) >= 0; });
+  var cls = G.vistosEResc().filter(function(c){ var q = G.norm(filtro); return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '') + ' ' + (c.estab || '')).indexOf(q) >= 0; });
   var html = '<h1 class="t">Clientes</h1><p class="sub">' + G.contaEmpresas(G.vistos()) + ' · dados do SafeMed e dos dossiers</p>' +
     '<div class="barra"><div class="procura">' + I('procura') + '<input id="fcli" placeholder="Procurar por nome, NIF ou localidade" value="' + E(filtro) + '"></div>' + G.selTecnico() +
     '<button class="btn p" data-a="novoCliente">' + I('mais') + 'Novo</button></div>';   /* v0.57: Importar só em Definições › Dados (os dados preparados chegam pela nuvem) */
@@ -3136,7 +3203,7 @@ function linhaCli(c){
 }
 document.addEventListener('input', function(ev){
   if(ev.target.id !== 'fcli') return; filtro = ev.target.value;
-  var q = G.norm(filtro); var cls = G.vistos().filter(function(c){ return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '') + ' ' + (c.estab || '')).indexOf(q) >= 0; });
+  var q = G.norm(filtro); var cls = G.vistosEResc().filter(function(c){ return !q || G.norm(c.nome + ' ' + (c.nif || '') + ' ' + (c.localidade || '') + ' ' + (c.estab || '')).indexOf(q) >= 0; });
   document.getElementById('lcli').innerHTML = G.listaEmpresas(cls, linhaCli); document.getElementById('fil-emp').innerHTML = G.filtrosEmpresas(cls);
   document.getElementById('lcli-fora').innerHTML = foraCli();
 });
@@ -3233,9 +3300,9 @@ G.A.subMais = function(){ if(SUBS_MAIS.indexOf(G.est.sub) >= 0) return; G.est.su
 function fichaCliente(c){
   var p = G.planoCliente(c), n = G.nivelPlano(p.nivel), te = G.tipoEstab(c).t;
   var html = '<button class="btn l" data-a="voltarClientes" style="padding-left:0">‹ Clientes</button>' +
-    '<div class="fc-cab">' + G.marcaEmp(c, 'gr') + '<div class="tx"><h1 class="t">' + E(c.nome) + '</h1><p class="sub">' + E([c.estab, c.nif ? 'NIF ' + c.nif : '', c.cae].filter(Boolean).join(' · ')) + ' &nbsp;<span class="pill" style="color:' + n.c + '">' + n.f + ' ' + n.n + '</span>' + (te !== 'servicos' ? ' <span class="pill" style="color:' + G.TIPOS_EST[te].c + '">' + E(G.TIPOS_EST[te].n) + '</span>' : '') + ' <button class="btn l sm" data-a="empDados" data-cli="' + c.id + '">Dados gerais</button></p></div></div>' + (G.linhaGravacao ? G.linhaGravacao(c) : '') +
+    '<div class="fc-cab">' + G.marcaEmp(c, 'gr') + '<div class="tx"><h1 class="t">' + E(c.nome) + '</h1><p class="sub">' + E([c.estab, c.nif ? 'NIF ' + c.nif : '', c.cae].filter(Boolean).join(' · ')) + ' &nbsp;<span class="pill" style="color:' + n.c + '">' + n.f + ' ' + n.n + '</span>' + (te !== 'servicos' ? ' <span class="pill" style="color:' + G.TIPOS_EST[te].c + '">' + E(G.TIPOS_EST[te].n) + '</span>' : '') + ' <button class="btn l sm" data-a="empDados" data-cli="' + c.id + '">Dados gerais</button></p></div></div>' + G.faixaSituacao(c) + (G.linhaGravacao ? G.linhaGravacao(c) : '') +
     segSubs() +
-    '<span style="flex:1"></span><button class="btn p" data-a="iniciarVisita" data-cli="' + c.id + '">' + I('visita') + (G.visitaAberta(c) ? 'Continuar visita' : 'Começar visita') + '</button></div>' + segSubs2();
+    '<span style="flex:1"></span>' + (G.podeVisitar(c) ? '<button class="btn p" data-a="iniciarVisita" data-cli="' + c.id + '">' + I('visita') + (G.visitaAberta(c) ? 'Continuar visita' : 'Começar visita') + '</button>' : '') + '</div>' + segSubs2();
   var f = { cons:function(c){ return G.cartaoConsultas(c); }, pano:function(c){ return G.subPanorama(c); }, resumo:subResumo, carat:function(c){ return G.subCarat(c); }, org:function(c){ return (G.linhaAtividade ? G.linhaAtividade(c) : '') + (G.subOrganizacao ? G.subOrganizacao(c, subOrg) : subOrg(c)); }, equip:subEquip, riscos:G.subRiscos, ncs:subNcs, med:function(c){ return G.subMedicoes(c); }, gest:function(c){ return G.subGestao(c, true); }, plantas:function(c){ return G.subPlantas(c); }, visitas:subVisitas, docs:function(c){ return G.subDocs(c); } }[G.est.sub] || subResumo;
   return html + f(c);
 }
@@ -3508,7 +3575,7 @@ function porMarcar(){
   var todos = G.vistos().map(function(c){ return [c, G.planoCliente(c)]; });
   /* v0.20: sedes administrativas/fiscais (sem serviços) ficam fora do planeamento */
   var cls = todos.filter(function(x){ return x[1].nivel !== 'semserv'; }), nSede = todos.length - cls.length;
-  var ordem = { atrasado:0, tratar:1, confirmar:2, marcado:3, emdia:4 };
+  var ordem = { atrasado:0, tratar:1, confirmar:2, marcado:3, emdia:4, suspenso:5 };
   function dref(x){ return (x[1].marcada || {}).data || x[1].prox || '9'; }
   cls.sort(function(a, b){ return (ordem[a[1].nivel] - ordem[b[1].nivel]) || (dref(a) > dref(b) ? 1 : dref(a) < dref(b) ? -1 : 0); });
   var cont = {}; cls.forEach(function(x){ cont[x[1].nivel] = (cont[x[1].nivel] || 0) + 1; });
@@ -3522,6 +3589,7 @@ function porMarcar(){
   html += '<div class="lista">' + (vis.length ? vis.map(function(x){ var c = x[0], p = x[1], n = G.nivelPlano(p.nivel);
     if(p.tipo === 'seminst') return '<div class="row"><span class="dot" style="--c:' + n.c + '"></span><div class="tx"><b>' + E(c.nome) + (c.estab ? ' · ' + E(c.estab) : '') + '</b><span>Contacto anual · sem instalações · ' + (p.ult ? 'último ' + G.dataPT(p.ult.data) + ' · até ' + G.dataPT(p.prox) : 'ainda sem contacto') + '</span></div>' +
       '<button class="btn sm" data-a="registarContacto" data-cli="' + c.id + '">' + I('editar') + 'Contacto</button></div>';
+    if(p.nivel === 'suspenso') return '<div class="row"><span class="dot" style="--c:' + n.c + '"></span><div class="tx"><b>' + E(c.nome) + (c.estab ? ' · ' + E(c.estab) : '') + '</b><span>Suspenso, sem marcações</span></div><span class="pill" style="color:' + n.c + '">' + n.f + ' ' + n.n + '</span></div>';   /* v0.79 */
     var det = p.marcada ? (p.marcada.confirmada ? 'Confirmada · ' : 'Marcada · ') + G.dataPT(p.marcada.data) + (p.marcada.hora ? ' às ' + p.marcada.hora : '') + (p.marcada.safemed === 'pendente' ? ' · por passar ao SafeMed' : '') : p.ult ? 'Última ' + G.dataPT(p.ult.data) + ' · devida a ' + G.dataPT(p.prox) : 'Sem visitas registadas';
     return '<div class="row"><span class="dot" style="--c:' + n.c + '"></span><div class="tx"><b>' + E(c.nome) + (c.estab ? ' · ' + E(c.estab) : '') + '</b><span>' + det + ' · ' + (c.contrato === 'anual' ? 'anual' : 'cada ' + (c.periodicidade || 1) + ' m') + '</span></div>' +
       '<button class="btn sm" data-a="marcar" data-cli="' + c.id + '">' + (p.marcada ? 'Remarcar' : 'Marcar') + '</button></div>'; }).join('') : '<div class="vazio">Nada neste filtro.</div>') + '</div>' +
@@ -5576,6 +5644,7 @@ G.A.iniciarVisita = function(el){
   var c = G.cli(el.getAttribute('data-cli') || G.est.cli); if(!c) return;
   var a = G.visitaAberta(c);
   if(a){ G.ir('visita', { cli:c.id, vis:a.id }); return; }
+  if(!G.podeVisitar(c)){ G.travado(c); return; }   /* v0.79 */
   folhaPontos(c, null);
 };
 
@@ -6223,7 +6292,7 @@ function previsao(c, v){
     '<button class="btn" data-a="prazosRel" data-cli="' + E(c.id) + '" data-vis="' + E(v.id) + '" title="Prazos do plano de ação a contar da data desta visita">Prazos</button>' +
     (rst ? '<button class="btn" data-a="escolherRel" title="Escolher o que entra no relatório: secções, quadros e linhas">Escolher conteúdo</button>' : '') +
     (rst ? '<button class="btn" data-a="relatoriosRST" data-cli="' + E(c.id) + '" data-vis="' + E(v.id) + '" title="Vista gestor, médico, trabalhador, ficha de posto, afixação, plano e IPAR">' + I('relatorios') + 'Outros relatórios</button>' : '') +
-    '<button class="btn" data-a="pdfRel">' + I('relatorios') + 'Descarregar PDF</button>' + (rst ? '<button class="btn" data-a="abrirRelSep">Abrir em separador</button>' : '') +
+    '<button class="btn" data-a="pdfRel">' + I('relatorios') + 'Descarregar PDF</button>' + (rst ? '<button class="btn" data-a="abrirRelSep">Abrir em grande</button>' : '') +
     '<button class="btn p" data-a="fecharEnviar" title="Grava o relatório e o dossier na pasta do cliente, pede o rascunho com o PDF e abre o PDF">' + I('mail') + 'Fechar e enviar</button>' +
     '<button class="btn" data-a="gravarRel">' + I('pasta') + 'Gravar na pasta</button><button class="btn" data-a="emailRel">' + I('mail') + 'Enviar ao cliente</button>' +
     (v.enviado ? '<button class="btn" data-a="relEnviado" title="Tocar para anular">Enviado a ' + G.dataPT(v.enviado) + '</button>' : '<button class="btn" data-a="relEnviado">Marcar como enviado</button>') +
@@ -6555,18 +6624,20 @@ G.A.marcar = function(el){
   var c = G.cli(el.getAttribute('data-cli')); if(!c) return;
   var vid = el.getAttribute('data-vis'); var p = G.planoCliente(c);
   var v = (vid && G.visita(c, vid)) || p.marcada, nova = !v || v.estado === 'planeada';   /* v0.28: marcar uma planeada = marcação nova */
+  var so = G.parado(c); if(so && nova){ G.travado(c); return; }   /* v0.79: suspenso não marca; a já marcada só se desmarca */
   if(!v) v = { id:G.uid('vis_'), estado:'marcada', data:p.prox && p.prox > G.hoje() ? p.prox : G.somaDias(G.hoje(), 7), hora:'10:30', duracao:60, notas:NOTAS };
   var ant = { data:v.data, hora:v.hora };
   var corpo = '<p style="margin:0 0 12px"><b>' + E(c.nome) + '</b>' + (c.estab ? ' · ' + E(c.estab) : '') + '<br><span class="mini">' + E([c.morada, c.cp, c.localidade].filter(Boolean).join(', ')) + '</span></p>' +
     (/RESC|SUSP/i.test(c.nome) ? '<p class="pill ko" style="margin:0 0 10px">Cliente (RESC)/(SUSP): confirma antes de marcar</p>' : '') +
+    (so ? '<p class="sit-nota">' + E(G.SITUACOES[c.situacao].trava) + ' Só podes desmarcar esta visita ou registar que o cliente a confirmou.</p>' : '') + (so ? '<fieldset disabled class="sit-fs">' : '') +
     '<div class="campos"><label class="f">Data<input type="date" id="mc-d" value="' + E(v.data) + '"></label><label class="f">Hora<input type="time" id="mc-h" value="' + E(v.hora || '10:30') + '"></label>' +
     '<label class="f">Duração (min)<input type="number" id="mc-du" step="15" min="15" value="' + E(v.duracao || 60) + '"></label></div>' +
     '<label class="f" style="margin-top:10px">Notas do evento (trabalho a realizar)<input type="text" id="mc-no" value="' + E(v.notas || NOTAS) + '"></label>' +
     '<label class="chk" style="margin-top:6px"><input type="checkbox" id="mc-nt">Notificar o cliente por email (modelo «Agendamento RS»)</label>' +
-    (!nova ? '<p class="mini">Estado: <b>' + (v.confirmada ? 'Confirmada' : 'Marcada') + '</b>' + (v.safemed === 'pendente' ? ' · ainda por passar ao SafeMed' : v.safemed === 'ok' ? ' · no SafeMed' : '') + '</p>' : '') +
+    (so ? '</fieldset>' : '') + (!nova ? '<p class="mini">Estado: <b>' + (v.confirmada ? 'Confirmada' : 'Marcada') + '</b>' + (v.safemed === 'pendente' ? ' · ainda por passar ao SafeMed' : v.safemed === 'ok' ? ' · no SafeMed' : '') + '</p>' : '') +
     '<p class="mini">Guardar põe a visita na agenda da app e cria o pedido ao SafeMed. Nenhum email sai sem marcares a notificação.</p>';
   G.folha({ titulo:nova ? 'Marcar visita' : 'Visita marcada', corpo:corpo,
-    rodape:(!nova ? '<button class="btn r" id="mc-x">Desmarcar</button>' + (!v.confirmada ? '<button class="btn g" id="mc-cf">Cliente confirmou</button>' : '') : '') + '<span style="flex:1"></span><button class="btn" id="mc-ics">' + I('cal') + '.ics</button><button class="btn p" id="mc-ok">Guardar</button>',
+    rodape:(!nova ? '<button class="btn r" id="mc-x">Desmarcar</button>' + (!v.confirmada ? '<button class="btn g" id="mc-cf">Cliente confirmou</button>' : '') : '') + '<span style="flex:1"></span>' + (so ? '<button class="btn" data-a="fecharFolha">Fechar</button>' : '<button class="btn" id="mc-ics">' + I('cal') + '.ics</button><button class="btn p" id="mc-ok">Guardar</button>'),
     aoAbrir:function(el){
       function ler(){ v.data = el.querySelector('#mc-d').value; v.hora = el.querySelector('#mc-h').value; v.duracao = Number(el.querySelector('#mc-du').value) || 60; v.notas = el.querySelector('#mc-no').value || NOTAS; }
       function gravar(){
@@ -6579,8 +6650,8 @@ G.A.marcar = function(el){
           G.pedido(nova ? 'marcar' : 'remarcar', c, v, { notificar:el.querySelector('#mc-nt').checked, dataAnt:nova ? '' : ant.data, horaAnt:nova ? '' : ant.hora }); }
         G.guardar(c); return true;
       }
-      el.querySelector('#mc-ok').onclick = function(){ if(gravar()){ G.fecharFolha(); G.toast('Visita a ' + G.dataPT(v.data) + ' · pedido ao SafeMed criado'); } };
-      el.querySelector('#mc-ics').onclick = function(){ if(!gravar()) return; ant = { data:v.data, hora:v.hora }; nova = false; G.descarregar('Visita_' + G.slug(c.nome) + '_' + v.data + '.ics', G.ics([G.eventoVisita(c, v)]), 'text/calendar'); };
+      if(!so) el.querySelector('#mc-ok').onclick = function(){ if(gravar()){ G.fecharFolha(); G.toast('Visita a ' + G.dataPT(v.data) + ' · pedido ao SafeMed criado'); } };
+      if(!so) el.querySelector('#mc-ics').onclick = function(){ if(!gravar()) return; ant = { data:v.data, hora:v.hora }; nova = false; G.descarregar('Visita_' + G.slug(c.nome) + '_' + v.data + '.ics', G.ics([G.eventoVisita(c, v)]), 'text/calendar'); };
       var cf = el.querySelector('#mc-cf'); if(cf) cf.onclick = function(){ v.confirmada = true; G.pedido('confirmar', c, v); G.guardar(c); G.fecharFolha(); G.toast('Confirmada · pedido ao SafeMed criado'); };
       var x = el.querySelector('#mc-x'); if(x) x.onclick = function(){
         G.fecharFolha();
@@ -6668,7 +6739,7 @@ G.propostaMes = function(mes){
   var ini = mes + '-01', fim = G.somaDias(G.somaMeses(ini, 1), -1), amanha = G.somaDias(G.hoje(), 1);
   if(ini < amanha) ini = amanha;
   var cands = G.vistos().map(function(c){ return [c, G.planoCliente(c)]; }).filter(function(x){
-    var p = x[1]; if(p.marcada || G.visitaAberta(x[0]) || /RESC|SUSP/i.test(x[0].nome)) return false;
+    var p = x[1]; if(p.marcada || G.parado(x[0]) || G.visitaAberta(x[0]) || /RESC|SUSP/i.test(x[0].nome)) return false;
     if(p.tipo === 'sede' || p.tipo === 'seminst') return false;   /* v0.20: sede não se planeia; sem instalações = contacto, não visita */
     x[2] = G.motivosPlano ? G.motivosPlano(x[0], fim) : [];   /* v0.13: prazos de medições, SCIE e formação também puxam a visita */
     return p.nivel === 'atrasado' || p.nivel === 'confirmar' || (p.prox && p.prox <= fim) || x[2].length > 0;
@@ -8093,7 +8164,7 @@ G.A.abrirPlantas = async function(){
   p.style.cssText = 'position:fixed;inset:0;z-index:900;background:#ece6e0;display:flex;flex-direction:column';
   var kit = G.appTemKit && G.appTemKit(a.html);
   p.innerHTML = '<div class="barra" style="margin:0;padding:10px 16px;' + (kit ? 'display:none;' : '') + 'border-bottom:1px solid var(--line, #e5e5ea);align-items:center"><b style="flex:1">Plant Designer v' + E(a.versao || '') + ' · ' + E(c.nome) + '</b><span class="mini" style="margin-right:10px">No fim, «Enviar à RST Avença» na app envia as plantas para este cliente</span><button class="btn p" data-a="fecharPlantas">Voltar ao Gliese One</button></div><iframe title="Plant Designer" style="flex:1;border:0;width:100%"></iframe>';
-  document.body.appendChild(p);
+  document.body.appendChild(p); G.garantirSaida(p, p.firstChild);
   var fr = p.querySelector('iframe'), d = fr.contentWindow.document; d.open(); d.write(html); d.close();
   CORRER = { c:c.id, win:fr.contentWindow, nonce:nonce, pronto:false, aceite:null };
   G._plantasCorrer = CORRER;
@@ -8259,7 +8330,7 @@ G.temaApp = function(id){ return '<style id="g1-tema">' + TEMA_BASE + '@media sc
 /* prepara o HTML de uma app: shim do Gliese Link no início do <head>, tema no fim */
 G.appTemKit = function(html){ return String(lerMeta(html).kit || '') === '1'; };
 G.prepararApp = function(html, id, shimTxt){
-  html = G.trocarHubTexto(html);
+  html = G.trocarHubTexto(html); shimTxt += G.SHIM_VOLTAR;   /* v0.80: documentos no visor, com saída */
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head([^>]*)>/i, '<head$1>' + shimTxt) : shimTxt + html;
   /* apps refeitas com o kit Gliese One (v8/v4…) já têm o design certo: sem tema por cima */
   if(G.appTemKit(html)) return html;
@@ -8281,7 +8352,7 @@ G.A.abrirAppMed = async function(el){
   var p = document.createElement('div'); p.id = 'am-painel'; p.className = 'am-painel' + (G.appTemKit(h.html) ? ' kit' : '');
   p.innerHTML = '<div class="am-top" style="--c:' + a.c + '"><div class="am-tx"><b>' + E(a.n) + ' v' + E(h.versao || '') + '</b><span>' + E(c.nome) + ' · no fim toca em «Enviar» na app para os resultados ficarem neste cliente</span></div>' +
     '<button class="btn" data-a="fecharAppMed">Voltar ao Gliese One</button></div><iframe title="' + E(a.n) + '"></iframe>';
-  document.body.appendChild(p); document.body.classList.add('am-aberto');
+  document.body.appendChild(p); document.body.classList.add('am-aberto'); G.garantirSaida(p, p.firstChild);
   var fr = p.querySelector('iframe'), d = fr.contentWindow.document; d.open(); d.write(html); d.close();
   CORRER = { id:id, c:c.id, win:fr.contentWindow, nonce:nonce, pronto:false, aceite:null, f:fid, kit:!!(fid && el.getAttribute('data-kit')) };
   G._appMedCorrer = CORRER;
@@ -9242,7 +9313,7 @@ G.abrirRelatoriosRST = function(c, visId, acao){
     w.App.go = function(passo){ if(passo === 'av_rel' || passo === 'av_portal' || passo === 'arquivo') return ir.apply(w.App, arguments); if(w.toast) w.toast('No Gliese One este ponto trata-se no separador do cliente'); };
     ir.call(w.App, 'av_rel');
     /* documentos abertos em novos separadores passam pela camada de layout (números, tabelas, escolher conteúdo) */
-    var wo = w.open;
+    G.ligarJanela(w); var wo = w.open;   /* v0.80: abrem no visor */
     w.open = function(){ var x = wo.apply(w, arguments); try{ if(x && x.document && x.document.write){ var ow = x.document.write.bind(x.document); x.document.write = function(t){ return ow(G.melhorarDocRST ? G.melhorarDocRST(String(t)) : t); }; } }catch(e){} return x; };
     p.querySelector('.rst-carregar').remove(); fr.style.opacity = 1;
     if(acao === 'visita' && visId) w.App.avRelVisita(visId);
@@ -10418,6 +10489,8 @@ G.importarSafeMedSync = function(o){
       var dados = { nome:s.nome, nif:s.nif || c.nif, cae:s.cae || c.cae, safemedId:String(s.cId), origem:'SafeMed' };
       if(e){ Object.assign(dados, { safemedEstId:String(e.id), estab:varios ? e.nome : (c.estab || ''), morada:e.rua || c.morada, cp:L.cp || c.cp, localidade:L.loc || c.localidade,
         tel:e.tel || e.tel2 || c.tel, email:e.email || c.email, interlocutor:e.contacto || c.interlocutor, ntrab:e.nTrab != null ? String(e.nTrab) : c.ntrab }); }
+      /* v0.79: o segundo número do SafeMed também fica (o cartão prefere o telemóvel) */
+      if(e && (e.tel || e.tel2)) c.tel2 = e.tel && e.tel2 && e.tel2 !== e.tel ? e.tel2 : '';
       Object.keys(dados).forEach(function(k){ if(dados[k] !== '' && dados[k] != null) c[k] = dados[k]; });
       /* contratos e cadência */
       var cts = (s.ct || []).filter(function(k){ return !k.susp; });
@@ -11228,6 +11301,7 @@ function distribuir(c, a, vs){
 /* ---------- planear o ano de um cliente ---------- */
 G.planearAno = function(c, a, o){
   o = o || {}; a = String(a);
+  if(G.parado(c)) return { criadas:0, servicos:0, total:0 };   /* v0.79 */
   var criadas = 0, cob = o.periodos || cobertura(c, a);
   cob.forEach(function(x){
     if(x.vis) return;
@@ -11258,7 +11332,7 @@ G.resumoAno = function(c, a){
 };
 
 /* planeável: com serviços, sem (RESC)/(SUSP) */
-function planeavel(c){ return (!G.planeavel || G.planeavel(c)) && !(G.contactoAnual && G.contactoAnual(c)) && !/RESC|SUSP/i.test(c.nome || ''); }
+function planeavel(c){ return !G.parado(c) && (!G.planeavel || G.planeavel(c)) && !(G.contactoAnual && G.contactoAnual(c)) && !/RESC|SUSP/i.test(c.nome || ''); }
 G.planeavelAno = planeavel;
 
 /* ---------- integrações ---------- */
@@ -14417,7 +14491,7 @@ G.procurarClientes = function(q, max){
   function nota(L){ return L.map(function(c){ var k = chave(c).replace(/[^a-z0-9 ]+/g, ' '), n = G.norm(c.nome);
     if(!t.every(function(w){ return k.indexOf(w) >= 0; })) return null;
     return { c:c, p:(n.indexOf(t[0]) === 0 ? 0 : n.indexOf(' ' + t[0]) >= 0 ? 1 : 2) }; }).filter(Boolean); }
-  var L = nota(G.vistos()); if(!L.length) L = nota(G.D.clientes);   /* v0.68: primeiro os do técnico; sem nenhum, os outros (com etiqueta) */
+  var L = nota(G.vistos()); if(!L.length) L = nota(G.vivos());   /* v0.68: primeiro os do técnico; sem nenhum, os outros (com etiqueta) */
   L.sort(function(a, b){ return a.p - b.p || String(a.c.nome).localeCompare(String(b.c.nome), 'pt') || String(a.c.estab || '').localeCompare(String(b.c.estab || ''), 'pt'); });
   return L.slice(0, max || 8).map(function(x){ return x.c; });
 };
@@ -14530,12 +14604,13 @@ G.A.pnAno = function(el){ G.est.pnAno = String(+ano() + +el.getAttribute('data-d
 G.A.pnForm = function(el){ var c = G.cli(el.getAttribute('data-cli')); if(!c) return; G.est.sub = 'gest'; if(G.abrirFormacao) G.abrirFormacao(c, el.getAttribute('data-id')); G.ir('clientes'); };
 /* cria as visitas do contrato que faltam no ano (vazias: os trabalhos arrastam-se depois) */
 G.criarVisitasAno = function(c, a){
+  if(G.parado(c)) return 0;   /* v0.79 */
   var n = 0; (G.coberturaAno ? G.coberturaAno(c, a) : []).forEach(function(x){ if(x.vis) return;
     c.visitas.push({ id:G.uid('vis_'), estado:'planeada', data:x.data, hora:(c.plano || {}).hora || '', duracao:c.duracao || 120, origem:'planeamento', servicos:[], pontos:{ temas:{} }, respostas:{}, verif:{} }); n++; });
   G.guardar(c); return n;
 };
-G.A.pnCriar = function(el){ var c = G.cli(el.getAttribute('data-cli')); if(!c) return; var n = G.criarVisitasAno(c, ano()); G.toast(n + ' visita(s) criada(s)'); G.render(); };
-G.A.pnNova = function(el){ var c = G.cli(el.getAttribute('data-cli')); if(!c) return; var a = ano(), d = a === G.hoje().slice(0, 4) ? G.hoje() : a + '-01-15';
+G.A.pnCriar = function(el){ var c = G.cli(el.getAttribute('data-cli')); if(!c || G.travado(c)) return; var n = G.criarVisitasAno(c, ano()); G.toast(n + ' visita(s) criada(s)'); G.render(); };
+G.A.pnNova = function(el){ var c = G.cli(el.getAttribute('data-cli')); if(!c || G.travado(c)) return; var a = ano(), d = a === G.hoje().slice(0, 4) ? G.hoje() : a + '-01-15';
   c.visitas.push({ id:G.uid('vis_'), estado:'planeada', data:d, hora:'', duracao:c.duracao || 120, origem:'planeamento', servicos:[], pontos:{ temas:{} }, respostas:{}, verif:{} }); G.guardar(c); G.render(); };
 /* pôr / mover / tirar trabalhos */
 G.pnPor = function(c, visId, tipo){ var v = G.visita(c, visId); if(!v || !editavel(v)) return false; v.servicos = v.servicos || [];
@@ -18126,23 +18201,7 @@ G.docDaMoldura = function(fr){
   var h = '<!DOCTYPE html>' + fr.contentDocument.documentElement.outerHTML; if(G.semEditar) h = G.semEditar(h);
   return h.replace(/<div id="rg-panel"[\s\S]*?<\/div><\/div>(?=\s*(<button|<script|<\/body))/i, '');
 };
-function movel(){ return /^(iPad|iPhone)$/.test(G.dispositivo()); }
-/* separador próprio: o documento sozinho, com «Guardar PDF». No iPad é o caminho certo, porque imprimir uma
-   moldura no Safari pode imprimir a app em vez do documento. Tem de ser chamado logo no toque */
-G.abrirDoc = function(h, nome){
-  var barra = '<div class="g1-barra"><button onclick="window.print()">Guardar PDF</button><button onclick="window.close()" class="s">Fechar</button><span>' +
-    (movel() ? 'No ecrã de impressão, toca em Partilhar e depois em «Guardar em Ficheiros».' : 'Na impressão, escolhe «Guardar como PDF».') + '</span></div>' +
-    '<style>.g1-barra{position:sticky;top:0;z-index:10000;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:#0d1f2d;color:#fff;font:14px Inter,Arial,sans-serif}.g1-barra button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#0f3063;font:700 15px Inter,Arial,sans-serif}.g1-barra .s{background:rgba(255,255,255,.18);color:#fff}.gd-bar,.pv-bar,.rg-fab,.rg-btn,#rg-panel{display:none!important}@media print{.g1-barra{display:none!important}}</style>';
-  h = h.replace(/<title>[^<]*<\/title>/i, '').replace(/<\/head>/i, function(){ return '<title>' + E(nome) + '</title></head>'; }).replace(/<body[^>]*>/i, function(x){ return x + barra; });
-  var w = window.open('', '_blank');
-  if(w){ w.document.open(); w.document.write(h); w.document.close(); return true; }
-  G.toast('O browser bloqueou o separador: autoriza as janelas desta página e tenta outra vez'); return false;
-};
-G.imprimirMoldura = function(fr, nome){
-  if(movel()) return G.abrirDoc(G.docDaMoldura(fr), nome);
-  try{ fr.contentDocument.title = nome; }catch(e){ G.err(e, 'pdf.titulo'); }
-  fr.contentWindow.focus(); fr.contentWindow.print(); G.toast('Na impressão, escolhe «Guardar como PDF»'); return true;
-};
+/* G.abrirDoc e G.imprimirMoldura: voltar.js (v0.80) */
 
 /* ---------- ver o relatório a meio da visita ---------- */
 /* a cópia nunca é gravada: guardar um objeto marcado como cópia não faz nada */
@@ -18154,7 +18213,7 @@ G.verRelatorio = function(c, v, t){
   var tipos = [['mensal', 'Relatório de visita'], ['registo', 'Registo de visita'], ['anual', 'Relatório anual'], ['tecnico', 'Relatório técnico']], nome = '', P = [];
   t = t || (v.ambito === 'anual' ? 'anual' : 'mensal');
   G.folha({ titulo:'Ver relatório · ' + c.nome, larga:true, corpo:'<div class="seg vr-tipos">' + tipos.map(function(x){ return '<button data-vr="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div id="vr-est"></div><div id="vr-doc"></div>',
-    rodape:'<button class="btn" id="vr-pt" hidden></button><span style="flex:1"></span><button class="btn" id="vr-sep" disabled>Abrir em separador</button><button class="btn p" id="vr-pdf" disabled>' + I('relatorios') + 'Descarregar PDF</button>',
+    rodape:'<button class="btn" id="vr-pt" hidden></button><span style="flex:1"></span><button class="btn" id="vr-sep" disabled>Abrir em grande</button><button class="btn p" id="vr-pdf" disabled>' + I('relatorios') + 'Descarregar PDF</button>',
     aoAbrir:function(el){
       el.classList.add('vr');
       var est = el.querySelector('#vr-est'), doc = el.querySelector('#vr-doc'), bs = el.querySelector('#vr-sep'), bp = el.querySelector('#vr-pdf'), pt = el.querySelector('#vr-pt');
@@ -18968,7 +19027,7 @@ var pedido = 0;
 G.verDoc = function(c, k){
   var x = achar(c, k); if(!x || x.nao) return; var nome = '', P = [];
   G.folha({ titulo:x.n + ' · ' + c.nome, larga:true, corpo:'<div id="vr-est"></div><div id="vr-doc"><div class="vazio">A preparar o documento…</div></div>',
-    rodape:'<button class="btn" id="vr-pt" hidden></button><span style="flex:1"></span><button class="btn" id="vr-sep" disabled>Abrir em separador</button><button class="btn p" id="vr-pdf" disabled>' + I('relatorios') + 'Descarregar PDF</button>',
+    rodape:'<button class="btn" id="vr-pt" hidden></button><span style="flex:1"></span><button class="btn" id="vr-sep" disabled>Abrir em grande</button><button class="btn p" id="vr-pdf" disabled>' + I('relatorios') + 'Descarregar PDF</button>',
     aoAbrir:async function(el){
       el.classList.add('vr'); var meu = ++pedido, est = el.querySelector('#vr-est'), doc = el.querySelector('#vr-doc'), bs = el.querySelector('#vr-sep'), bp = el.querySelector('#vr-pdf'), pt = el.querySelector('#vr-pt');
       try{
@@ -19413,7 +19472,7 @@ G.A.certTirar = function(el){
 })();
 
 /* ============================================================
-   GLIESE ONE · EMPRESAS EM CARTÕES, DADOS GERAIS E LOGÓTIPOS  (v0.76.0)
+   GLIESE ONE · EMPRESAS EM CARTÕES, DADOS GERAIS E LOGÓTIPOS  (v0.76.0, cartão refeito na v0.79.0)
    Fase 2 da página de trabalho (ok do Rui, 29/12/2026).
    · Um cartão por empresa (junta as fichas do mesmo cliente SafeMed ou NIF);
      a lista antiga, uma linha por estabelecimento, continua em «Lista».
@@ -19454,17 +19513,18 @@ function situacao(c){
   var h = G.hoje(), p = G.planoCliente(c), v = G.visitaAberta(c), m = p.marcada, s = { c:c, p:p, ordem:'9', txt:'Sem data' };
   if(v){ s.ordem = '0'; s.txt = 'Em curso'; }
   else if(m){ s.ordem = m.data; s.txt = (m.data < h ? 'Por fechar, ' : '') + G.dataPT(m.data) + (m.hora ? ' às ' + m.hora : ''); s.conf = !m.confirmada && m.data >= h; }
+  else if(G.parado(c)){ s.ordem = '98'; s.txt = G.SITUACOES[c.situacao].n; }
   else if(p.nivel === 'semserv'){ s.ordem = '99'; s.txt = 'Sem serviços aqui'; }
   else if(p.prox){ s.ordem = p.prox; s.txt = (p.prox < h ? 'Devida desde ' : 'Prevista a ') + G.dataPT(p.prox); }
   s.marcar = !v && !m && (p.nivel === 'atrasado' || p.nivel === 'tratar');
   return s;
 }
-var PESO = { atrasado:0, tratar:1, confirmar:2, marcado:3, emdia:4, semserv:5 };
+var PESO = { atrasado:0, tratar:1, confirmar:2, marcado:3, emdia:4, semserv:5, suspenso:6, rescindido:7 };
 function plural(n, um, varios){ return n + ' ' + (n === 1 ? um : varios); }
 function contrato(c){ var te = G.tipoEstab(c).t; return te !== 'servicos' ? G.TIPOS_EST[te].curto : c.contrato === 'anual' ? 'Anual' : 'Avença, ' + (Number(c.periodicidade) > 1 ? c.periodicidade + ' meses' : 'mensal'); }
 function resumo(e){
-  var S = e.L.map(situacao).sort(function(a, b){ return a.ordem < b.ordem ? -1 : a.ordem > b.ordem ? 1 : 0; });
-  var r = { e:e, s:S[0], trab:G.trabEmpresa(e.L), nc:0, atr:0, fim:'', divida:false };
+  var S = e.L.map(situacao).sort(function(a, b){ return a.ordem < b.ordem ? -1 : a.ordem > b.ordem ? 1 : String(a.c.prevista || '9') < String(b.c.prevista || '9') ? -1 : 1; });
+  var r = { e:e, S:S, s:S[0], sit:G.situacaoDe(e.L), trab:G.trabEmpresa(e.L), nc:0, atr:0, fim:'', divida:false };
   e.L.forEach(function(c){ r.nc += G.ncsAbertas(c).length; r.atr += G.ncsAtraso(c).length; var f = G.fimContratoST(c); if(f && (!r.fim || f < r.fim)) r.fim = f; if((c.safemed || {}).divida) r.divida = true; });
   r.nivel = S.map(function(x){ return x.p.nivel; }).sort(function(a, b){ return PESO[a] - PESO[b]; })[0];
   r.conf = S.some(function(x){ return x.conf; }); r.marcar = S.some(function(x){ return x.marcar; });
@@ -19475,25 +19535,74 @@ function resumo(e){
 }
 function pilulas(r){
   var n = G.nivelPlano(r.nivel), h = G.hoje();
-  return '<span class="pill" style="color:' + n.c + '">' + n.f + ' ' + n.n + '</span>' + (r.conf ? '<span class="pill pe">Por confirmar</span>' : '') +
-    (r.atr ? '<span class="pill ko">' + r.atr + ' NC fora de prazo</span>' : '') +
+  /* v0.79: as NC não contam para o estado (Rui, 30/12/2026: são comunicadas no relatório); suspenso e rescindido já estão no semáforo */
+  var sv = servicosData(r.e.L);   /* «Em dia» só com as visitas e os serviços contratados em dia */
+  return (G.SITUACOES[r.nivel] || (r.nivel === 'emdia' && sv.length) ? '' : '<span class="pill" style="color:' + n.c + '">' + n.f + ' ' + n.n + '</span>') + sv.map(function(x){ return '<span class="pill ' + (x.atr ? 'ko' : 'pe') + '">' + E(x.n) + (x.atr ? ' em atraso' : ' até ' + G.dataPT(x.d)) + '</span>'; }).join('') + (r.S.some(function(x){ return x.p.marcada && x.p.marcada.data < h && !G.visitaAberta(x.c); }) ? '<span class="pill ko">Visita por fechar</span>' : '') + (r.conf ? '<span class="pill pe">Por confirmar</span>' : '') +
     (r.termina ? '<span class="pill pe">Contrato ' + (r.fim < h ? 'terminou a ' : 'termina a ') + G.dataPT(r.fim) + '</span>' : '') + (r.divida ? '<span class="pill ko">Dívida no SafeMed</span>' : '');
 }
 
 /* ---------- ecrã Clientes: filtros, cartões ou lista ---------- */
 var FILTROS = [['todas', 'Todas', function(){ return true; }], ['marcar', 'Por marcar', function(r){ return r.marcar; }], ['conf', 'Por confirmar', function(r){ return r.conf; }],
-  ['nc', 'NC fora de prazo', function(r){ return r.atr > 0; }], ['fim', 'Contrato a terminar', function(r){ return r.termina; }]];
+  ['nc', 'NC fora de prazo', function(r){ return r.atr > 0; }], ['fim', 'Contrato a terminar', function(r){ return r.termina; }],
+  ['susp', 'Suspensos', function(r){ return !!r.sit.suspenso; }], ['resc', 'Rescindidos', function(){ return true; }]];
+/* v0.79: os rescindidos só existem no filtro deles; nos outros não contam nem aparecem */
+function soDoFiltro(L, k){ return L.filter(function(c){ return (c.situacao === 'rescindido') === (k === 'resc'); }); }
 var modo = 'cartoes'; try{ if(localStorage.getItem('g1_empresas') === 'lista') modo = 'lista'; }catch(e){}
 function resumos(L){ return G.empresas(L).map(resumo); }
-function cartao(r){
-  var c = r.e.L[0], n = r.e.L.length, at = String(c.cae || '').replace(/^\s*[\d.]+\s*-\s*/, '');
-  return '<button class="emp" data-a="empDados" data-k="' + E(r.e.k) + '" aria-label="' + E(r.e.nome) + ': dados gerais"><span class="emp-cab">' + G.marcaEmp(c, 'gr') + '<span class="tx"><b>' + E(r.e.nome) + '</b><small>' + E(n > 1 ? n + ' estabelecimentos' : c.localidade || '') + '</small></span></span>' +
-    (at ? '<span class="emp-at">' + E(at) + '</span>' : '') +
-    '<span class="emp-d">' + [['Trabalhadores', r.trab || '–'], ['Próxima visita', r.s.txt], ['Contrato', r.ct], ['NC em aberto', r.nc]].map(function(x){ return '<span><small>' + x[0] + '</small><b>' + E(x[1]) + '</b></span>'; }).join('') + '</span>' +
-    '<span class="emp-p">' + pilulas(r) + '</span></button>';
+/* serviços contratados: os módulos dos contratos em curso e os serviços por fazer no SafeMed.
+   As siglas são as do SafeMed (ST, AR); o resto vai por extenso. Saúde no trabalho, extintores e SADI não são do técnico. */
+var ETIQ = [['st', 'ST', 'Segurança no Trabalho', /^ST$/, /seguran[çc]a no trabalho/i], ['ar', 'AR', 'Avaliação de riscos', null, null],
+  ['form', 'Formação', 'Formação', /^(STF[APS]|FORMSCIE)$/, /forma[çc][ãa]o/i], ['ruido', 'Ruído', 'Avaliação de ruído', /^STAR$/, /ru[íi]do/i],
+  ['term', 'Ambiente térmico', 'Avaliação de ambiente térmico', /^STAT$/, /t[ée]rmico/i], ['ilum', 'Iluminância', 'Avaliação de iluminância', /^STAI$/, /ilumin/i],
+  ['map', 'MAP', 'Medidas de autoproteção', /^STMAP/, /autoprote[çc][ãa]o/i], ['sim', 'Simulacro', 'Simulacro', /^STSIM$/, /simulacro/i],
+  ['atex', 'ATEX', 'Avaliação ATEX', /^STATEX$/, /atex/i], ['radao', 'Radão', 'Avaliação de radão', /^AVRADAO$/, /rad[ãa]o/i]];
+G.etiquetasServ = function(c){
+  if(c.situacao === 'rescindido' || !G.planeavel(c)) return [];
+  var s = c.safemed || {}, K = (s.contratos || []).filter(function(k){ return /decorrer/i.test(k.estado || '') && !k.suspenso; }).map(function(k){ return k.modulos || ''; }), T = (s.eventos || []).map(function(e){ return e.tipo || ''; });
+  var L = ETIQ.filter(function(x){ return x[3] && (K.some(function(m){ return x[4].test(m); }) || T.some(function(t){ return x[3].test(t); })); });
+  /* criado na app, sem SafeMed: os clientes da app são de Segurança no Trabalho */
+  if(!s.contratos && !T.length) L = [ETIQ[0]];
+  /* a avaliação de riscos faz parte do contrato de ST (evento ST = «Av. Riscos Profissionais»), salvo se o plano disser o contrário */
+  if(L[0] && L[0][0] === 'st' && G.servContratado(c, 'ipar') === 'G') L.splice(1, 0, ETIQ[1]);
+  return L.map(function(x){ return { k:x[0], n:x[1], t:x[2] }; });
+};
+/* serviços contratados com data, além da visita ST (essa já conta no plano): em atraso ou a fazer em 30 dias */
+function servicosData(L){
+  var h = G.hoje(), lim = G.somaDias(h, 30), m = {};
+  L.forEach(function(c){ if(G.parado(c)) return; ((c.safemed || {}).eventos || []).forEach(function(e){
+    var d = String(e.data || '').slice(0, 10), x = ETIQ.filter(function(y){ return y[0] !== 'st' && y[3] && y[3].test(e.tipo || ''); })[0];
+    if(!x || !d || d > lim || c.visitas.some(function(v){ return v.safemedId && v.safemedId === String(e.id); })) return;
+    if(!m[x[0]] || d < m[x[0]].d) m[x[0]] = { n:x[1], d:d, atr:d < h }; }); });
+  return Object.keys(m).map(function(k){ return m[k]; });
 }
+/* números do cliente, telemóveis primeiro: [{ t: como se lê, d: como se marca, mov }] */
+G.telefones = function(c){
+  var L = [], ja = {};
+  [c.tel, c.tel2].join(';').split(/[;,\/|]|\s+(?:e|ou)\s+/).forEach(function(t){
+    var d = t.replace(/[^\d+]/g, '').replace(/^00/, '+').replace(/^\+351/, ''), pt = /^\d{9}$/.test(d); if(d.replace(/\D/g, '').length < 9 || ja[d]) return; ja[d] = 1;
+    L.push({ t:pt ? d.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : t.trim(), d:d, mov:/^9[1236]\d{7}$/.test(d) }); });
+  return L.filter(function(x){ return x.mov; }).concat(L.filter(function(x){ return !x.mov; }));
+};
+var ICO = { pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-6 7.5-6s6.5 2 7.5 6"/>', tel:'<path d="M6 3.5h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.7 2 2 0 0 1 6 3.5z"/>', local:'<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>' };
+var escolha = {};   /* empresa → estabelecimento mostrado no cartão (só nesta sessão; por omissão, o da visita mais próxima) */
+function nomeEstab(x){ return x.estab || x.localidade || x.morada || x.nome; }
+function linhaC(ico, txt, sub, bt){ return '<div class="emp-l">' + I(ICO[ico]) + '<span class="tx"><b' + (txt ? '' : ' class="falta"') + '>' + E(txt || sub) + '</b>' + (txt && sub ? '<small>' + E(sub) + '</small>' : '') + '</span>' + (bt || '') + '</div>'; }
+function cartao(r){
+  var c = r.e.L.filter(function(x){ return x.id === escolha[r.e.k]; })[0] || r.s.c, n = r.e.L.length, at = String(c.cae || '').replace(/^\s*[\d.]+\s*-\s*/, '');
+  var t = G.telefones(c)[0], mp = G.urlMapa(c), resc = c.situacao === 'rescindido', cp = [c.cp, c.localidade].filter(Boolean).join(' ');
+  return '<article class="emp' + (r.sit.k !== 'ativo' ? ' sit-' + r.sit.k : '') + '"><div class="emp-topo">' + G.semaforoCartao(r.sit) +
+      '<span class="emp-serv">' + G.etiquetasServ(c).map(function(x){ return '<span class="etq ' + x.k + '" title="' + E(x.t) + '">' + E(x.n) + '</span>'; }).join('') + '</span></div>' +
+    '<button class="emp-cab" data-a="empDados" data-k="' + E(r.e.k) + '"' + (resc ? ' data-r="1"' : '') + ' aria-label="' + E(r.e.nome) + ': dados gerais">' + G.marcaEmp(c, 'gr') + '<span class="tx"><b>' + E(r.e.nome) + '</b>' + (at ? '<small>' + E(at) + '</small>' : '') + '</span></button>' +
+    (n > 1 ? '<select class="inp emp-est" data-emp-est="' + E(r.e.k) + '" aria-label="Estabelecimento">' + r.S.map(function(x, i){ return '<option value="' + x.c.id + '"' + (x.c === c ? ' selected' : '') + '>' + E(nomeEstab(x.c)) + ' (' + (i + 1) + ' de ' + n + ')</option>'; }).join('') + '</select>' : '') +
+    '<div class="emp-ct">' + linhaC('pessoa', c.interlocutor, c.interlocutor ? c.cargo : 'Sem responsável registado') +
+      linhaC('tel', t ? t.t : '', t ? (t.mov ? '' : 'Telefone fixo') : 'Sem telefone registado', t ? '<a class="btn sm" href="tel:' + E(t.d) + '" aria-label="Ligar para ' + E(c.interlocutor || r.e.nome) + '">Ligar</a>' : '') +
+      linhaC('local', c.morada || cp, c.morada ? cp : cp ? '' : 'Sem morada registada', c.morada ? '<a class="btn sm" href="' + E(mp) + '" target="_blank" rel="noopener" aria-label="Abrir no mapa: ' + E(c.morada) + '">Mapa</a>' : '') + '</div>' +
+    '<div class="emp-p">' + pilulas(r) + '</div></article>';
+}
+document.addEventListener('change', function(ev){ var t = ev.target, k = t.getAttribute && t.getAttribute('data-emp-est'); if(!k) return; escolha[k] = t.value; G.render(); var s = document.querySelector('[data-emp-est="' + k + '"]'); if(s) s.focus({ preventScroll:true }); });
 /* L = fichas à vista (técnico e procura); linha = desenho antigo de uma ficha */
 G.listaEmpresas = function(L, linha){
+  L = soDoFiltro(L, G.est.empFil);
   if(modo === 'lista'){
     var f = FILTROS.filter(function(x){ return x[0] === (G.est.empFil || 'todas'); })[0];
     if(f[0] !== 'todas') L = L.filter(function(c){ return f[2](resumo({ k:c.id, nome:c.nome, L:[c] })); });
@@ -19504,8 +19613,9 @@ G.listaEmpresas = function(L, linha){
 };
 function vazio(){ return '<div class="lista"><div class="vazio">Nenhum cliente encontrado' + (G.est.empFil && G.est.empFil !== 'todas' ? ' com este filtro' : '') + '.</div></div>'; }
 G.filtrosEmpresas = function(L){
-  var R = modo === 'lista' ? L.map(function(c){ return resumo({ k:c.id, nome:c.nome, L:[c] }); }) : resumos(L), at = G.est.empFil || 'todas';
-  return '<div class="emp-fil"><div class="chips">' + FILTROS.map(function(f){ var n = R.filter(f[2]).length; return '<button class="chip' + (at === f[0] ? ' on' : '') + '" aria-pressed="' + (at === f[0]) + '" data-a="empFiltro" data-t="' + f[0] + '">' + f[1] + ' ' + n + '</button>'; }).join('') + '</div>' +
+  function res(L){ return modo === 'lista' ? L.map(function(c){ return resumo({ k:c.id, nome:c.nome, L:[c] }); }) : resumos(L); }
+  var R = res(soDoFiltro(L, '')), X = res(soDoFiltro(L, 'resc')), at = G.est.empFil || 'todas';
+  return '<div class="emp-fil"><div class="chips">' + FILTROS.map(function(f){ var n = (f[0] === 'resc' ? X : R).filter(f[2]).length; if(!n && /^(susp|resc)$/.test(f[0]) && at !== f[0]) return ''; return '<button class="chip' + (at === f[0] ? ' on' : '') + '" aria-pressed="' + (at === f[0]) + '" data-a="empFiltro" data-t="' + f[0] + '">' + f[1] + ' ' + n + '</button>'; }).join('') + '</div>' +
     '<div class="seg"><button data-a="empModo" data-t="cartoes" class="' + (modo === 'lista' ? '' : 'on') + '">Cartões</button><button data-a="empModo" data-t="lista" class="' + (modo === 'lista' ? 'on' : '') + '">Lista</button></div></div>';
 };
 G.contaEmpresas = function(L){ var n = G.empresas(L).length; return plural(n, 'empresa', 'empresas') + (L.length > n ? ', ' + L.length + ' estabelecimentos' : ''); };
@@ -19520,27 +19630,28 @@ function folhaDados(L){
   L.forEach(function(x){ var u = G.ultimaVisita(x); if(u && (!ult || u.data > ult.data)) ult = u; });
   if(um) try{ y = G.resumoAnoContrato(c); }catch(er){ G.err(er, 'empresas.contrato'); }
   var D = [['NIF', E(c.nif)], ['Atividade (CAE)', E(c.cae)], um && ['Morada', E([c.morada, [c.cp, c.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '))],
-    ['Contacto', E([c.interlocutor, c.cargo].filter(Boolean).join(', '))], ['Telefone', tel(c.tel)], ['Email', mail(c.email)],
+    ['Contacto', E([c.interlocutor, c.cargo].filter(Boolean).join(', '))], ['Telefone', G.telefones(c).map(function(x){ return tel(x.t); }).join('<br>') || E(c.tel)], ['Email', mail(c.email)],
     ['Trabalhadores', r.trab || ''], ['Contrato', E(r.ct)], ['Fim do contrato de ST', r.fim ? G.dataPT(r.fim) + (r.fim < h ? ' (confirmar no SafeMed)' : '') : ''],
     y && y.total && ['Visitas do ano de contrato', y.feitas + ' de ' + y.total], ['Última visita', ult ? G.dataPT(ult.data) : ''], ['Próxima visita', E(r.s.txt)], ['NC em aberto', r.nc + (r.atr ? ', ' + r.atr + ' fora de prazo' : '')]
   ].filter(Boolean);
-  var tl = String(c.tel || '').replace(/[^\d+]/g, ''), mp = um && G.urlMapa ? G.urlMapa(c) : '', a = ' data-cli="' + c.id + '"', L0 = logoDe(c);
+  var tl = (G.telefones(c)[0] || {}).d || '', mp = um && G.urlMapa ? G.urlMapa(c) : '', a = ' data-cli="' + c.id + '"', L0 = logoDe(c);
   G.folha({ titulo:'Dados gerais', larga:true,
     corpo:'<div class="eg-cab">' + G.marcaEmp(c, 'gr') + '<div class="tx"><h2>' + E(c.nome) + '</h2><p class="mini">' + E(um ? c.estab || c.localidade || '' : L.length + ' estabelecimentos') + '</p></div>' +
       '<button class="btn sm" data-a="logoEscolher"' + a + '>' + (L0 ? 'Mudar logótipo' : 'Pôr logótipo') + '</button>' + (L0 ? '<button class="btn l sm" data-a="logoTirar"' + a + '>Retirar</button>' : '') + '</div>' +
-      '<div class="emp-p">' + pilulas(r) + '</div>' +
+      G.semaforo(L) + '<div class="emp-p">' + pilulas(r) + '</div>' +
       '<dl class="eg">' + D.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + (x[1] || '<span class="mini">Sem registo</span>') + '</dd></div>'; }).join('') + '</dl>' +
       (um ? '' : '<h3 class="eg-h">Estabelecimentos</h3><div class="lista">' + L.map(function(x){ var s = situacao(x), n = G.nivelPlano(s.p.nivel), q = G.trabEmpresa([x]);
         return '<button class="row" data-a="empAbrir" data-cli="' + x.id + '"><span class="dot" style="--c:' + n.c + '"></span><div class="tx"><b>' + E(x.estab || x.nome) + '</b><span>' + E([x.localidade, q ? plural(q, 'trabalhador', 'trabalhadores') : '', s.txt].filter(Boolean).join(' · ')) + '</span></div>' + I('chev', ' class="i chev"') + '</button>'; }).join('') + '</div>'),
     rodape:(tl ? '<a class="btn" href="tel:' + E(tl) + '">Ligar</a>' : '') + (mp ? '<a class="btn" href="' + mp + '" target="_blank" rel="noopener">Mapa</a>' : '') + '<span style="flex:1"></span>' +
-      (um ? '<button class="btn" data-a="empVisita"' + a + '>' + (G.visitaAberta(c) ? 'Continuar visita' : 'Começar visita') + '</button><button class="btn p" id="eg-ab" data-a="empAbrir"' + a + '>Abrir ficha</button>' : ''),
+      (um ? (G.podeVisitar(c) ? '<button class="btn" data-a="empVisita"' + a + '>' + (G.visitaAberta(c) ? 'Continuar visita' : 'Começar visita') + '</button>' : '') + '<button class="btn p" id="eg-ab" data-a="empAbrir"' + a + '>Abrir ficha</button>' : ''),
     aoAbrir:function(f){ var b = f.querySelector('#eg-ab') || f.querySelector('.lista .row'); if(b) b.focus({ preventScroll:true }); } });
 }
 G.A.empDados = function(el){
   var id = el.getAttribute('data-cli'), k = el.getAttribute('data-k');
   if(id){ var c = G.cli(id); if(c) folhaDados([c]); return; }
-  var L = G.vistos().filter(function(c){ return chaveEmp(c) === k; }); if(L.length) folhaDados(L);
+  var L = (el.hasAttribute('data-r') ? G.rescindidos() : G.vistos()).filter(function(c){ return chaveEmp(c) === k; }); if(L.length) folhaDados(L);
 };
+G.abrirDados = folhaDados;
 G.A.empAbrir = function(el){ G.fecharFolha(); G.A.abrirCliente(el); };
 G.A.empVisita = function(el){ G.fecharFolha(); G.A.iniciarVisita(el); };
 
@@ -19946,6 +20057,328 @@ Object.keys(GUIAS).forEach(function(k){
     var i = h.indexOf('</h1>'); if(i < 0) return G.guia(k) + h;
     return h.slice(0, i) + G.guia(k) + h.slice(i);
   };
+});
+})();
+
+/* ============================================================
+   GLIESE ONE · VOLTAR (v0.80.0)
+   Nenhum ecrã, documento ou app fica sem saída. Três peças:
+   1. Documentos: tudo o que abria uma janela nova (cartaz, relatórios, fichas, plantas, orçamentos, PDF)
+      abre num visor dentro da app, com «‹ Voltar» e «Início» fora do documento: não saem na impressão nem no PDF.
+      Vale para a app e para o que corre nela (apps, motor RST, Plant Designer): G.ligarJanela(w) troca o window.open.
+   2. Ecrãs: a mesma linha «‹ Voltar · Início» no topo de todos, menos no Hoje.
+   3. Retroceder do browser (botão, gesto): fecha primeiro o que está por cima (documento, app, folha) e só depois muda de ecrã.
+   ============================================================ */
+(function(){
+'use strict';
+var G = window.G1, E = G.E, nativo = window.open.bind(window);
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function ios(){ return /^(iPad|iPhone)$/.test(G.dispositivo()); }
+function instalada(){ return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+
+/* ---------- 1. visor de documentos ---------- */
+var L = [];   /* visores abertos, o de cima é o último */
+function visor(o){
+  o = o || {};
+  var p = document.createElement('div'); p.className = 'vd-painel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Documento');
+  p.innerHTML = '<div class="vd-top"><button class="btn" data-a="vdVoltar">‹ Voltar</button><button class="btn l" data-a="irInicio">Início</button><b class="vd-t"></b><button class="btn p" data-a="vdPdf" hidden>Guardar PDF</button></div><iframe title="Documento"></iframe>';
+  document.body.appendChild(p);
+  var fr = p.querySelector('iframe'), x = { p:p, fr:fr, o:o, t0:document.title, foco:document.activeElement }; L.push(x);
+  if(o.url) fr.src = o.url;
+  ligarDoc(x); fr.addEventListener('load', function(){ ligarDoc(x); acertar(x); }); setTimeout(function(){ acertar(x); }, 700);
+  p.querySelector('[data-a=vdVoltar]').focus({ preventScroll:true });
+  return x;
+}
+function win(x){ try{ return x.fr.contentWindow && x.fr.contentWindow.document ? x.fr.contentWindow : null; }catch(e){ return null; } }   /* página de outro sítio: sem acesso */
+/* «Fechar» e «Guardar em PDF» do próprio documento continuam a funcionar */
+function ligarDoc(x){
+  var w = win(x); if(!w) return;
+  if(!w.__vdPrint) w.__vdPrint = w.print;
+  w.close = function(){ fechar(x); }; w.print = function(){ imprimir(x); };
+  G.ligarJanela(w);
+}
+function acertar(x){
+  var w = win(x), d = w && w.document, b = x.p.querySelector('[data-a=vdPdf]'), t = (d && d.title) || x.o.nome || ''; if(L.indexOf(x) < 0) return;
+  x.p.querySelector('.vd-t').textContent = t.replace(/_/g, ' ');
+  if(t) document.title = t;   /* é o nome proposto para o PDF */
+  if(!d || !d.body) return;
+  if(!d.__vdEsc){ d.__vdEsc = 1; d.addEventListener('keydown', function(ev){ if(ev.key === 'Escape') fechar(x); }); }
+  if(/^blob:/.test(x.o.url || '') && ios() && !x.ficheiro) fetch(x.o.url).then(function(r){ return r.blob(); }).then(function(f){ if(f.type !== 'application/pdf') return; x.ficheiro = f; b.textContent = 'Guardar ou partilhar'; b.hidden = false; }).catch(function(e){ G.err(e, 'visor.pdf'); });
+  if(!x.o.url || (/^blob:/.test(x.o.url) && d.contentType === 'text/html')) b.hidden = !d.body.children.length || $$('[onclick*="print("]', d).some(function(k){ return k.getClientRects().length; })   /* o documento já tem o seu botão */;
+}
+function fechar(x){
+  var i = L.indexOf(x); if(i < 0) return; L.splice(i, 1); x.p.remove(); document.title = x.t0;
+  try{ if(x.foco && x.foco.focus) x.foco.focus({ preventScroll:true }); }catch(e){}
+}
+function imprimir(x){
+  var w = win(x); if(!w) return;
+  if(!ios()){ w.focus(); (w.__vdPrint || w.constructor.prototype.print).call(w); return; }
+  imprimirIOS(x.o.crua ? x.o.crua : G.docDaMoldura(x.fr), w.document.title || x.o.nome || 'Documento', function(){ try{ w.dispatchEvent(new Event('afterprint')); }catch(e){} });
+}
+/* iPhone e iPad: imprimir uma moldura no Safari pode imprimir a app em vez do documento. No Safari vai a um separador
+   próprio, com «‹ Voltar»; na app instalada um separador não teria saída, por isso o documento ocupa a página e volta */
+function imprimirIOS(h, nome, fim){
+  if(!instalada()){
+    var w = nativo('', '_blank');
+    if(w){ w.document.open(); w.document.write(comBarra(h, nome)); w.document.close(); setTimeout(function(){ try{ w.print(); }catch(e){} }, 500); if(fim) fim(); return; }
+  }
+  naPagina(h, nome, fim);
+}
+var SEM_BARRAS = '<style>.gd-bar,.pv-bar,.km-bar,.rg-fab,.rg-btn,#rg-panel{display:none!important}</style>';
+function comTitulo(h, nome){ return h.replace(/<title>[^<]*<\/title>/i, '').replace(/<\/head>/i, function(){ return '<title>' + E(nome) + '</title>' + SEM_BARRAS + '</head>'; }); }
+function comBarra(h, nome){
+  var volta = "window.close();setTimeout(function(){location.href='" + location.href.replace(/['"<>\\]/g, '') + "'},400)";
+  return comTitulo(h, nome).replace(/<body[^>]*>/i, function(m){ return m + '<div class="g1-barra"><button class="s" onclick="' + volta + '">‹ Voltar</button><button onclick="window.print()">Guardar PDF</button><span>No ecrã de impressão, toca em Partilhar e depois em «Guardar em Ficheiros».</span></div>' +
+    '<style>.g1-barra{position:sticky;top:0;z-index:10000;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:#0d1f2d;color:#fff;font:14px Inter,Arial,sans-serif}.g1-barra button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#0f3063;font:700 15px Inter,Arial,sans-serif}.g1-barra .s{background:rgba(255,255,255,.18);color:#fff}@media print{.g1-barra{display:none!important}}</style>'; });
+}
+function naPagina(h, nome, fim){
+  var d = new DOMParser().parseFromString(comTitulo(h, nome), 'text/html'), H = document.documentElement, B = document.body, pos = window.scrollY, t0 = document.title, cl = [H.getAttribute('class'), B.getAttribute('class'), H.getAttribute('style'), B.getAttribute('style')];
+  var folhas = $$('style,link[rel~=stylesheet]').map(function(s){ var m = s.media; s.media = 'not all'; return [s, m]; });
+  var filhos = $$(':scope > *', B).map(function(n){ var v = n.style.getPropertyValue('display'), k = n.style.getPropertyPriority('display'); n.style.setProperty('display', 'none', 'important'); return [n, v, k]; });
+  $$('script', d).forEach(function(s){ s.remove(); });
+  var novos = [];
+  function por(pai, n){ n = document.importNode(n, true); pai.appendChild(n); novos.push(n); return n; }
+  $$('style,link[rel~=stylesheet]', d.head).forEach(function(n){ por(document.head, n); });
+  H.className = d.documentElement.className; B.className = d.body.className; H.setAttribute('style', d.documentElement.getAttribute('style') || ''); B.setAttribute('style', d.body.getAttribute('style') || '');
+  var barra = document.createElement('div'); barra.id = 'vd-pagina'; barra.innerHTML = '<style>#vd-pagina{position:sticky;top:0;z-index:10000;display:flex;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0d1f2d}#vd-pagina button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#0f3063;font:700 15px Inter,Arial,sans-serif}@media print{#vd-pagina{display:none!important}}</style><button>‹ Voltar</button><button>Guardar PDF</button>';
+  B.appendChild(barra); novos.push(barra);
+  Array.prototype.slice.call(d.body.childNodes).forEach(function(n){ por(B, n); });
+  document.title = nome; window.scrollTo(0, 0);
+  function repor(){
+    if(!NP) return; NP = null; novos.forEach(function(n){ n.remove(); });
+    folhas.forEach(function(x){ if(x[1]) x[0].media = x[1]; else x[0].removeAttribute('media'); });
+    filhos.forEach(function(x){ x[0].style.removeProperty('display'); if(x[1]) x[0].style.setProperty('display', x[1], x[2]); });
+    [[H, 'class', 0], [B, 'class', 1], [H, 'style', 2], [B, 'style', 3]].forEach(function(x){ if(cl[x[2]] == null) x[0].removeAttribute(x[1]); else x[0].setAttribute(x[1], cl[x[2]]); });
+    document.title = t0; window.scrollTo(0, pos); if(fim) fim();
+  }
+  NP = repor; marcar();
+  var bs = barra.querySelectorAll('button'); bs[0].onclick = repor; bs[1].onclick = function(){ window.print(); };
+  setTimeout(function(){ window.print(); }, 300);   /* volta-se pelo botão: no iOS o «afterprint» pode chegar antes de o PDF estar feito */
+}
+var NP = null;
+
+/* window.open de qualquer janela da app: documentos nossos no visor; outros sítios (mapa, Claude) no browser, como antes */
+function nosso(u){ if(!u || /^about:blank$/i.test(u) || /^blob:/i.test(u)) return true; try{ var x = new URL(u, location.href); return /^https?:$/.test(x.protocol) && x.origin === location.origin; }catch(e){ return false; } }
+G.ligarJanela = function(w){
+  if(w.__vdLigada !== w.document){ w.__vdLigada = w.document;
+    w.document.addEventListener('click', function(ev){ var a = ev.target.closest && ev.target.closest('a[target=_blank]'); if(!a || a.hasAttribute('download') || !a.getAttribute('href') || !nosso(a.href)) return; ev.preventDefault(); visor({ url:a.href, nome:a.title || '' }); }, true); }
+  w.open = function(u){ u = String(u || ''); if(!nosso(u)) return nativo.apply(window, arguments); return visor(/^(about:blank)?$/i.test(u) ? {} : { url:u }).fr.contentWindow; };
+};
+/* documento completo (HTML) no visor, com «Guardar PDF» */
+G.abrirDoc = function(h, nome){ var w = visor({ nome:nome, crua:h }).fr.contentWindow; w.document.open(); w.document.write(comTitulo(h, nome)); w.document.close(); return true; };
+G.imprimirMoldura = function(fr, nome){
+  if(ios()){ imprimirIOS(G.docDaMoldura(fr), nome); return true; }
+  try{ fr.contentDocument.title = nome; }catch(e){ G.err(e, 'pdf.titulo'); }
+  fr.contentWindow.focus(); fr.contentWindow.print(); G.toast('Na impressão, escolhe «Guardar como PDF»'); return true;
+};
+G.A.vdVoltar = function(){ var x = L[L.length - 1]; if(x) fechar(x); };
+G.A.vdPdf = function(){
+  var x = L[L.length - 1]; if(!x) return; if(!x.ficheiro) return imprimir(x);
+  var f = new File([x.ficheiro], (x.o.nome || 'Documento').replace(/(\.pdf)?$/i, '.pdf'), { type:'application/pdf' });
+  if(navigator.canShare && navigator.canShare({ files:[f] })) return navigator.share({ files:[f] }).catch(function(e){ if(e.name !== 'AbortError') throw e; });
+  G.descarregar(f.name, f);
+};
+document.addEventListener('keydown', function(ev){ if(L.length && (ev.metaKey || ev.ctrlKey) && String(ev.key).toLowerCase() === 'p'){ ev.preventDefault(); imprimir(L[L.length - 1]); } }, true);   /* imprime o documento, não a app */
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && L.length){ ev.stopImmediatePropagation(); G.A.vdVoltar(); } }, true);
+/* apps embutidas e instaladas: abrem documentos no visor e, em ecrã estreito, «‹ Gliese One» não foge ao deslizar a barra */
+G.SHIM_VOLTAR = '<script>try{if(window.parent!==window&&window.parent.G1&&window.parent.G1.ligarJanela)window.parent.G1.ligarJanela(window)}catch(e){}<' + '/script><style>@media screen and (max-width:900px){#g1-side .g1-voltar{position:sticky;left:-10px;z-index:3;flex:none;align-self:flex-start;min-height:40px;background:#f4f1f2;border-radius:0 12px 12px 0;box-shadow:6px 0 8px -4px rgba(13,31,45,.18)}}</style>';
+/* o topo do Gliese One só se esconde quando a app mostra mesmo o seu «‹ Gliese One» */
+G.garantirSaida = function(p, topo){
+  setTimeout(function(){ if(!document.contains(p) || p.style.display === 'none') return; var d = null; try{ d = p.querySelector('iframe').contentDocument; }catch(e){}
+    var b = d && d.querySelector('.g1-voltar,.g1-voltar-pd'); if(!b || !b.getClientRects().length) topo.style.setProperty('display', 'flex', 'important'); }, 2500);
+};
+
+/* ---------- 3. retroceder do browser ---------- */
+var CAMPOS = ['tab', 'cli', 'sub', 'vis', 'relCli', 'relVis'], marca = false, chaveAt = null, nivel = 0, aRepor = false;
+function local(){ var o = {}; CAMPOS.forEach(function(k){ o[k] = G.est[k] == null ? null : G.est[k]; }); return o; }
+function chave(e){ return e.tab + '|' + (e.tab === 'clientes' ? e.cli || '' : e.tab === 'visita' ? (e.vis ? e.cli + '/' + e.vis : '') : e.tab === 'relatorios' ? (e.relVis ? e.relCli + '/' + e.relVis : '') : ''); }
+function url(e){ return '#' + e.tab + (e.cli && e.tab === 'clientes' ? '/' + e.cli + '/' + e.sub : ''); }
+function escrever(modo, m){ var e = local(); try{ history[modo]({ g1:nivel, marca:m, e:e }, '', url(e)); }catch(x){ G.err(x, 'historico', 'aviso'); } }
+/* chamada em cada G.render: ecrã novo entra no histórico; mudar de separador dentro do cliente só atualiza */
+G.marcarLocal = function(){
+  var k = chave(local());
+  if(chaveAt === null){ var s = history.state; nivel = s && s.g1 || 0; chaveAt = k; marca = false; escrever('replaceState', false); return; }
+  if(k === chaveAt || aRepor){ chaveAt = k; escrever('replaceState', marca); return; }
+  chaveAt = k; if(marca){ marca = false; escrever('replaceState', false); return; }
+  nivel++; escrever('pushState', false);
+};
+/* o que está por cima do ecrã, de cima para baixo; devolve como se fecha */
+function kitOu(p, f){ return function(){ var w = null; try{ w = p.querySelector('iframe').contentWindow; }catch(e){} if(w && w.G1KIT && w.G1KIT.embutida) w.G1KIT.fechar(); else f(); }; }   /* a app grava e envia antes de sair */
+function camada(){
+  if(NP) return NP;
+  if(L.length) return G.A.vdVoltar;
+  var a = document.getElementById('am-painel'), d = document.getElementById('pd-painel');
+  if(a) return kitOu(a, G.A.fecharAppMed); if(d) return kitOu(d, G.A.fecharPlantas);
+  if(document.querySelector('.rst-painel')) return G.A.fecharRST;
+  if(document.getElementById('veu').classList.contains('on')) return G.fecharFolha;
+  return null;
+}
+function marcar(){ if(marca || chaveAt === null) return; marca = true; nivel++; escrever('pushState', true); }
+window.addEventListener('popstate', function(ev){
+  var s = ev.state, f = camada(), era = marca; if(!s || !s.e){ return; }
+  nivel = s.g1 || 0; marca = !!s.marca;
+  if(f){ f(); if(camada()) marcar(); return; }
+  if(chave(s.e) === chaveAt && era && !marca && nivel > 0){ history.back(); return; }   /* entrada deixada por uma folha já fechada */
+  if(chave(s.e) === chaveAt) return;
+  var at = document.activeElement; if(at && at !== document.body && at.blur) at.blur();   /* grava o campo que estava a ser escrito */
+  Object.assign(G.est, s.e); aRepor = true; try{ G.render(); }finally{ aRepor = false; }
+});
+
+/* ---------- 2. «‹ Voltar · Início» em todos os ecrãs ---------- */
+G.A.navVoltar = function(){ if(nivel > 0) history.back(); else G.ir('hoje'); };
+G.A.irInicio = function(){
+  if(NP) NP(); while(L.length) G.A.vdVoltar();
+  var n = 0; (function seguir(){ var f = camada();
+    if(!f){ G.ir('hoje'); window.scrollTo(0, 0); return; }
+    if(n === 0 || !document.getElementById('am-painel') && !document.getElementById('pd-painel')) f();   /* a app fecha-se quando acabar de gravar */
+    if(n++ < 80) setTimeout(seguir, 100); })();
+};
+var dr0 = G.depoisRender;
+G.depoisRender = function(){
+  if(dr0) dr0.apply(this, arguments);
+  var m = document.getElementById('main'); if(!m || G.est.tab === 'hoje' || m.querySelector('.nav-volta')) return;
+  var b = m.querySelector('[data-a=voltarClientes],[data-a=voltarRel],.mv-sair'), l = document.createElement('div'), ini = '<button class="btn l" data-a="irInicio">Início</button>';
+  l.className = 'nav-volta no-print';
+  if(b && b.classList.contains('mv-sair')){ l.className += ' mv'; b.parentNode.insertBefore(l, b); l.innerHTML = ini; l.insertBefore(b, l.firstChild); return; }
+  l.innerHTML = b ? ini : '<button class="btn l" data-a="navVoltar">‹ Voltar</button>' + ini;
+  if(b){ b.parentNode.insertBefore(l, b); b.style.paddingLeft = ''; l.insertBefore(b, l.firstChild); } else m.insertBefore(l, m.firstChild);
+  var r = m.querySelector('.g1-volta'); if(r){ r.style.cssText = 'color:#0f3063;font-weight:600'; r.classList.remove('sm'); l.insertBefore(r, l.firstChild); }
+};
+
+G.ligarJanela(window);
+if(window.MutationObserver){
+  var ob = new MutationObserver(function(){ if(!marca && camada()) marcar(); });
+  ob.observe(document.body, { childList:true }); ob.observe(document.getElementById('veu'), { attributes:true, attributeFilter:['class'] });
+}
+})();
+
+/* ============================================================
+   GLIESE ONE · ESTADO DO CLIENTE EM SEMÁFORO (v0.79.0)
+   Pedido do Rui (30/12/2026): ativo, suspenso e rescindido.
+   · c.situacao: '' ou 'ativo' · 'suspenso' · 'rescindido' (c.situacaoEm = data)
+   · suspenso: aparece nas listagens e não deixa marcar nem planear;
+   · rescindido: sai de todas as vistas (G.vistos) e perde os serviços por
+     fazer. O histórico fica. Vê-se e reativa-se em Clientes › Rescindidos.
+   As visitas por fazer não se apagam: passam para c.visitasRetiradas e as
+   que ainda não passaram de data voltam ao reativar. Nada muda no SafeMed.
+   As importações do SafeMed não tocam em c.situacao e não devolvem
+   serviços a um rescindido.
+   ============================================================ */
+(function(){
+'use strict';
+var G = window.G1, E = G.E;
+var ORD = ['ativo', 'suspenso', 'rescindido'];
+G.SITUACOES = {
+  suspenso:{ n:'Suspenso', c:'#8a5f00', f:'❚❚', trava:'Cliente suspenso: não se marca nada.' },
+  rescindido:{ n:'Rescindido', c:'#c62828', f:'■', trava:'Cliente rescindido: não se marca nada.' }
+};
+var NOMES = { ativo:'Ativo', suspenso:'Suspenso', rescindido:'Rescindido' };
+function sit(c){ return G.SITUACOES[c.situacao] ? c.situacao : 'ativo'; }
+G.situacao = sit;
+G.parado = function(c){ return sit(c) !== 'ativo'; };
+/* começar ou continuar: um parado só acaba o que já estava em curso ou marcado */
+G.podeVisitar = function(c){ return !G.parado(c) || !!G.visitaAberta(c) || (c.situacao === 'suspenso' && c.visitas.some(function(v){ return v.estado === 'marcada'; })); };
+G.travado = function(c){ if(!G.parado(c)) return false; G.toast(G.SITUACOES[c.situacao].trava + ' Muda o estado em Dados gerais.'); return true; };
+G.rescindidos = function(){ return G.D.clientes.filter(function(c){ return c.situacao === 'rescindido'; }); };
+G.vistosEResc = function(){ return G.vistos().concat(G.rescindidos()); };
+/* estado de um conjunto de fichas: { k: estado comum ou 'misto', ativo:n, suspenso:n, rescindido:n } */
+G.situacaoDe = function(L){ var r = {}; L.forEach(function(c){ var s = sit(c); r[s] = (r[s] || 0) + 1; }); var K = ORD.filter(function(k){ return r[k]; }); r.k = K.length === 1 ? K[0] : 'misto'; return r; };
+
+/* ---------- nível no planeamento ---------- */
+var plano0 = G.planoCliente;
+G.planoCliente = function(c){
+  var p = plano0(c); if(!G.parado(c) || p.marcada || G.visitaAberta(c)) return p;
+  return { nivel:c.situacao, tipo:c.situacao, ult:p.ult, prox:'', marcada:null };
+};
+var rec0 = G.recentes;
+G.recentes = function(){ return rec0().filter(function(c){ return c.situacao !== 'rescindido'; }); };
+
+/* ---------- mudar ---------- */
+function porFazer(c, s){ return c.visitas.filter(function(v){ return v.estado === 'planeada' || (s === 'rescindido' && v.estado === 'marcada'); }); }
+function recolher(c, s){
+  var L = porFazer(c, s), ids = {}, sm = {}; if(L.length){ L.forEach(function(v){ ids[v.id] = 1; if(v.safemedId) sm[v.safemedId] = 1; });
+    c.visitasRetiradas = (c.visitasRetiradas || []).filter(function(v){ return !ids[v.id] && !sm[v.safemedId]; }).concat(L); c.visitas = c.visitas.filter(function(v){ return !ids[v.id]; }); }
+  return L;
+}
+/* pedidos ao SafeMed ainda por tratar: marcar um cliente parado seria um erro. Concluir, enviar e desmarcar ficam. */
+function tirarPedidos(c, s){
+  var f = G.D.defs.pedidos || [], rx = s === 'rescindido' ? /^(marcar|remarcar|confirmar|docs)$/ : /^(marcar)$/, n = 0;
+  var tem = {}; c.visitas.forEach(function(v){ tem[v.id] = 1; });
+  var g = f.filter(function(p){ if(p.estado === 'pendente' && p.cliId === c.id && rx.test(p.tipo) && !(s === 'suspenso' && tem[p.visId])){ n++; return false; } return true; });
+  g.forEach(function(p){ if(p.estado === 'pendente' && p.tipo === 'planoAno' && Array.isArray(p.visitas)){ var m = p.visitas.length; p.visitas = p.visitas.filter(function(x){ return x.cliId !== c.id; }); n += m - p.visitas.length; } });
+  g = g.filter(function(p){ return !(p.estado === 'pendente' && p.tipo === 'planoAno' && !(p.visitas || []).length); });
+  if(n){ G.D.defs.pedidos = g; G.guardarDefs(); }
+}
+function repor(c){
+  var h = G.hoje(), n = 0, id = {}, sm = {};
+  c.visitas.forEach(function(v){ id[v.id] = 1; if(v.safemedId) sm[v.safemedId] = 1; });
+  (c.visitasRetiradas || []).forEach(function(v){ if(!v.data || v.data < h || id[v.id] || (v.safemedId && sm[v.safemedId])) return;
+    if(v.estado === 'marcada' && v.safemed !== 'ok') v.estado = 'planeada';   /* o pedido ao SafeMed foi retirado: volta a ter de se marcar */
+    c.visitas.push(v); n++; });
+  delete c.visitasRetiradas; return n;
+}
+G.mudarSituacao = function(L, s){
+  var r = { retiradas:0, repostas:0 };
+  L.forEach(function(c){ if(sit(c) === s) return;
+    if(sit(c) === 'rescindido' || s === 'ativo') r.repostas += repor(c);
+    c.situacao = s; c.situacaoEm = G.hoje();
+    if(s !== 'ativo'){ r.retiradas += recolher(c, s).length; tirarPedidos(c, s); }
+    G.guardar(c); });
+  return r;
+};
+function pl(n, a, b){ return n + ' ' + (n === 1 ? a : b); }
+function aplicar(L, s){
+  var r = G.mudarSituacao(L, s), aberta = document.getElementById('veu').classList.contains('on'), mv = L.filter(function(c){ return c.visitas.some(function(v){ return v.estado === 'marcada'; }); }).length;
+  G.render();
+  G.toast(s === 'rescindido' ? 'Rescindido: saiu das listagens. Está em Clientes › Rescindidos.' :
+    s === 'suspenso' ? 'Suspenso: não se marca nada' + (mv ? '. A visita já marcada mantém-se: desmarca-a se for o caso.' : r.retiradas ? '. ' + pl(r.retiradas, 'visita planeada retirada', 'visitas planeadas retiradas') + '.' : '.') :
+    'Ativo' + (r.repostas ? ', com ' + pl(r.repostas, 'visita reposta', 'visitas repostas') : '') + '.' + (G.vistos().indexOf(L[0]) < 0 ? ' Está em «' + G.nomeTecnico(G.tecnicoDe(L[0])) + '»: muda o técnico na ficha.' : ''));
+  if(aberta && s !== 'rescindido') G.abrirDados(L); else if(aberta) G.fecharFolha();
+}
+function confirmar(L){
+  var pn = 0, mc = [], sm = 0, ab = 0;
+  L.forEach(function(c){ porFazer(c, 'rescindido').forEach(function(v){ if(v.estado === 'planeada') pn++; else { mc.push(v); if(v.safemed === 'ok') sm++; } }); if(G.visitaAberta(c)) ab++; });
+  mc.sort(function(a, b){ return a.data < b.data ? -1 : 1; });
+  var sai = []; if(mc.length) sai.push(pl(mc.length, 'visita marcada', 'visitas marcadas') + ' (' + mc.slice(0, 3).map(function(v){ return G.dataPT(v.data); }).join(', ') + (mc.length > 3 ? '…' : '') + ')'); if(pn) sai.push(pl(pn, 'visita planeada', 'visitas planeadas'));
+  G.folha({ titulo:'Rescindir ' + L[0].nome + (L.length === 1 && L[0].estab ? ' · ' + L[0].estab : '') + '?', corpo:'<ul class="sit-lista"><li><b>Sai</b> de todas as listagens, do planeamento, dos avisos e das contagens' + (L.length > 1 ? ', com os ' + L.length + ' estabelecimentos' : '') + '.</li>' +
+      '<li><b>Serviços por fazer retirados:</b> ' + (sai.join(' e ') || 'não há visitas por fazer') + '.</li>' +
+      '<li><b>Fica guardado</b> o histórico: visitas feitas, relatórios, riscos e medições' + (ab ? '. A visita em curso também fica' : '') + '.</li>' +
+      '<li><b>No SafeMed nada muda.</b> ' + (sm ? 'As visitas marcadas têm de ser desmarcadas lá, e o contrato também se rescinde lá.' : 'O contrato rescinde-se lá.') + '</li></ul><p class="mini">Podes reativar em Clientes › Rescindidos.</p>',
+    rodape:'<button class="btn" id="st-nao">Cancelar</button><span style="flex:1"></span><button class="btn r" id="st-sim">Rescindir</button>',
+    aoAbrir:function(f){ f.querySelector('#st-nao').onclick = function(){ G.abrirDados(L); }; f.querySelector('#st-sim').onclick = function(){ aplicar(L, 'rescindido'); }; } });
+}
+G.A.sitMudar = function(el){
+  var L = el.getAttribute('data-ids').split(',').map(function(i){ return G.cli(i); }).filter(Boolean), s = el.getAttribute('data-s');
+  if(!L.length || ORD.indexOf(s) < 0 || L.every(function(c){ return sit(c) === s; })) return;
+  if(s === 'rescindido') confirmar(L); else aplicar(L, s);
+};
+
+/* ---------- semáforo ---------- */
+function luzes(r){ return '<span class="sem" aria-hidden="true">' + ORD.map(function(k){ return '<i class="' + k + (r[k] ? ' on' : '') + '"></i>'; }).join('') + '</span>'; }
+G.semaforoCartao = function(r){
+  return '<span class="sit-et ' + r.k + '">' + luzes(r) + '<b>' + (r.k === 'misto' ? ORD.filter(function(k){ return r[k]; }).map(function(k){ return pl(r[k], NOMES[k].toLowerCase(), NOMES[k].toLowerCase() + 's'); }).join(', ') : NOMES[r.k]) + '</b></span>';
+};
+var EXPL = { ativo:'Entra no planeamento e deixa marcar visitas.', suspenso:'Aparece nas listagens, mas não deixa marcar nem planear nada.', rescindido:'Fora das listagens e sem serviços por fazer. O histórico está guardado.' };
+G.semaforo = function(L){
+  var r = G.situacaoDe(L), ids = L.map(function(c){ return c.id; }).join(','), irm = L.length === 1 && G.irmaosEstab(L[0]).length, em = L.length === 1 && G.parado(L[0]) && L[0].situacaoEm;
+  return '<div class="sit" role="group" aria-label="Estado do cliente">' + ORD.map(function(k){ var on = r.k === k; return '<button class="sit-b ' + k + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-a="sitMudar" data-s="' + k + '" data-ids="' + E(ids) + '"><i></i>' + NOMES[k] + '</button>'; }).join('') + '</div>' +
+    '<p class="mini sit-ex">' + (r.k === 'misto' ? 'Os estabelecimentos têm estados diferentes. Tocar aqui muda todos.' : EXPL[r.k]) + (em ? ' Desde ' + G.dataPT(em) + '.' : '') + (L.length > 1 && r.k !== 'misto' ? ' Vale para os ' + L.length + ' estabelecimentos.' : irm ? ' Vale só para este estabelecimento.' : '') + '</p>';
+};
+G.faixaSituacao = function(c){
+  var s = sit(c); if(s === 'ativo') return '';
+  return '<div class="card sit-faixa ' + s + '"><span class="tx"><b>' + NOMES[s] + (c.situacaoEm ? ' desde ' + G.dataPT(c.situacaoEm) : '') + '</b><span>' + EXPL[s] + '</span></span><button class="btn sm" data-a="sitMudar" data-s="ativo" data-ids="' + E(c.id) + '">Reativar</button></div>';
+};
+
+/* ---------- importações do SafeMed ---------- */
+function depois(novas){
+  /* estabelecimento novo de uma empresa toda suspensa ou toda rescindida: segue o estado dela */
+  (novas || []).forEach(function(c){ if(c.situacao) return; var I = G.irmaosEstab(c).filter(function(x){ return novas.indexOf(x) < 0; }), r = G.situacaoDe(I); if(I.length && G.SITUACOES[r.k]){ c.situacao = r.k; c.situacaoEm = G.hoje(); G.guardar(c); } });
+  G.rescindidos().forEach(function(c){ if(recolher(c, 'rescindido').length) G.guardar(c); });
+}
+['importarSafeMed', 'importarSafeMedSync', 'importarRSTSync', 'importarAgendaSafeMed', 'importarAgenda', 'importarCarteira'].forEach(function(k){
+  var f = G[k]; if(!f) return;
+  G[k] = function(){ var antes = {}; G.D.clientes.forEach(function(c){ antes[c.id] = 1; });
+    var r = f.apply(this, arguments); depois(G.D.clientes.filter(function(c){ return !antes[c.id]; })); return r; };
 });
 })();
 

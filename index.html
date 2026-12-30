@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.80.0;nome=Gliese One">
-<title>Gliese One v0.80.0</title>
+<meta name="gliese-app" content="id=one;versao=0.81.0;nome=Gliese One">
+<title>Gliese One v0.81.0</title>
 <!--
-  Gliese One v0.80.0 · 30/12/2026
+  Gliese One v0.81.0 · 30/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1369,9 +1369,11 @@ label.chk.hj-chk{border:0;padding:0;flex:1;min-width:0;display:flex;align-items:
 .emp{position:relative}
 .emp-topo{display:flex;gap:8px 10px;align-items:flex-start;justify-content:space-between}
 .emp-serv{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.etq{font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:7px;border:1px solid #c9d2dd;color:#33414f;white-space:nowrap}
+.etq{font-size:12px;font-weight:500;line-height:1;padding:5px 8px;border-radius:7px;border:1px solid #c9d2dd;color:#33414f;white-space:nowrap}
 .etq.st{background:var(--navy2);border-color:var(--navy2);color:#fff}
-.etq.ar{border-color:var(--navy2);color:var(--navy2)}
+.etq b{font-weight:700}
+.eg-sv{display:block;font-weight:400}
+.eg-sv b{font-weight:700}
 button.emp-cab{background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 /* o cartão inteiro abre os dados gerais; Ligar, Mapa e a escolha do estabelecimento ficam por cima */
 button.emp-cab::after{content:"";position:absolute;inset:0;border-radius:16px}
@@ -1461,7 +1463,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.80.0';
+G.VERSAO = '0.81.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -10410,7 +10412,7 @@ var CAP = [
 ['plantas', 'Plantas',
  '<p>Instala uma vez a Plant Designer em Definições › Dados e apps. No separador Plantas do cliente abre já com as secções, os postos e os equipamentos; ao «Enviar», as plantas e o projeto ficam no cliente e saem no relatório anual.</p>'],
 ['hoje', 'Hoje: o que fazer agora e «Precisa de ti»',
- '<p>O ecrã Hoje mostra só o que precisa de ti. Em cima, o cartão <b>Agora</b>: a visita em curso (com a percentagem feita e «Continuar visita») ou a próxima visita marcada (com «Começar visita», Preparar, Mapa, Ligar e Ficha). No iPhone, a <b>pesquisa de cliente</b> vem antes (Enter abre o primeiro); no computador está na barra lateral.</p><ul><li><b>Precisa de ti</b>: no máximo 5 linhas por ordem de prioridade (visitas por fechar no SafeMed, por confirmar, pedidos ao SafeMed, contactos e visitas em atraso, NC fora de prazo, alertas de contratos, formação e prazos, sincronização). O resto fica em «Mais».</li><li>«Ver» abre a lista numa folha: por fechar (Foi feita ou Remarcar, também a deslizar), próximos 7 dias (Mapa, Ligar, Pedir documentos, Preparar e Roteiro em PDF) ou a lista do alerta.</li><li><b>Esta semana</b>, <b>Relatórios por enviar</b> (visitas concluídas na app nos últimos 90 dias sem marca de enviado), <b>Visitas de contrato</b> no ano, <b>Equipamentos de medição</b> e <b>Abertos há pouco</b>. Em <b>Personalizar</b> escolhes os blocos, a ordem e o fundo.</li></ul>'],
+ '<p>O ecrã Hoje mostra só o que precisa de ti. Em cima, o cartão <b>Agora</b>: a visita em curso (com a percentagem feita e «Continuar visita») ou a próxima visita marcada (com «Começar visita», Preparar, Mapa, Ligar e Ficha). No iPhone, a <b>pesquisa de cliente</b> vem antes (Enter abre o primeiro); no computador está na barra lateral.</p><ul><li><b>Precisa de ti</b>: no máximo 5 linhas por ordem de prioridade (visitas por fechar no SafeMed, por confirmar, pedidos ao SafeMed, contactos e visitas em atraso, alertas de contratos, formação e prazos, sincronização). O resto fica em «Mais».</li><li>«Ver» abre a lista numa folha: por fechar (Foi feita ou Remarcar, também a deslizar), próximos 7 dias (Mapa, Ligar, Pedir documentos, Preparar e Roteiro em PDF) ou a lista do alerta.</li><li><b>Esta semana</b>, <b>Relatórios por enviar</b> (visitas concluídas na app nos últimos 90 dias sem marca de enviado), <b>Visitas de contrato</b> no ano, <b>Equipamentos de medição</b> e <b>Abertos há pouco</b>. Em <b>Personalizar</b> escolhes os blocos, a ordem e o fundo.</li></ul>'],
 ['preparar', 'Preparar visitas e alertas',
  '<p>Em <b>Hoje › Esta semana › Próximos 7 dias</b> estão as visitas da semana. Cada uma tem:</p><ul><li><b>Mapa</b> e <b>Ligar</b>: abrem a morada e o telefone do estabelecimento.</li><li><b>Pedir documentos</b>: cria um pedido; o Claude prepara no Outlook o rascunho ao cliente com a lista (lista de trabalhadores, FAT dos admitidos, registos de formação, manutenção de extintores, acidentes e evidências das NC). Nunca é enviado sem ti.</li><li><b>Preparar</b>: ficha em PDF com identificação, contacto, contrato, última visita, NC abertas com caixa «verificado», admitidos sem formação de acolhimento, prazos dos próximos 90 dias e documentos a verificar.</li></ul><p><b>Roteiro em PDF</b> junta a semana por dia, com moradas e contactos.</p><p><b>Alertas</b>: contratos do SafeMed que terminam em 60 dias, trabalhadores admitidos depois da última visita sem formação registada (Lei 102/2009, art. 20.º) e obrigações SCIE ou avaliações a caducar.</p>'],
 ['planear', 'Planear, SafeMed e Outlook',
@@ -14043,8 +14045,7 @@ G.aSeguir = function(){
   var atr = 0, ctc = 0; cls.forEach(function(c){ var p = G.planoCliente(c); if(p.tipo === 'seminst'){ if(p.nivel === 'atrasado' || p.nivel === 'tratar') ctc++; } else if(p.nivel === 'atrasado') atr++; });
   if(ctc) add(4, '#5b6fb5', 'cal', ctc + ' contacto(s) anual(is) por fazer', 'Clientes sem instalações: telefonema para ver necessidades (ARP, formação, procedimentos)', 'data-a="tab" data-tab="planear"', 'Ver');
   if(atr) add(4, '#e0631c', 'planear', atr + ' cliente(s) com visita em atraso', 'O planeador propõe datas agrupadas por código postal', 'data-a="tab" data-tab="planear"', 'Planear');
-  var nc = cls.map(function(c){ return [c, G.ncsAtraso(c).length]; }).filter(function(x){ return x[1]; }).sort(function(a, b){ return b[1] - a[1]; });
-  if(nc.length) add(5, '#c62828', 'riscos', nc.reduce(function(s, x){ return s + x[1]; }, 0) + ' NC com prazo ultrapassado', 'Mais em atraso: ' + nc[0][0].nome + ' (' + nc[0][1] + ')', 'data-a="abrirCliente" data-cli="' + nc[0][0].id + '" data-sub="ncs"', 'Ver');
+  /* v0.81: sem aviso de NC (Rui, 30/12/2026): o cliente é avisado no relatório, não se cobram caso a caso */
   var sm = G.D.defs.safemedEm, dias = sm ? Math.floor((Date.now() - new Date(sm)) / 864e5) : null;
   var jaPedido = pp.some(function(p){ return p.tipo === 'sincronizar'; });
   if(!jaPedido && (dias == null || dias >= 7)) add(6, '#5b6fb5', 'imp', dias == null ? 'Clientes ainda não sincronizados com o SafeMed' : 'Última sincronização com o SafeMed há ' + dias + ' dias', 'Atualiza clientes, contratos e trabalhadores', 'data-a="pedirSync"', 'Pedir');
@@ -19543,36 +19544,43 @@ function pilulas(r){
 
 /* ---------- ecrã Clientes: filtros, cartões ou lista ---------- */
 var FILTROS = [['todas', 'Todas', function(){ return true; }], ['marcar', 'Por marcar', function(r){ return r.marcar; }], ['conf', 'Por confirmar', function(r){ return r.conf; }],
-  ['nc', 'NC fora de prazo', function(r){ return r.atr > 0; }], ['fim', 'Contrato a terminar', function(r){ return r.termina; }],
+  ['fim', 'Contrato a terminar', function(r){ return r.termina; }],
   ['susp', 'Suspensos', function(r){ return !!r.sit.suspenso; }], ['resc', 'Rescindidos', function(){ return true; }]];
 /* v0.79: os rescindidos só existem no filtro deles; nos outros não contam nem aparecem */
 function soDoFiltro(L, k){ return L.filter(function(c){ return (c.situacao === 'rescindido') === (k === 'resc'); }); }
 var modo = 'cartoes'; try{ if(localStorage.getItem('g1_empresas') === 'lista') modo = 'lista'; }catch(e){}
 function resumos(L){ return G.empresas(L).map(resumo); }
-/* serviços contratados: os módulos dos contratos em curso e os serviços por fazer no SafeMed.
-   As siglas são as do SafeMed (ST, AR); o resto vai por extenso. Saúde no trabalho, extintores e SADI não são do técnico. */
-var ETIQ = [['st', 'ST', 'Segurança no Trabalho', /^ST$/, /seguran[çc]a no trabalho/i], ['ar', 'AR', 'Avaliação de riscos', null, null],
-  ['form', 'Formação', 'Formação', /^(STF[APS]|FORMSCIE)$/, /forma[çc][ãa]o/i], ['ruido', 'Ruído', 'Avaliação de ruído', /^STAR$/, /ru[íi]do/i],
-  ['term', 'Ambiente térmico', 'Avaliação de ambiente térmico', /^STAT$/, /t[ée]rmico/i], ['ilum', 'Iluminância', 'Avaliação de iluminância', /^STAI$/, /ilumin/i],
-  ['map', 'MAP', 'Medidas de autoproteção', /^STMAP/, /autoprote[çc][ãa]o/i], ['sim', 'Simulacro', 'Simulacro', /^STSIM$/, /simulacro/i],
-  ['atex', 'ATEX', 'Avaliação ATEX', /^STATEX$/, /atex/i], ['radao', 'Radão', 'Avaliação de radão', /^AVRADAO$/, /rad[ãa]o/i]];
+/* serviços contratados: os módulos dos contratos em curso e os serviços por fazer no SafeMed, com as siglas do SafeMed
+   (catálogo de tipos de visita, confirmado pelo Rui a 30/12/2026). A avaliação de riscos profissionais faz parte da ST e não
+   tem etiqueta própria. [sigla, nome curto, nome completo, módulo do contrato]. Saúde no trabalho, extintores, SADI,
+   segurança alimentar e entrega de documentação ficam de fora. */
+var ETIQ = [['ST', '', 'Auditoria, com avaliação de riscos profissionais', /seguran[çc]a no trabalho/i],
+  ['STAI', 'Iluminância', 'Avaliação de iluminância', /ilumin/i], ['STAR', 'Ruído', 'Avaliação de ruído ocupacional', /ru[íi]do/i], ['STAT', 'Ambiente térmico', 'Avaliação de ambiente térmico', /t[ée]rmico/i],
+  ['STATEX', 'ATEX', 'Avaliação ATEX', /atex/i], ['STRULA', 'RULA', 'Avaliação ergonómica RULA', /\brula\b|ergon[óo]mic/i], ['AVRADAO', 'Radão', 'Avaliação de radão', /rad[ãa]o/i], ['STCMR', 'CMR', 'Avaliação dos riscos CMR', /\bcmr\b/i],
+  ['STAAT', 'Acidentes', 'Análise de acidentes de trabalho', /an[áa]lise.*acidente/i],
+  ['STFA', 'Formação assíncrona', 'Formação assíncrona', /forma[çc][ãa]o ass[íi]ncrona/i], ['STFP', 'Formação presencial', 'Formação presencial', /forma[çc][ãa]o presencial/i], ['STFS', 'Formação síncrona', 'Formação síncrona', /forma[çc][ãa]o s[íi]ncrona/i],
+  ['FORMSCIE', 'Formação SCIE', 'Formação SCIE', /forma[çc][ãa]o scie/i], ['STSIM', 'Simulacro', 'Realização de simulacro', /simulacro/i],
+  ['STMAP401', 'MAP 1.ª categoria', 'Medidas de autoproteção, 1.ª categoria de risco', /autoprote[çc][ãa]o.*1\.?\s*ª/i], ['STMAP402', 'MAP 2.ª categoria', 'Medidas de autoproteção, 2.ª categoria de risco', /autoprote[çc][ãa]o(?!.*unificad).*2\.?\s*ª/i],
+  ['STMAP403', 'MAP 2.ª categoria unificadas', 'Medidas de autoproteção, 2.ª categoria, unificadas', /autoprote[çc][ãa]o.*unificad/i], ['STMAP', 'MAP', 'Medidas de autoproteção', /autoprote[çc][ãa]o(?!.*(?:[12]\.?\s*ª|unificad))/i],
+  ['STPLPREV401', 'Plantas de prevenção', 'Plantas de prevenção', /plantas de preven/i], ['STLEV', 'Levantamento SCIE', 'Levantamento de sinalização e meios de combate e deteção de incêndio', /levantamento/i], ['STAFIX', 'Afixação', 'Afixação de sinalética', /afixa[çc][ãa]o/i],
+  ['APOIO', 'Inspeção ANEPC', 'Apoio no pedido de inspeção à ANEPC', /anepc/i], ['STCT', 'Consulta', 'Consulta aos trabalhadores', /consulta.*trabalhadores/i], ['STRU', 'Relatório único', 'Anexo SST do relatório único', /relat[óo]rio [úu]nico/i],
+  ['ELBPROSEG', 'Procedimentos', 'Procedimentos de segurança', /procedimentos de seguran/i], ['SIVSTRB', 'Visita ao local', 'Visita ao local de trabalho', /visita ao local/i], ['STVTLCTRAB', 'Visita ao local', 'Visita ao local de trabalho', null]];
+function comNome(x){ return x[0] + (x[1] ? ' ' + x[1] : ''); }
 G.etiquetasServ = function(c){
   if(c.situacao === 'rescindido' || !G.planeavel(c)) return [];
-  var s = c.safemed || {}, K = (s.contratos || []).filter(function(k){ return /decorrer/i.test(k.estado || '') && !k.suspenso; }).map(function(k){ return k.modulos || ''; }), T = (s.eventos || []).map(function(e){ return e.tipo || ''; });
-  var L = ETIQ.filter(function(x){ return x[3] && (K.some(function(m){ return x[4].test(m); }) || T.some(function(t){ return x[3].test(t); })); });
-  /* criado na app, sem SafeMed: os clientes da app são de Segurança no Trabalho */
-  if(!s.contratos && !T.length) L = [ETIQ[0]];
-  /* a avaliação de riscos faz parte do contrato de ST (evento ST = «Av. Riscos Profissionais»), salvo se o plano disser o contrário */
-  if(L[0] && L[0][0] === 'st' && G.servContratado(c, 'ipar') === 'G') L.splice(1, 0, ETIQ[1]);
-  return L.map(function(x){ return { k:x[0], n:x[1], t:x[2] }; });
+  var s = c.safemed || {}, M = [], T = {};
+  (s.contratos || []).forEach(function(k){ if(/decorrer/i.test(k.estado || '') && !k.suspenso) M = M.concat(String(k.modulos || '').split(/,\s*/)); });
+  (s.eventos || []).forEach(function(e){ T[e.tipo] = 1; });
+  if(!s.contratos && !(s.eventos || []).length) T.ST = 1;   /* criado na app, sem SafeMed: os clientes da app são de Segurança no Trabalho */
+  return ETIQ.filter(function(x){ return T[x[0]] || (x[3] && M.some(function(m){ return x[3].test(m); })); }).map(function(x){ return { k:x[0], n:x[1], t:x[2] }; });
 };
 /* serviços contratados com data, além da visita ST (essa já conta no plano): em atraso ou a fazer em 30 dias */
 function servicosData(L){
   var h = G.hoje(), lim = G.somaDias(h, 30), m = {};
   L.forEach(function(c){ if(G.parado(c)) return; ((c.safemed || {}).eventos || []).forEach(function(e){
-    var d = String(e.data || '').slice(0, 10), x = ETIQ.filter(function(y){ return y[0] !== 'st' && y[3] && y[3].test(e.tipo || ''); })[0];
+    var d = String(e.data || '').slice(0, 10), x = ETIQ.filter(function(y){ return y[0] !== 'ST' && y[0] === e.tipo; })[0];
     if(!x || !d || d > lim || c.visitas.some(function(v){ return v.safemedId && v.safemedId === String(e.id); })) return;
-    if(!m[x[0]] || d < m[x[0]].d) m[x[0]] = { n:x[1], d:d, atr:d < h }; }); });
+    if(!m[x[0]] || d < m[x[0]].d) m[x[0]] = { n:comNome(x), d:d, atr:d < h }; }); });
   return Object.keys(m).map(function(k){ return m[k]; });
 }
 /* números do cliente, telemóveis primeiro: [{ t: como se lê, d: como se marca, mov }] */
@@ -19591,7 +19599,7 @@ function cartao(r){
   var c = r.e.L.filter(function(x){ return x.id === escolha[r.e.k]; })[0] || r.s.c, n = r.e.L.length, at = String(c.cae || '').replace(/^\s*[\d.]+\s*-\s*/, '');
   var t = G.telefones(c)[0], mp = G.urlMapa(c), resc = c.situacao === 'rescindido', cp = [c.cp, c.localidade].filter(Boolean).join(' ');
   return '<article class="emp' + (r.sit.k !== 'ativo' ? ' sit-' + r.sit.k : '') + '"><div class="emp-topo">' + G.semaforoCartao(r.sit) +
-      '<span class="emp-serv">' + G.etiquetasServ(c).map(function(x){ return '<span class="etq ' + x.k + '" title="' + E(x.t) + '">' + E(x.n) + '</span>'; }).join('') + '</span></div>' +
+      '<span class="emp-serv">' + G.etiquetasServ(c).map(function(x){ return '<span class="etq ' + x.k.toLowerCase() + '" title="' + E(x.t) + '"><b>' + x.k + '</b>' + (x.n ? ' ' + E(x.n) : '') + '</span>'; }).join('') + '</span></div>' +
     '<button class="emp-cab" data-a="empDados" data-k="' + E(r.e.k) + '"' + (resc ? ' data-r="1"' : '') + ' aria-label="' + E(r.e.nome) + ': dados gerais">' + G.marcaEmp(c, 'gr') + '<span class="tx"><b>' + E(r.e.nome) + '</b>' + (at ? '<small>' + E(at) + '</small>' : '') + '</span></button>' +
     (n > 1 ? '<select class="inp emp-est" data-emp-est="' + E(r.e.k) + '" aria-label="Estabelecimento">' + r.S.map(function(x, i){ return '<option value="' + x.c.id + '"' + (x.c === c ? ' selected' : '') + '>' + E(nomeEstab(x.c)) + ' (' + (i + 1) + ' de ' + n + ')</option>'; }).join('') + '</select>' : '') +
     '<div class="emp-ct">' + linhaC('pessoa', c.interlocutor, c.interlocutor ? c.cargo : 'Sem responsável registado') +
@@ -19625,13 +19633,14 @@ G.A.empModo = function(el){ modo = el.getAttribute('data-t'); try{ localStorage.
 /* ---------- dados gerais ---------- */
 function tel(t){ var d = String(t || '').replace(/[^\d+]/g, ''); return d ? '<a href="tel:' + E(d) + '">' + E(t) + '</a>' : ''; }
 function mail(t){ return String(t || '').split(/[;,\s]+/).filter(function(x){ return x.indexOf('@') > 0; }).map(function(x){ return '<a href="mailto:' + E(x) + '">' + E(x) + '</a>'; }).join('<br>'); }
+function servicosDe(L){ var ja = {}, S = []; L.forEach(function(c){ G.etiquetasServ(c).forEach(function(x){ if(!ja[x.k]){ ja[x.k] = 1; S.push('<span class="eg-sv"><b>' + x.k + '</b> ' + E(x.t) + '</span>'); } }); }); return S.join(''); }
 function folhaDados(L){
   var e = { k:chaveEmp(L[0]), nome:L[0].nome, L:L }, r = resumo(e), c = L[0], um = L.length === 1, y = null, h = G.hoje(), ult = null;
   L.forEach(function(x){ var u = G.ultimaVisita(x); if(u && (!ult || u.data > ult.data)) ult = u; });
   if(um) try{ y = G.resumoAnoContrato(c); }catch(er){ G.err(er, 'empresas.contrato'); }
   var D = [['NIF', E(c.nif)], ['Atividade (CAE)', E(c.cae)], um && ['Morada', E([c.morada, [c.cp, c.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '))],
     ['Contacto', E([c.interlocutor, c.cargo].filter(Boolean).join(', '))], ['Telefone', G.telefones(c).map(function(x){ return tel(x.t); }).join('<br>') || E(c.tel)], ['Email', mail(c.email)],
-    ['Trabalhadores', r.trab || ''], ['Contrato', E(r.ct)], ['Fim do contrato de ST', r.fim ? G.dataPT(r.fim) + (r.fim < h ? ' (confirmar no SafeMed)' : '') : ''],
+    ['Serviços contratados', servicosDe(L)], ['Trabalhadores', r.trab || ''], ['Contrato', E(r.ct)], ['Fim do contrato de ST', r.fim ? G.dataPT(r.fim) + (r.fim < h ? ' (confirmar no SafeMed)' : '') : ''],
     y && y.total && ['Visitas do ano de contrato', y.feitas + ' de ' + y.total], ['Última visita', ult ? G.dataPT(ult.data) : ''], ['Próxima visita', E(r.s.txt)], ['NC em aberto', r.nc + (r.atr ? ', ' + r.atr + ' fora de prazo' : '')]
   ].filter(Boolean);
   var tl = (G.telefones(c)[0] || {}).d || '', mp = um && G.urlMapa ? G.urlMapa(c) : '', a = ' data-cli="' + c.id + '"', L0 = logoDe(c);
@@ -19997,13 +20006,13 @@ var GUIAS = {
   hoje:['Hoje', [
     'O cartão escuro é o que tens para fazer agora: a visita em curso ou a próxima visita marcada. O botão grande começa ou continua a visita.',
     '<b>Preparar</b> faz a ficha da visita em PDF (NC abertas, prazos, documentos a pedir). Mapa e Ligar usam a morada e o telefone da ficha.',
-    '<b>Precisa de ti</b> junta tudo o que está por tratar, por ordem: visitas por fechar no SafeMed, por confirmar, pedidos ao SafeMed, atrasos, NC fora de prazo e alertas de contratos e formação. Toca em «Ver» para tratar.',
+    '<b>Precisa de ti</b> junta tudo o que está por tratar, por ordem: visitas por fechar no SafeMed, por confirmar, pedidos ao SafeMed, atrasos e alertas de contratos e formação. Toca em «Ver» para tratar.',
     '<b>Personalizar</b> mostra, esconde e ordena os blocos. A escolha segue para os teus outros dispositivos.',
     'Para abrir um cliente, uma app ou um ecrã: <b>Procurar</b> na barra lateral (⌘K ou Ctrl+K). No iPhone, a pesquisa está neste ecrã.']],
   clientes:['Clientes', [
     'A lista é a tua carteira do SafeMed: dados, estabelecimentos, contactos, contratos e trabalhadores.',
     'Cada cartão é uma empresa. Toca nele para ver os <b>dados gerais</b> (contacto, contrato, visitas e NC) e daí abrir a ficha. «Lista» mostra uma linha por estabelecimento, que tem ficha própria.',
-    'Os botões por cima filtram: por marcar, por confirmar, NC fora de prazo e contrato de ST que termina nos próximos 30 dias.',
+    'Os botões por cima filtram: por marcar, por confirmar e contrato de ST que termina nos próximos 30 dias.',
     '<b>Pôr logótipo</b> está nos dados gerais. Fica só na tua conta e não entra nos relatórios.',
     'Para atualizar: <b>Agenda › Pedidos ao SafeMed › Sincronizar clientes</b>. A sincronização nunca apaga o que fizeste na app (visitas, riscos, NC, medições).']],
   planear:['Agenda', [

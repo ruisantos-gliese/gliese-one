@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.83.1;nome=Gliese One">
-<title>Gliese One v0.83.1</title>
+<meta name="gliese-app" content="id=one;versao=0.84.0;nome=Gliese One">
+<title>Gliese One v0.84.0</title>
 <!--
-  Gliese One v0.83.1 · 30/12/2026
+  Gliese One v0.84.0 · 31/12/2026
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1468,7 +1468,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.83.1';
+G.VERSAO = '0.84.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -1943,10 +1943,17 @@ window.GDECV = [
    (recebe-a em __G1_FINE; ver motor/correcoes.py).
 
    Prioridade de uma NC: sai do nível de Fine do risco ligado a ela
-   (ou dos valores G × E × P da própria NC). Prazo: o limite do nível.
-   NC sem risco avaliado: prioridade Média (ou a da regra que a criou:
-   medições, SCIE) e o limite MAIS CURTO do intervalo dessa
-   prioridade, até o técnico a avaliar.
+   (ou dos valores G × E × P da própria NC). NC sem risco avaliado:
+   prioridade Média (ou a da regra que a criou: medições, SCIE).
+
+   v0.84 (decisão do Rui a 31/12/2026): o prazo sai da PRIORIDADE, como
+   na RST Avença: Alta 1 mês, Média 6 meses, Baixa 9 meses. O intervalo
+   de cada nível (até 1 mês, 1 a 2 meses…) só se imprime na escala do
+   método, tal como na RST Avença; não calcula datas.
+
+   Marca mt da NC: 'R' = regra da v0.84; 'F' = registada da v0.62 à
+   v0.83 (prazo pelo nível: 1, 2, 3, 6 ou 12 meses). As 'F' guardam a
+   regra e o prazo que tinham até o técnico as aplicar na folha.
 
    NC registadas antes da v0.62 (sem mt:'F') guardam a prioridade e o
    prazo que tinham (30/90/180 dias). Só passam à tabela de Fine na
@@ -1985,19 +1992,24 @@ G.faixaFine = function(i){ return i === 0 ? '> 400' : i === CL.length - 1 ? '< 2
 
 /* ---------- prazos ---------- */
 function meses(n){ return n + (n === 1 ? ' mês' : ' meses'); }
-G.txtPrazoNivel = function(x){ var i = CL.indexOf(x); if(i < 0) return ''; var a = Math.min(x.m0, x.m); return a > 0 && a < x.m ? a + ' a ' + meses(x.m) : 'até ' + meses(x.m); };
-/* prazos dos níveis alterados nas Definições */
 var M0 = CL.map(function(x){ return x.m; });
-G.aplicarFine = function(){ CL.forEach(function(x, i){ var v = Number(G.par ? G.par('fine_' + x.k, M0[i]) : M0[i]); x.m = v > 0 ? v : M0[i]; }); };
-function daPrio(p){ return CL.filter(function(x){ return x.prio === p; }); }
-/* limite mais curto da prioridade (sem nível avaliado) e intervalo impresso */
-G.mesesPrio = function(p){ var l = daPrio(p); if(!l.length) l = daPrio('P2'); return Math.min.apply(null, l.map(function(x){ return x.m0 > 0 ? Math.min(x.m0, x.m) : x.m; })); };
-G.maxPrio = function(p){ return Math.max.apply(null, daPrio(p).map(function(x){ return x.m; })); };
-G.txtPrazoPrio = function(p){ var a = G.mesesPrio(p), b = G.maxPrio(p); return a < b ? a + ' a ' + meses(b) : meses(b); };
+/* intervalo do nível: só na escala do método impressa nos relatórios */
+G.txtPrazoNivel = function(x){ var i = CL.indexOf(x); if(i < 0) return ''; return x.m0 > 0 ? x.m0 + ' a ' + meses(M0[i]) : 'até ' + meses(M0[i]); };
+/* prazos por prioridade, em meses; mudam-se nas Definições */
+var PR0 = { P1:1, P2:6, P3:9 }, PR = { P1:1, P2:6, P3:9 }, ANT = { P1:1, P2:3, P3:6 };
+G.aplicarFine = function(){ ['P1', 'P2', 'P3'].forEach(function(p){ var v = Number(G.par ? G.par('prazo_' + p, PR0[p]) : PR0[p]); PR[p] = v > 0 ? v : PR0[p]; });
+  /* só para as ações 'F': prazos por nível, com o que tenha sido mudado nas Definições até à v0.83 */
+  CL.forEach(function(x, i){ var v = Number(G.par ? G.par('fine_' + x.k, M0[i]) : M0[i]); x.m = v > 0 ? v : M0[i]; }); };
+G.mesesPrio = function(p){ return PR[p] || PR.P2; };
+G.txtPrazoPrio = function(p){ return meses(G.mesesPrio(p)); };
+/* a ação segue a tabela de Fine (v0.62 em diante) */
+G.metFine = function(n){ return n.mt === 'R' || n.mt === 'F'; };
+/* meses de uma prioridade para uma ação já registada: as 'F' guardam a regra antiga */
+G.mesesDaNC = function(n, p){ return n.mt === 'F' ? ANT[p] || ANT.P2 : G.mesesPrio(p); };
 G.PRIO_N = { P1:'Alta', P2:'Média', P3:'Baixa' };
 G.txtPrio = function(p){ return p + ' · ' + G.PRIO_N[p]; };
 /* legenda dos documentos */
-G.notaPrio = function(){ return 'Prioridade: ' + ['P1', 'P2', 'P3'].map(function(p){ return p + ' ' + G.PRIO_N[p].toLowerCase() + ' (' + G.txtPrazoPrio(p) + ')'; }).join(' · ') + ', segundo o nível de risco (método W. T. Fine). O prazo de cada ação é a data indicada.'; };
+G.notaPrio = function(){ return 'Prioridade: ' + ['P1', 'P2', 'P3'].map(function(p){ return p + ' ' + G.PRIO_N[p].toLowerCase() + ' (' + G.txtPrazoPrio(p) + ')'; }).join(' · ') + '. A prioridade segue o nível de risco (método W. T. Fine). O prazo de cada ação é a data indicada.'; };
 /* soma meses sem saltar para o mês seguinte (31/01 + 1 mês = 28 ou 29/02) */
 G.maisMeses = function(iso, n){ var a = String(iso || G.hoje()).slice(0, 10).split('-').map(Number), m = a[1] - 1 + Number(n || 0), y = a[0] + Math.floor(m / 12); m = ((m % 12) + 12) % 12;
   var d = Math.min(a[2], new Date(Date.UTC(y, m + 1, 0)).getUTCDate()); return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + d).slice(-2); };
@@ -2016,13 +2028,14 @@ G.fineDaNC = function(c, n){
 /* prazo de uma NC, a contar da data dada: o único sítio que o calcula */
 G.prazoNC = function(c, n, base){
   base = base || n.prazoBase || n.criada || G.hoje();
-  if(n.mt !== 'F') return G.somaDias(base, G.PRAZO[n.prio] || 90);   /* registada antes da v0.62 */
-  var f = G.ncPorRegra(n) ? null : G.fineDaNC(c, n);
-  return G.maisMeses(base, f && f.nv.prio === n.prio ? f.nv.m : G.mesesPrio(n.prio));
+  if(!G.metFine(n)) return G.somaDias(base, G.PRAZO[n.prio] || 90);   /* registada antes da v0.62 */
+  if(n.mt === 'R') return G.maisMeses(base, G.mesesPrio(n.prio));
+  var f = G.ncPorRegra(n) ? null : G.fineDaNC(c, n);   /* da v0.62 à v0.83 */
+  return G.maisMeses(base, f && f.nv.prio === n.prio ? f.nv.m : G.mesesDaNC(n, n.prio));
 };
 /* prioridade e prazo pelo nível de Fine; não mexe no que o técnico fixou à mão */
 G.classificarNC = function(c, n){
-  if(!n || n.mt !== 'F' || G.ncPorRegra(n)) return false; var f = G.fineDaNC(c, n), m = false;
+  if(!n || !G.metFine(n) || G.ncPorRegra(n)) return false; var f = G.fineDaNC(c, n), m = false;
   if(f && !n.prioFixa && n.prio !== f.nv.prio){ n.prio = f.nv.prio; m = true; }
   if(!n.prazoManual){ var d = G.prazoNC(c, n); if(d !== n.prazo){ n.prazo = d; m = true; } }
   return m; };
@@ -2040,19 +2053,21 @@ G.folhaPrazos = function(c, base, titulo, opc){
   if(!L.length){ G.toast('Sem ações em aberto'); return; }
   var X = L.map(function(n){ var f = G.fineDaNC(c, n), regra = G.ncPorRegra(n); return { n:n, r:f && f.r, regra:regra, g:f ? f.g : '', e:f ? f.e : '', p:f ? f.p : '', on:false, mexeu:false }; });
   function prop(x, d){
-    var t = Object.assign({}, x.n, { mt:'F', origemRisco:'', riscos:[], g:x.g, e:x.e, p:x.p, prazoManual:false }), gp = G.gp(t), nv = gp === '' ? null : G.nivel(gp);
+    var t = Object.assign({}, x.n, { mt:'R', origemRisco:'', riscos:[], g:x.g, e:x.e, p:x.p, prazoManual:false }), gp = G.gp(t), nv = gp === '' ? null : G.nivel(gp);
     if(nv && !x.regra) t.prio = nv.prio;
     return { prio:t.prio, prazo:G.prazoNC(null, t, d), nv:nv, gp:gp }; }
   function sel(x, k, vals, txt){ var v = x[k]; return '<select class="inp" data-fk="' + k + '"' + (x.r ? ' disabled' : '') + ' aria-label="' + { g:'Gravidade', e:'Exposição', p:'Probabilidade' }[k] + '"><option value="">' + k.toUpperCase() + '</option>' + G.valoresFine(vals, v).slice().reverse().map(function(z){ return '<option value="' + z + '"' + (String(z) === String(v) ? ' selected' : '') + '>' + String(z).replace('.', ',') + ' · ' + E(txt[z] || '') + '</option>'; }).join('') + '</select>'; }
   function res(x, d){ var q = prop(x, d), n = x.n, muda = q.prio !== n.prio || q.prazo !== n.prazo;
     return (x.regra ? G.etiquetaFine(c, n) : q.nv ? '<span class="nivel" style="--c:' + q.nv.c + '">' + E(q.nv.n) + ' · GP ' + String(q.gp).replace('.', ',') + '</span>' : '<span class="pill pe">Nível por avaliar</span>') +
       '<span class="fn-de">' + E(G.PRIO_N[n.prio] || n.prio) + ', ' + G.dataPT(n.prazo) + '</span>' + (muda ? '<b class="fn-pa">passa a ' + E(G.PRIO_N[q.prio]) + ', ' + G.dataPT(q.prazo) + '</b>' : '<span class="fn-de">sem alteração</span>'); }
-  /* à partida ficam marcadas só as que têm nível (ou regra) e que mudam */
-  X.forEach(function(x){ var q = prop(x, base); x.on = (x.regra || !!q.nv) && (q.prio !== x.n.prio || q.prazo !== x.n.prazo); });
-  function linha(x, i){ return '<div class="fn-l" data-i="' + i + '"><label class="fn-c"><input type="checkbox" data-fon' + (x.on ? ' checked' : '') + '><span><b>' + E(x.n.texto || 'NC sem descrição') + '</b><small>' + E(G.descrOrigem ? G.descrOrigem(c, x.n) : x.n.local || '') + (x.r ? ' · valores do risco «' + E(x.r.perigo || x.r.risco || '') + '»' : '') + '</small></span></label>' +
+  /* já comunicada (visita com o relatório enviado) ou com a data escrita à mão: mostra-se, mas o técnico é que a marca */
+  function reserva(n){ var v = n.visId && G.visita(c, n.visId); return [v && v.enviado ? 'já enviada ao cliente' : '', n.prazoManual ? 'data definida à mão' : ''].filter(Boolean).join(', '); }
+  /* à partida ficam marcadas só as que têm nível (ou regra), que mudam e sem reserva */
+  X.forEach(function(x){ var q = prop(x, base); x.on = !reserva(x.n) && (x.regra || !!q.nv || x.n.mt === 'F') && (q.prio !== x.n.prio || q.prazo !== x.n.prazo); });
+  function linha(x, i){ return '<div class="fn-l" data-i="' + i + '"><label class="fn-c"><input type="checkbox" data-fon' + (x.on ? ' checked' : '') + '><span><b>' + E(x.n.texto || 'NC sem descrição') + '</b><small>' + E(G.descrOrigem ? G.descrOrigem(c, x.n) : x.n.local || '') + (x.r ? ' · valores do risco «' + E(x.r.perigo || x.r.risco || '') + '»' : '') + (reserva(x.n) ? ' · <b>' + reserva(x.n) + '</b>' : '') + '</small></span></label>' +
     (x.regra ? '' : '<div class="fn-gep">' + sel(x, 'g', G.FG, G.FG_T) + sel(x, 'e', G.FE, G.FE_T) + sel(x, 'p', G.FP, G.FP_T) + '</div>') + '<div class="fn-r">' + res(x, base) + '</div></div>'; }
   G.folha({ titulo:titulo || 'Prioridades e prazos', larga:true,
-    corpo:'<p class="mini" style="margin-top:0">A prioridade sai do nível de Fine (G × E × P) e o prazo sai do nível. Escolhe os três valores nas ações sem nível. Só mudam as ações marcadas, quando carregares em Aplicar.</p>' +
+    corpo:'<p class="mini" style="margin-top:0">A prioridade sai do nível de Fine (G × E × P) e o prazo sai da prioridade: ' + ['P1', 'P2', 'P3'].map(function(p){ return G.PRIO_N[p] + ' ' + G.txtPrazoPrio(p); }).join(', ') + '. Só mudam as ações marcadas, quando carregares em Aplicar. As já enviadas ao cliente ou com a data definida à mão chegam desmarcadas.</p>' +
       G.tabelaNiveis() + '<label class="f" style="max-width:220px;margin-top:12px">Prazos a contar de<input type="date" id="pz-d" value="' + E(base) + '"></label><div class="fn" id="pz-l">' + X.map(linha).join('') + '</div>',
     rodape:'<span class="mini" id="pz-n" style="flex:1"></span><button class="btn" data-a="fecharFolha">Cancelar</button><button class="btn p" id="pz-ok">Aplicar</button>',
     aoAbrir:function(f){
@@ -2069,9 +2084,9 @@ G.folhaPrazos = function(c, base, titulo, opc){
         var antes = {}, cid = c.id, k = 0;
         X.forEach(function(x){ if(!x.on) return; var n = x.n, q = prop(x, d); antes[n.id] = JSON.stringify(n);
           if(!x.regra && !x.r && q.nv){ n.g = x.g; n.e = x.e; n.p = x.p; }
-          n.mt = 'F'; n.prio = q.prio; n.prazo = q.prazo; n.prazoBase = d; n.prazoManual = false; delete n.prioFixa; k++; });
+          n.mt = 'R'; n.prio = q.prio; n.prazo = q.prazo; n.prazoBase = d; n.prazoManual = false; delete n.prioFixa; k++; });
         G.guardar(c); G.fecharFolha(); G.render();
-        G.anular(k + (k === 1 ? ' ação atualizada' : ' ações atualizadas') + ' pela tabela de Fine', function(){ var c = G.cli(cid); if(!c) return;
+        G.anular(k + (k === 1 ? ' ação atualizada' : ' ações atualizadas'), function(){ var c = G.cli(cid); if(!c) return;
           c.ncs = c.ncs.map(function(n){ return antes[n.id] ? JSON.parse(antes[n.id]) : n; }); G.guardar(c); G.render(); });
       };
       conta();
@@ -2186,11 +2201,12 @@ G.folhaValores = function(c){
     } });
 };
 /* a tabela de níveis, para os ecrãs */
-G.tabelaNiveis = function(){ return '<details class="mini rk-escala"><summary>Níveis, prioridades e prazos</summary><div class="fn-tab">' + CL.map(function(x, i){ return '<div><span class="nivel" style="--c:' + x.c + '">' + E(x.n) + '</span><span>GP ' + G.faixaFine(i).replace('<', '&lt;').replace('>', '&gt;') + '</span><span>' + G.PRIO_N[x.prio] + '</span><span>' + G.txtPrazoNivel(x) + '</span><span class="fn-act">' + E(x.act) + '</span></div>'; }).join('') + '</div></details>'; };
-/* NC anteriores à v0.62 em que a tabela pode mudar a prioridade ou o prazo */
-G.ncsAntigas = function(c){ return G.ncsAbertas(c).filter(function(n){ return n.mt !== 'F' && !(G.ncInterna && G.ncInterna(n)); }); };
+G.tabelaNiveis = function(){ return '<details class="mini rk-escala"><summary>Níveis, prioridades e prazos</summary><div class="fn-tab">' + CL.map(function(x, i){ return '<div><span class="nivel" style="--c:' + x.c + '">' + E(x.n) + '</span><span>GP ' + G.faixaFine(i).replace('<', '&lt;').replace('>', '&gt;') + '</span><span>' + G.PRIO_N[x.prio] + '</span><span>' + G.txtPrazoPrio(x.prio) + '</span><span class="fn-act">' + E(x.act) + '</span></div>'; }).join('') + '</div></details>'; };
+/* ações com prazos de regras anteriores: antes da v0.62, ou da v0.62 à v0.83 se a data mudar pela regra atual */
+G.ncsAntigas = function(c){ return G.ncsAbertas(c).filter(function(n){ if(n.mt === 'R' || (G.ncInterna && G.ncInterna(n))) return false; if(n.mt !== 'F') return true;
+  return !n.prazoManual && G.maisMeses(n.prazoBase || n.criada || G.hoje(), G.mesesPrio(n.prio)) !== n.prazo; }); };
 G.avisoFine = function(c){ var a = G.ncsAntigas(c).length, s = G.ncsSemFine(c).length; if(!a && !s) return '';
-  return '<div class="card fn-av"><div style="flex:1;min-width:200px"><b>' + (a ? a + (a === 1 ? ' ação registada com os prazos antigos' : ' ações registadas com os prazos antigos') : s + (s === 1 ? ' ação sem nível de risco' : ' ações sem nível de risco')) + '</b><span class="mini">' + (a ? 'Não mudaram. Revê a proposta pela tabela de Fine e aplica as que quiseres.' : 'Prioridade Média e prazo mais curto até as avaliares.') + '</span></div><button class="btn sm p" data-a="prazosPlano">Rever</button></div>'; };
+  return '<div class="card fn-av"><div style="flex:1;min-width:200px"><b>' + (a ? a + (a === 1 ? ' ação registada com os prazos antigos' : ' ações registadas com os prazos antigos') : s + (s === 1 ? ' ação sem nível de risco' : ' ações sem nível de risco')) + '</b><span class="mini">' + (a ? 'Não mudaram. Revê a proposta e aplica as que quiseres.' : 'Prioridade Média e ' + G.txtPrazoPrio('P2') + ' até as avaliares.') + '</span></div><button class="btn sm p" data-a="prazosPlano">Rever</button></div>'; };
 })();
 /* ============================================================
    GLIESE ONE · DOMÍNIO
@@ -2319,7 +2335,7 @@ G.criarNC = function(c, vis, chave, o){
   var n = G.ncPorChave(c, vis, chave);
   /* v0.58: NC retirada por engano volta como estava (texto, medidas, prioridade e fotografias) */
   if(!n && vis.ncGuardadas && vis.ncGuardadas[chave]){ n = vis.ncGuardadas[chave]; delete vis.ncGuardadas[chave]; c.ncs.push(n); G.guardar(c); return n; }
-  if(!n){ n = { id:G.uid('nc_'), mt:'F', visId:vis.id, chave:chave, criada:vis.data || G.hoje(), estado:'aberta', fotos:[], hist:[] }; c.ncs.push(n); }
+  if(!n){ n = { id:G.uid('nc_'), mt:'R', visId:vis.id, chave:chave, criada:vis.data || G.hoje(), estado:'aberta', fotos:[], hist:[] }; c.ncs.push(n); }
   Object.assign(n, o);
   if(!n.prio) n.prio = 'P2';
   if(!n.prazoManual) n.prazo = G.prazoNC(c, n, n.criada);
@@ -3530,7 +3546,7 @@ G.A.filtroNC = function(el){ filtroNC = el.getAttribute('data-f'); G.render(); }
 G.A.csvNC = function(){ var c = G.cli();
   var L = [['Prioridade', 'Não conformidade', 'Local', 'Medida', 'Legislação', 'Detetada', 'Prazo', 'Estado']].concat(c.ncs.map(function(n){ return [n.prio, n.texto, G.descrOrigem(c, n), n.medida, n.legal, G.dataPT(n.criada), G.dataPT(n.prazo), n.estado]; }));
   G.descarregar('NC_' + G.slug(c.nome) + '_' + G.hoje() + '.csv', G.csv(L), 'text/csv'); };
-G.A.novaNCManual = function(){ var c = G.cli(); var n = { id:G.uid('nc_'), mt:'F', visId:(G.visitaAberta(c) || {}).id || '', chave:'', local:'', texto:'', medida:'', legal:'', prio:'P2', criada:G.hoje(), prazo:G.maisMeses(G.hoje(), G.mesesPrio('P2')), estado:'aberta', fotos:[], hist:[] }; c.ncs.push(n); G.guardar(c); G.editarNC(c, n); };
+G.A.novaNCManual = function(){ var c = G.cli(); var n = { id:G.uid('nc_'), mt:'R', visId:(G.visitaAberta(c) || {}).id || '', chave:'', local:'', texto:'', medida:'', legal:'', prio:'P2', criada:G.hoje(), prazo:G.maisMeses(G.hoje(), G.mesesPrio('P2')), estado:'aberta', fotos:[], hist:[] }; c.ncs.push(n); G.guardar(c); G.editarNC(c, n); };
 G.A.editNC = function(el){ var c = G.cli(); var n = c.ncs.filter(function(x){ return x.id === el.getAttribute('data-id'); })[0]; if(n) G.editarNC(c, n); };
 G.editarNC = function(c, n){
   var pr0 = n.prio, pz0 = n.prazo;
@@ -3538,13 +3554,13 @@ G.editarNC = function(c, n){
     '<label class="f" style="margin-top:10px">Medida corretiva<textarea data-l="ncs" data-id="' + n.id + '" data-k="medida">' + E(n.medida) + '</textarea></label>' +
     '<div class="campos" style="margin-top:10px"><label class="f">Local<input type="text" data-l="ncs" data-id="' + n.id + '" data-k="local" value="' + E(n.local || G.descrOrigem(c, n)) + '"></label>' +
     '<label class="f">Legislação<input type="text" data-l="ncs" data-id="' + n.id + '" data-k="legal" value="' + E(n.legal || '') + '"></label>' +
-    '<label class="f">Prioridade<select data-l="ncs" data-id="' + n.id + '" data-k="prio">' + opts(['P1', 'P2', 'P3'].map(function(p){ return [p, G.PRIO_N[p] + (n.mt === 'F' ? ' · ' + G.txtPrazoPrio(p) : '')]; }), n.prio) + '</select></label>' +
+    '<label class="f">Prioridade<select data-l="ncs" data-id="' + n.id + '" data-k="prio">' + opts(['P1', 'P2', 'P3'].map(function(p){ return [p, G.PRIO_N[p] + (G.metFine(n) ? ' · ' + G.txtPrazoPrio(p) : '')]; }), n.prio) + '</select></label>' +
     '<label class="f">Prazo<input type="date" data-l="ncs" data-id="' + n.id + '" data-k="prazo" value="' + E(n.prazo || '') + '"></label>' +
     '<label class="f">Estado<select data-l="ncs" data-id="' + n.id + '" data-k="estado">' + opts([['aberta', 'Em aberto'], ['resolvida', 'Resolvida (verificada no local)']], n.estado) + '</select></label></div>' +
     '<div class="fn-ed"><button class="fn-bt" id="nc-fine">' + G.etiquetaFine(c, n) + '</button><span class="mini">Toca para ver ou escolher G, E e P</span></div>';
   G.folha({ titulo:'Não conformidade', corpo:corpo, rodape:'<button class="btn r" id="nc-del">' + I('lixo') + 'Apagar</button><span style="flex:1"></span><button class="btn p" data-a="fecharFolha">Feito</button>',
     aoFechar:function(){ if(!n.texto) c.ncs = c.ncs.filter(function(x){ return x !== n; }); if(n.prazo !== pz0) n.prazoManual = true;   /* só conta como escrito à mão se mudou */
-      if(n.prio !== pr0){ n.prioFixa = true; n.mt = 'F'; if(n.prazo === pz0){ n.prazoManual = false; n.prazo = G.prazoNC(c, n); } }
+      if(n.prio !== pr0){ n.prioFixa = true; n.mt = 'R'; if(n.prazo === pz0){ n.prazoManual = false; n.prazo = G.prazoNC(c, n); } }
       G.guardar(c); G.render(); },
     aoAbrir:function(el){ el.querySelector('#nc-fine').onclick = function(){ G.fecharFolha(); G.reavaliarNC(c, n, G.visita(c, n.visId)); }; el.querySelector('#nc-del').onclick = function(){ c.ncs = c.ncs.filter(function(x){ return x !== n; }); G.guardar(c); G.fecharFolha(); }; } });
 };
@@ -4164,7 +4180,7 @@ function editor(c, r){
     rodape:(r.novo ? '' : '<button class="btn r" id="rk-del">' + I('lixo') + 'Apagar</button>') + '<span style="flex:1"></span><button class="btn" data-a="fecharFolha">Cancelar</button><button class="btn p" id="rk-ok">Guardar</button>',
     aoAbrir:function(f){
       function calc(){ var t = { g:f.querySelector('#rk-g').value, e:f.querySelector('#rk-e').value, p:f.querySelector('#rk-p').value }; var g = G.gp(t), n = G.nivel(g);
-        f.querySelector('#rk-res').innerHTML = '<span style="font-size:13px;color:#8e8e93">GP</span><b style="font-size:26px">' + (g === '' ? '–' : String(g).replace('.', ',')) + '</b><span class="nivel" style="--c:' + n.c + '">' + n.n + '</span><span class="mini" style="margin-left:auto">' + (g === '' ? 'Escolhe G, E e P' : 'Prioridade ' + G.PRIO_N[n.prio] + ' · ' + G.txtPrazoNivel(n)) + '</span>' + (n.k === 'ext' && G.D.defs.valoresModelo !== 'ini' ? '<p class="fn-pa" role="alert" style="margin:0;flex-basis:100%">Se este valor já conta com as medidas, os trabalhos têm de parar até haver mais medidas.</p>' : ''); }
+        f.querySelector('#rk-res').innerHTML = '<span style="font-size:13px;color:#8e8e93">GP</span><b style="font-size:26px">' + (g === '' ? '–' : String(g).replace('.', ',')) + '</b><span class="nivel" style="--c:' + n.c + '">' + n.n + '</span><span class="mini" style="margin-left:auto">' + (g === '' ? 'Escolhe G, E e P' : 'Prioridade ' + G.PRIO_N[n.prio] + ' · ' + G.txtPrazoPrio(n.prio)) + '</span>' + (n.k === 'ext' && G.D.defs.valoresModelo !== 'ini' ? '<p class="fn-pa" role="alert" style="margin:0;flex-basis:100%">Se este valor já conta com as medidas, os trabalhos têm de parar até haver mais medidas.</p>' : ''); }
       function marcaNv(){ var nb = f.querySelector('#rk-nv'); if(!nb || !r.ini) return; var t = { ini:r.ini, nv:r.nv, red:r.red, p:f.querySelector('#rk-p').value }, k = G.nivelDoRisco(t);
         Array.prototype.forEach.call(nb.children, function(x){ x.classList.toggle('on', x.getAttribute('data-nv') === k); }); }
       ['rk-g', 'rk-e', 'rk-p'].forEach(function(id){ f.querySelector('#' + id).onchange = function(){ calc(); marcaNv(); }; }); calc();
@@ -4869,7 +4885,7 @@ G.ligarAtividadeTipo = function(f, c, eixo, a){
 G.riscosParaPlano = function(c, min){ min = min == null ? 70 : min; var ja = {}; c.ncs.forEach(function(n){ if(n.chave && n.chave.indexOf('rsc:') === 0) ja[n.chave.slice(4)] = 1; (n.riscos || []).forEach(function(id){ ja[id] = 1; }); });
   return G.riscosRel(c).filter(function(r){ var g = G.gp(r); return g !== '' && g > min && !ja[r.id]; }).sort(function(a, b){ return G.gp(b) - G.gp(a); }); };
 G.ncDeRisco = function(c, r){ var nv = G.nivel(G.gp(r)), h = G.hoje(), pr = nv.prio;
-  return { id:G.uid('nc_'), mt:'F', visId:'', chave:'rsc:' + r.id, local:G.nomeAlvo(c, r), texto:r.perigo + (r.risco ? ' (risco de ' + String(r.risco).toLowerCase() + ')' : '') + ': nível ' + nv.n.toLowerCase() + ' (GP ' + String(G.gp(r)).replace('.', ',') + ')',
+  return { id:G.uid('nc_'), mt:'R', visId:'', chave:'rsc:' + r.id, local:G.nomeAlvo(c, r), texto:r.perigo + (r.risco ? ' (risco de ' + String(r.risco).toLowerCase() + ')' : '') + ': nível ' + nv.n.toLowerCase() + ' (GP ' + String(G.gp(r)).replace('.', ',') + ')',
     medida:(r.medidas || []).slice(0, 4).join('\n'), legal:r.legal || '', prio:pr, criada:h, prazo:G.maisMeses(h, nv.m), estado:'aberta', fotos:[], hist:[], origemRisco:r.id }; };
 G.A.planoDosRiscos = function(){
   var c = G.cli(), L = G.riscosParaPlano(c), marc = {}; L.forEach(function(r){ marc[r.id] = 1; });
@@ -5841,7 +5857,7 @@ G.A.verif = function(el){
   if(val === 'resolvida'){ n.estado = 'resolvida'; n.fechadaVis = v.id; n.fechadaEm = v.data; }
   else { if(n.fechadaVis === v.id){ n.estado = 'aberta'; delete n.fechadaVis; n.fechadaEm = ''; } }
   G.fichaNCs(c);
-  if(val === 'agravou'){ n.prioAnt = n.prioAnt || n.prio; n.prio = 'P1'; n.prazo = n.mt === 'F' ? G.maisMeses(v.data, G.mesesPrio('P1')) : G.somaDias(v.data, G.PRAZO.P1); n.prazoManual = true; }
+  if(val === 'agravou'){ n.prioAnt = n.prioAnt || n.prio; n.prio = 'P1'; n.prazo = G.metFine(n) ? G.maisMeses(v.data, G.mesesPrio('P1')) : G.somaDias(v.data, G.PRAZO.P1); n.prazoManual = true; }
   else if(n.prioAnt){ n.prio = n.prioAnt; delete n.prioAnt; }
   (n.hist = n.hist || []).push({ data:v.data, vis:v.n, r:val || 'anulado' });
   G.guardar(c); G.render();
@@ -5877,13 +5893,13 @@ G.reavaliarNC = function(c, n, v, sit){
       function calc(mudou){
         var o = { g:val('#rv-g'), e:val('#rv-e'), p:val('#rv-p') }, gp = G.gp(o), nv = G.nivel(gp);
         f.querySelector('#rv-res').innerHTML = gp === '' ? '<span class="mini">Escolhe G, E e P para calcular o GP (método W. T. Fine).</span>' :
-          '<span class="mini">GP</span><b style="font-size:26px" id="rv-gp">' + String(gp).replace('.', ',') + '</b><span class="nivel" style="--c:' + nv.c + '">' + E(nv.n) + '</span><span class="mini">' + 'Prioridade ' + G.PRIO_N[nv.prio] + ' · ' + G.txtPrazoNivel(nv) + '</span>';
-        if(mudou && gp !== ''){ prio = nv.prio; if(!mexeuPz) prazo = G.maisMeses(base, nv.m); marcar(); }
+          '<span class="mini">GP</span><b style="font-size:26px" id="rv-gp">' + String(gp).replace('.', ',') + '</b><span class="nivel" style="--c:' + nv.c + '">' + E(nv.n) + '</span><span class="mini">' + 'Prioridade ' + G.PRIO_N[nv.prio] + ' · ' + G.txtPrazoPrio(nv.prio) + '</span>';
+        if(mudou && gp !== ''){ prio = nv.prio; if(!mexeuPz) prazo = G.maisMeses(base, G.mesesPrio(prio)); marcar(); }
         return o;
       }
       calc(false); marcar();
       ['#rv-g', '#rv-e', '#rv-p'].forEach(function(id){ f.querySelector(id).addEventListener('change', function(){ calc(true); }); });
-      f.querySelector('#rv-pr').addEventListener('click', function(ev){ var b = ev.target.closest('[data-p]'); if(!b) return; prio = b.getAttribute('data-p'); var nv1 = G.nivel(G.gp(calc(false))); if(!mexeuPz) prazo = G.maisMeses(base, nv1.m && nv1.prio === prio ? nv1.m : G.mesesPrio(prio)); marcar(); });
+      f.querySelector('#rv-pr').addEventListener('click', function(ev){ var b = ev.target.closest('[data-p]'); if(!b) return; prio = b.getAttribute('data-p'); if(!mexeuPz) prazo = G.maisMeses(base, G.mesesPrio(prio)); marcar(); });
       f.querySelector('#rv-pz').addEventListener('change', function(ev){ mexeuPz = true; prazo = ev.target.value; });
       f.querySelector('#rv-ok').onclick = function(){
         var o = calc(false), alvo = k.r || n, gp = G.gp(o);
@@ -6222,7 +6238,7 @@ G.A.ncMed = function(el){
 /* v0.58: antes, sem escolha, saíam todas as medidas do catálogo sem aviso; agora é um toque, à vista */
 G.A.ncMedTodas = function(el){ var cv = curCV(), c = cv[0], n = c.ncs.filter(function(x){ return x.id === el.getAttribute('data-id'); })[0], q = perguntaDe(c, n.chave); n.medResp = n.medResp || {};
   (q.medidas || []).forEach(function(m, i){ if(!n.medResp[i]) n.medResp[i] = 'NC'; }); recalcMedida(c, n); G.guardar(c); refrescar(); };
-G.A.ncPrio = function(el){ var cv = curCV(), c = cv[0], n = c.ncs.filter(function(x){ return x.id === el.getAttribute('data-id'); })[0]; n.prio = el.getAttribute('data-p'); n.prioFixa = true; n.mt = 'F'; n.prazoManual = false; n.prazo = G.prazoNC(c, n, n.criada); G.guardar(c); refrescar(); };
+G.A.ncPrio = function(el){ var cv = curCV(), c = cv[0], n = c.ncs.filter(function(x){ return x.id === el.getAttribute('data-id'); })[0]; n.prio = el.getAttribute('data-p'); n.prioFixa = true; n.mt = 'R'; n.prazoManual = false; n.prazo = G.prazoNC(c, n, n.criada); G.guardar(c); refrescar(); };
 G.A.ncFoto = function(el){
   var cv = curCV(), c = cv[0], n = c.ncs.filter(function(x){ return x.id === el.getAttribute('data-id'); })[0];
   var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment');
@@ -6232,7 +6248,7 @@ G.A.ncFoto = function(el){
   i.click();
 };
 G.A.novaNCVisita = function(){ var cv = curCV(), c = cv[0], v = cv[1];
-  var n = { id:G.uid('nc_'), mt:'F', visId:v.id, chave:'', local:'', texto:'', medida:'', legal:'', prio:'P2', criada:v.data, prazo:G.maisMeses(v.data, G.mesesPrio('P2')), estado:'aberta', fotos:[], hist:[] };
+  var n = { id:G.uid('nc_'), mt:'R', visId:v.id, chave:'', local:'', texto:'', medida:'', legal:'', prio:'P2', criada:v.data, prazo:G.maisMeses(v.data, G.mesesPrio('P2')), estado:'aberta', fotos:[], hist:[] };
   c.ncs.push(n); G.guardar(c); G.editarNC(c, n); };
 
 /* ---------- concluir ---------- */
@@ -6313,7 +6329,7 @@ var MAPA_RST = { mensal:'visita', registo:'registo', anual:'anual', tecnico:'tec
 var cacheRel = { k:'', h:'' };
 function chaveRel(c, v, t){ return c.id + '|' + v.id + '|' + t + '|' + JSON.stringify(c).length + '|' + (c.alterado || '') + '|' + G.hoje() + '|' + marcaDefs(); }
 /* v0.58: mudar a assinatura, o técnico, a empresa ou os prazos também refaz o relatório */
-function marcaDefs(){ var d = G.D.defs, h = 5381, t = JSON.stringify(Object.keys(d).filter(function(k){ return !/^(pedidos|baseRiscos|_)/.test(k); }).sort().map(function(k){ return [k, d[k]]; })) + JSON.stringify(G.FINE.cl); for(var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+function marcaDefs(){ var d = G.D.defs, h = 5381, t = JSON.stringify(Object.keys(d).filter(function(k){ return !/^(pedidos|baseRiscos|_)/.test(k); }).sort().map(function(k){ return [k, d[k]]; })) + JSON.stringify([G.FINE.cl, ['P1', 'P2', 'P3'].map(G.mesesPrio)]); for(var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); }
 /* nome do ficheiro como na RST Avença: CLIENTE_AAAAMMDD_Tipo (o título do documento da RST) */
 function baseRST(c){ return String(c.nome || 'Cliente').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase(); }
 function nomeFicheiro(c, v, t){
@@ -7191,7 +7207,7 @@ G.A.ncMedicao = function(){
     rodape:'<button class="btn" data-a="fecharFolha">Cancelar</button><button class="btn p" id="pn-ok">Criar NC</button>',
     aoAbrir:function(f){ f.querySelector('#pn-ok').onclick = function(){ var v = G.visitaAberta(c), k = 0;
       Array.prototype.forEach.call(f.querySelectorAll('[data-pn]'), function(cb){ if(!cb.checked) return; var x = L[+cb.getAttribute('data-pn')];
-        var d = v ? v.data : G.hoje(); c.ncs.push({ id:G.uid('nc_'), mt:'F', visId:v ? v.id : '', chave:x.chave, local:x.local, texto:x.texto, medida:x.medida, legal:x.legal, prio:x.prio, criada:d, prazo:G.maisMeses(d, G.mesesPrio(x.prio)), estado:'aberta', fotos:[], hist:[] }); k++; });
+        var d = v ? v.data : G.hoje(); c.ncs.push({ id:G.uid('nc_'), mt:'R', visId:v ? v.id : '', chave:x.chave, local:x.local, texto:x.texto, medida:x.medida, legal:x.legal, prio:x.prio, criada:d, prazo:G.maisMeses(d, G.mesesPrio(x.prio)), estado:'aberta', fotos:[], hist:[] }); k++; });
       G.guardar(c); G.fecharFolha(); G.toast(k + ' NC criada(s)'); }; },
     aoFechar:function(){ G.render(); } });
 };
@@ -7579,7 +7595,7 @@ G.A.acSugerir = function(){ var c = G.cli(), a = atual(c); a.causas.forEach(func
 G.A.ncAcid = function(){
   var c = G.cli(), a = atual(c), v = G.visitaAberta(c), d = v ? v.data : G.hoje(), k = 0;
   a.medidas.forEach(function(m, i){ if(!m.txt) return; var ch = 'acid:' + a.id + ':' + i; if(c.ncs.some(function(x){ return x.chave === ch; })) return;
-    c.ncs.push({ id:G.uid('nc_'), mt:'F', visId:v ? v.id : '', chave:ch, local:(porId(c.postos, a.postoId) || {}).nome || 'Acidente ' + a.num, texto:MODOS[a.modo][0] + ' ' + a.num + ': ' + (a.desc || '').slice(0, 160), medida:m.txt, legal:REFS[a.modo].split(',')[0], prio:m.prio || 'P2', criada:d, prazo:G.maisMeses(d, G.mesesPrio(m.prio || 'P2')), estado:'aberta', fotos:[], hist:[] }); k++; });
+    c.ncs.push({ id:G.uid('nc_'), mt:'R', visId:v ? v.id : '', chave:ch, local:(porId(c.postos, a.postoId) || {}).nome || 'Acidente ' + a.num, texto:MODOS[a.modo][0] + ' ' + a.num + ': ' + (a.desc || '').slice(0, 160), medida:m.txt, legal:REFS[a.modo].split(',')[0], prio:m.prio || 'P2', criada:d, prazo:G.maisMeses(d, G.mesesPrio(m.prio || 'P2')), estado:'aberta', fotos:[], hist:[] }); k++; });
   G.guardar(c); G.toast(k ? k + ' NC criada(s) no plano de ação' : 'Sem medidas novas para passar a NC');
 };
 function relAcid(c, a){
@@ -7977,7 +7993,7 @@ G.sincScie = function(c){
       if(o.estado === 'ok') abertas.forEach(function(x){ x.estado = 'resolvida'; x.fechadaEm = hoje; (x.hist = x.hist || []).push({ data:hoje, r:'resolvida', auto:'SCIE: ' + (o.det || 'em dia') }); k.fechadas++; });
       return;
     }
-    var prazo = o.estado === 'avencer' && o.prazo ? (o.id === 'insp' ? somaMeses(o.prazo, -3) : o.prazo) : G.maisMeses(hoje, G.mesesPrio(o.estado === 'vencido' ? 'P1' : (o.p || 'P2')));
+    var prazo = o.estado === 'avencer' && o.prazo ? (o.id === 'insp' ? somaMeses(o.prazo, -3) : o.prazo) : G.maisMeses(hoje, G.mesesDaNC(abertas[0] || { mt:'R' }, o.estado === 'vencido' ? 'P1' : (o.p || 'P2')));
     if(prazo < hoje) prazo = G.maisMeses(hoje, G.mesesPrio('P1'));
     var prio = o.estado === 'vencido' ? 'P1' : (o.p || 'P2');
     var txt = o.nome + ': ' + ({ vencido:'em falta ou fora de prazo', avencer:'vence em ' + G.dataPT(o.prazo), semdata:'sem registo' }[o.estado]) + (o.det ? ' (' + o.det.replace(/<[^>]+>/g, '') + ')' : '');
@@ -7985,7 +8001,7 @@ G.sincScie = function(c){
     if(abertas.length){ var a = abertas[0]; if(a.texto !== txt || a.prazo !== prazo || a.prio !== prio){ Object.assign(a, dados); k.atual++; } return; }
     var ch = pre + (o.prazo || o.base || 'x');
     if(c.ncs.some(function(x){ return x.chave === ch; })) return;   /* já tratada pelo técnico neste ciclo */
-    c.ncs.push(Object.assign({ id:G.uid('nc_'), mt:'F', visId:'', chave:ch, criada:hoje, estado:'aberta', fotos:[], hist:[] }, dados)); k.novas++;
+    c.ncs.push(Object.assign({ id:G.uid('nc_'), mt:'R', visId:'', chave:ch, criada:hoje, estado:'aberta', fotos:[], hist:[] }, dados)); k.novas++;
   });
   /* obrigações que deixaram de se aplicar (mudou a categoria): fechar */
   c.ncs.forEach(function(x){ if(x.chave && x.chave.indexOf('scie:') === 0 && x.estado !== 'resolvida' && !vivos[x.chave.split(':')[1]]){ x.estado = 'resolvida'; x.fechadaEm = hoje; (x.hist = x.hist || []).push({ data:hoje, r:'resolvida', auto:'SCIE: deixou de ser exigível' }); k.fechadas++; } });
@@ -9057,6 +9073,8 @@ G.dossierRST = function(c, chk, op){
   });
 
   /* --- requisitos (checklist da RST): resposta mais recente; NC aberta prevalece --- */
+  /* relatório já enviado: refeito, mantém o prazo com que saiu (v0.62 à v0.83: 3 meses) */
+  function jaEnviada(dt){ return (c.visitas || []).some(function(v){ return v.data === dt && v.enviado && String(v.enviado).slice(0, 10) < '2026-12-31'; }); }
   var req = {}, naReq = [];   /* naReq: requisitos N/A, a retirar também dos que a RST traz por defeito (obrigações contínuas) */
   chk.forEach(function(q){
     var a = resp[q.key], abertas = reqNC[q.key] || [];
@@ -9077,7 +9095,7 @@ G.dossierRST = function(c, chk, op){
       for(var i = 0; i < (q.nm || 0); i++) o.med.push(i);
       if(!o.med.length) o.custom = 'Regularizar o requisito verificado.';
       /* prazo contado da data da visita, como as restantes NC do Gliese One (P2) */
-      d.acoes.push({ id:'g1q_' + q.key, prio:'P2', nc:'', acao:'', posto:'', prazo:'', limite:G.maisMeses(a.data, G.mesesPrio('P2')), legal:'', estado:'Por iniciar', interna:'',
+      d.acoes.push({ id:'g1q_' + q.key, prio:'P2', nc:'', acao:'', posto:'', prazo:'', limite:G.maisMeses(a.data, G.mesesDaNC({ mt:jaEnviada(a.data) ? 'F' : 'R' }, 'P2')), legal:'', estado:'Por iniciar', interna:'',
         origem:a.n ? 'Visita ' + a.n : '', criada:s(a.data), fechada:'', evidencia:'', resp:resp0, respTipo:'cli', hist:[], origemK:'q:' + q.key });
     }
     req[q.key] = o;
@@ -9990,11 +10008,9 @@ var PAR = [
   ['vibCIa', 'Vibrações', 'Corpo inteiro A(8) · valor de ação', 0.5, 'm/s²', 'DL 46/2006, art. 3.º'],
   ['vibCIl', 'Vibrações', 'Corpo inteiro A(8) · valor limite', 1.15, 'm/s²', 'DL 46/2006, art. 3.º'],
   ['radao', 'Radão', 'Nível de referência (média anual)', 300, 'Bq/m³', 'DL 108/2018, art. 35.º'],
-  ['fine_ext', 'Plano de ação', 'Prazo do nível Extremo', 1, 'meses', 'Tabela W. T. Fine da RST Gliese e da RST Avença'],
-  ['fine_mal', 'Plano de ação', 'Prazo do nível Muito Alto', 2, 'meses', 'Tabela W. T. Fine da RST Gliese e da RST Avença'],
-  ['fine_alt', 'Plano de ação', 'Prazo do nível Alto', 3, 'meses', 'Tabela W. T. Fine da RST Gliese e da RST Avença'],
-  ['fine_med', 'Plano de ação', 'Prazo do nível Médio', 6, 'meses', 'Tabela W. T. Fine da RST Gliese e da RST Avença'],
-  ['fine_bai', 'Plano de ação', 'Prazo do nível Baixo/Aceitável', 12, 'meses', 'Tabela W. T. Fine da RST Gliese e da RST Avença'],
+  ['prazo_P1', 'Plano de ação', 'Prazo da prioridade Alta', 1, 'meses', 'Prazos da RST Avença'],
+  ['prazo_P2', 'Plano de ação', 'Prazo da prioridade Média', 6, 'meses', 'Prazos da RST Avença'],
+  ['prazo_P3', 'Plano de ação', 'Prazo da prioridade Baixa', 9, 'meses', 'Prazos da RST Avença'],
   ['alerta', 'Plano de ação', 'Aviso de prazos com antecedência', 90, 'dias', 'Critério Gliese']];
 /* periodicidades (meses): chave, avaliação, alto, baixo, base */
 var PER = [
@@ -10416,7 +10432,7 @@ var CAP = [
  '<p><b>Perigos</b>: os sugeridos vêm marcados; «Marcar todos», desmarca os que não interessam e «Adicionar» cria-os já avaliados. O lápis abre um perigo em detalhe. Em postos, funções e máquinas podes também «Carregar uma atividade-tipo». Método W. T. Fine: GP = G × E × P.</p>' +
  '<p><b>Editar na tabela</b> muda G, E e P sem abrir cada risco; seleciona vários para aplicar o mesmo valor ou apagar. <b>Passar ao plano</b> cria as ações dos riscos Alto ou superior com medidas e prazo. <b>Copiar de outro cliente</b> reaproveita grupos já revistos.</p>'],
 ['ncs', 'Não conformidades e plano de ação',
- '<p>Todas as NC do cliente (visitas, medições, SCIE, acidentes) num só plano, com prioridade e prazo. A prioridade sai do nível de Fine (G × E × P) e o prazo do nível: Extremo 1 mês, Muito Alto 2, Alto 3, Médio 6, Baixo/Aceitável 12 (editáveis em Definições › Avaliações). NC sem nível avaliado: prioridade Média e 3 meses, até a avaliares. Medições e SCIE: prioridade pelo valor medido ou pela obrigação legal. As NC anteriores à v0.62 não mudam sozinhas: «Prioridades e prazos» mostra a proposta e aplicas as que quiseres. Exporta em CSV, por cliente ou de todos.</p>'],
+ '<p>Todas as NC do cliente (visitas, medições, SCIE, acidentes) num só plano, com prioridade e prazo. A prioridade sai do nível de Fine (G × E × P) e o prazo da prioridade: Alta 1 mês, Média 6 meses, Baixa 9 meses (editáveis em Definições › Avaliações). NC sem nível avaliado: prioridade Média, até a avaliares. Medições e SCIE: prioridade pelo valor medido ou pela obrigação legal. As ações com prazos anteriores à v0.84 não mudam sozinhas: «Prioridades e prazos» mostra a proposta e aplicas as que quiseres. Exporta em CSV, por cliente ou de todos.</p>'],
 ['medicoes', 'Medições',
  '<p>Cada tipo abre a <b>app completa</b> (RuídoSST, Ambiente Térmico, IluminânciaSST, ATEX, ErgoSST) já com a empresa, os postos e os trabalhadores do cliente: 3 medições por posto, equipamentos e tempo no local, fichas individuais de ruído para imprimir e o relatório da própria app. <b>Enviar para o Gliese One</b> traz os resultados para o cartão do cliente, propõe as NC e guarda a avaliação (continua noutro dispositivo). As apps têm o mesmo aspeto e organização do Gliese One (barra lateral com os passos) e voltam ao cliente com <b>‹ Gliese One</b>, no topo da barra lateral da app: ao voltar, a avaliação aberta é enviada sozinha (não é preciso carregar em Enviar; uma avaliação sem resultados nunca substitui a anterior). Os resultados das apps contam para os prazos das medições (Hoje e alertas), o relatório anual e o documento para o médico do trabalho. As apps atualizam-se em Definições › Dados e apps. O <b>registo rápido</b> por baixo serve para casos simples sem a app.</p><ul><li><b>Ruído</b>: importa os ficheiros do CESVA SC160 (T234155_*.xls ou .csv do Capture Studio). LAeq,rep e incerteza (NP EN ISO 9612), LEX,8h por trabalhador, LEX,8h,efect por HML ou SNR/4 (NP EN 458), tabelas 5.1, 5.2 e 5.3. Os dados do sonómetro vêm de Definições › Equipamento.</li>' +
  '<li><b>Ambiente térmico</b>: PMV/PPD (ISO 7730) e WBGT (ISO 7243).</li><li><b>Iluminância</b>: Em e Uo contra a EN 12464-1.</li><li><b>ATEX</b>: substâncias, zonas e verificação da categoria dos equipamentos pela zona.</li>' +
@@ -13410,7 +13426,7 @@ G.portao = async function(c, v, t){
 (function(){
 'use strict';
 var G = window.G1, E = G.E;
-function prioDe(gp, n){ var p = G.nivel(gp).prio; return p === 'P3' && n.mt !== 'F' ? 'P2' : p; }   /* antes da v0.62 não havia P3 nos riscos */
+function prioDe(gp, n){ var p = G.nivel(gp).prio; return p === 'P3' && !G.metFine(n) ? 'P2' : p; }   /* antes da v0.62 não havia P3 nos riscos */
 
 /* NC criadas numa visita: data de deteção = data da visita; prazo contado dessa data (se não foi mudado à mão) */
 G.prazosDaVisita = function(c, v){
@@ -13429,13 +13445,13 @@ G.sincNCsRisco = function(c){
   (c.ncs || []).forEach(function(n){
     if(n.estado !== 'aberta') return;
     /* v0.65: a ação só ligada ao risco (sem ter nascido dele) também acompanha o nível atual */
-    if(!n.origemRisco){ if(n.mt === 'F' && (n.riscos || []).length && G.classificarNC(c, n)) n0++; return; }
+    if(!n.origemRisco){ if(G.metFine(n) && (n.riscos || []).length && G.classificarNC(c, n)) n0++; return; }
     var r = (c.riscos || []).filter(function(x){ return x.id === n.origemRisco; })[0]; if(!r) return;
     var gp = G.gp(r); if(gp === '') return;
     var t = String(n.texto || '').replace(/: nível [^(]*\(GP [\d,.]+\)$/, ': nível ' + G.nivel(gp).n.toLowerCase() + ' (GP ' + String(gp).replace('.', ',') + ')');
     if(t !== n.texto){ n.texto = t; n0++; }
     var pr = prioDe(gp, n);
-    if(n.mt === 'F'){ if(G.classificarNC(c, n)) n0++; }
+    if(G.metFine(n)){ if(G.classificarNC(c, n)) n0++; }
     else if(!n.prioFixa && n.prio !== pr){ n.prio = pr; if(!n.prazoManual) n.prazo = G.prazoNC(c, n); n0++; }
   });
   return n0;
@@ -17666,7 +17682,7 @@ G.removerNC = function(c, vis, chave){ var n = removerNC0(c, vis, chave); if(c.f
 /* plano: riscos altos do mesmo género numa só ação */
 G.acoesDaFicha = function(c){ return grupos(G.riscosParaPlano(c).filter(function(r){ return r.fch && !r.fnc; }).map(function(r){ return { r:r, k:G.nomeAlvo(c, r) + '|' + (r.cat || '') }; }), 'k').map(function(x){
   var l = x[1].map(function(y){ return y.r; }), mx = Math.max.apply(null, l.map(function(r){ return G.gp(r); })), nv = G.nivel(mx), h = G.hoje(), pr = nv.prio, onde = G.nomeAlvo(c, l[0]), ks = unicos(l.map(function(r){ return String(r.risco).toLowerCase(); }));
-  return { id:G.uid('nc_'), mt:'F', visId:'', chave:'rsc:' + l[0].id, riscos:l.map(function(r){ return r.id; }), origemRisco:l[0].id, local:onde, texto:onde + ': ' + (ks.length === 1 ? 'risco' : 'riscos') + ' de ' + ks.join(', ') + ', nível ' + nv.n.toLowerCase(),
+  return { id:G.uid('nc_'), mt:'R', visId:'', chave:'rsc:' + l[0].id, riscos:l.map(function(r){ return r.id; }), origemRisco:l[0].id, local:onde, texto:onde + ': ' + (ks.length === 1 ? 'risco' : 'riscos') + ' de ' + ks.join(', ') + ', nível ' + nv.n.toLowerCase(),
     medida:unicos(l.reduce(function(m, r){ return m.concat((r.medidas || []).slice(0, l.length > 1 ? 2 : 4)); }, [])).slice(0, 6).join('\n'), legal:'', prio:pr, criada:h, prazo:G.maisMeses(h, nv.m), estado:'aberta', fotos:[], hist:[] }; }); };
 
 /* ============================================================ ecrãs ============================================================ */
@@ -19020,8 +19036,8 @@ G.pontosDoc = function(c, x, html){
 /* prioridades por rever: usado também nos relatórios de visita (portao.js) */
 G.pontosFine = function(c){ var a = G.ncsAntigas(c).length, s = G.ncsSemFine(c).length, P = []; var v = G.riscosPorCorrigir(c).length; function ir(){ G.ir('clientes', { cli:c.id, sub:'ncs' }); setTimeout(function(){ G.est.cli = c.id; G.A.prazosPlano(); }, 120); }
   if(v) P.push({ nivel:'aviso', itens:[], t:pl(v, 'risco com um valor a rever', 'riscos com valores a rever') + ' (quedas em altura e eletrocussões, ou valores fora da tabela de Fine).', ir:function(){ G.ir('clientes', { cli:c.id, sub:'riscos' }); setTimeout(function(){ G.est.cli = c.id; G.A.corrigirValores(); }, 120); } });
-  if(a) P.push({ nivel:'aviso', itens:[], t:pl(a, 'ação com a prioridade e o prazo antigos', 'ações com a prioridade e o prazo antigos') + ': revê pela tabela de Fine.', ir:ir });
-  else if(s) P.push({ nivel:'aviso', itens:[], t:pl(s, 'ação sem nível de risco', 'ações sem nível de risco') + ': sai com prioridade Média e o prazo mais curto.', ir:ir });
+  if(a) P.push({ nivel:'aviso', itens:[], t:pl(a, 'ação com a prioridade e o prazo antigos', 'ações com a prioridade e o prazo antigos') + ': revê a proposta.', ir:ir });
+  else if(s) P.push({ nivel:'aviso', itens:[], t:pl(s, 'ação sem nível de risco', 'ações sem nível de risco') + ': sai com prioridade Média e ' + G.txtPrazoPrio('P2') + '.', ir:ir });
   return P; };
 
 /* ---------- simulacro (uma página, com o desenho da RST) ---------- */
@@ -19172,7 +19188,7 @@ G.antDecidir = function(c, v, x, d){
         G.recalcMedida(c, n); x.ncId = n.id;
       }
     } else {
-      var nl = { id:G.uid('nc_'), mt:'F', visId:v.id, chave:'', local:k ? k.t.nome : x.sec || '', texto:textoDaNC(x), medida:med.join('\n'), legal:'', prio:'P2', criada:v.data, prazo:G.maisMeses(v.data, G.mesesPrio('P2')), estado:'aberta', fotos:[], hist:[] };
+      var nl = { id:G.uid('nc_'), mt:'R', visId:v.id, chave:'', local:k ? k.t.nome : x.sec || '', texto:textoDaNC(x), medida:med.join('\n'), legal:'', prio:'P2', criada:v.data, prazo:G.maisMeses(v.data, G.mesesPrio('P2')), estado:'aberta', fotos:[], hist:[] };
       c.ncs.push(nl); x.ncId = nl.id;
     }
   } else if(naCk && !v.respostas[x.chave]){ x.decResp = d === 'corrigido' ? 'C' : 'NA'; v.respostas[x.chave] = x.decResp; if(k.it.tem && d === 'corrigido'){ c.tem = c.tem || {}; c.tem[k.it.tem] = c.tem[k.it.tem] || 's'; } }
@@ -19992,8 +20008,8 @@ G.hospedeConsulta = function(cid, lista){
     nuvem:function(){ return !!(G.nuvemPedido && G.nuvemLigada()); },
     pedir:function(p, o){ if(!/^\/rest\/v1\/g1_(consultas|respostas)(\?|$)/.test(p)) return Promise.reject(new Error('Pedido não permitido')); return G.nuvemPedido(p, o); },
     acao:function(a){ var c = cli(), h = G.hoje(), n = c.ncs.filter(function(x){ return x.chave === a.chave && x.estado === 'aberta'; })[0];
-      if(!n){ n = { id:G.uid('nc_'), mt:'F', visId:'', chave:a.chave, criada:h, estado:'aberta', fotos:[], hist:[] }; c.ncs.push(n); }
-      Object.assign(n, { local:n.local || '', texto:a.texto, medida:a.medida, legal:a.legal || '', prio:a.prio, prazo:G.maisMeses(h, G.mesesPrio(a.prio)) }); G.guardar(c); return n.id; },
+      if(!n){ n = { id:G.uid('nc_'), mt:'R', visId:'', chave:a.chave, criada:h, estado:'aberta', fotos:[], hist:[] }; c.ncs.push(n); }
+      Object.assign(n, { local:n.local || '', texto:a.texto, medida:a.medida, legal:a.legal || '', prio:a.prio, prazo:G.maisMeses(h, G.mesesDaNC(n, a.prio)) }); G.guardar(c); return n.id; },
     estadoAcao:function(id){ var n = porId(cli().ncs, id); return n ? { estado:n.estado === 'aberta' ? 'aberta' : 'resolvida', prazo:n.prazo || '' } : null; },
     risco:function(o){ G.A.fecharAppMed(); escolherPosto(cid, o); },
     verRisco:function(id){ G.A.fecharAppMed(); var c = cli(), r = porId(c.riscos, id); G.ir('clientes', { cli:cid, sub:'riscos' }); if(r) G.editorRisco(c, r); }
@@ -20042,7 +20058,7 @@ var GUIAS = {
   visita:['Visita', [
     'A visita ocupa o ecrã inteiro e tem 4 passos: <b>Preparar</b>, <b>Verificar</b>, <b>Medir e formar</b> e <b>Fechar e enviar</b>. Toca num passo ou usa os botões em baixo; «‹ Sair» volta ao menu sem perder nada.',
     'Em Verificar, cada tema abre as perguntas. «Tem …?» com <b>Não</b> põe o resto do tema em N/A, que não sai no relatório.',
-    'Cada NC entra no plano de ação com a prioridade e o prazo do nível de Fine, a contar da data da visita.',
+    'Cada NC entra no plano de ação com a prioridade do nível de Fine e o prazo dessa prioridade, a contar da data da visita.',
     'Em Fechar e enviar vês o que falta (toca para ir corrigir). Desliza para concluir: abre o relatório para reveres e enviares.']],
   relatorios:['Relatórios', [
     'Escolhe o cliente e o tipo de relatório. Os teus dados, CAP e assinatura entram sozinhos.',

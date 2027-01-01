@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1f2d">
-<meta name="gliese-app" content="id=one;versao=0.83.1;nome=Gliese One">
-<title>Gliese One v0.83.1</title>
+<meta name="gliese-app" content="id=one;versao=0.85.0;nome=Gliese One">
+<title>Gliese One v0.85.0</title>
 <!--
-  Gliese One v0.83.1 · 30/12/2026
+  Gliese One v0.85.0 · 01/01/2027
   Super app de Segurança no Trabalho da Gliese - Work Solutions, Lda.
   Ficheiro GERADO por montar.py a partir de src/. Não editar à mão.
 -->
@@ -1468,7 +1468,7 @@ window.GCAT = {"origem":"RST Avença (CHK v32.9, catálogo de perigos v3.1, tipo
 (function(){
 'use strict';
 var G = window.G1 = window.G1 || {};
-G.VERSAO = '0.83.1';
+G.VERSAO = '0.85.0';
 G.V = {};            // vistas registadas
 G.est = { tab:'hoje', cli:null, sub:'resumo', vis:null };
 
@@ -8341,14 +8341,18 @@ var TEMA_APP = {
   ergo:':root{--bg:transparent}'
 };
 G.temaApp = function(id){ return '<style id="g1-tema">' + TEMA_BASE + '@media screen{' + (TEMA_APP[id] || '') + '}</style>'; };
+/* v0.85: o fundo das apps segue a opção de Personalizar; sem ondas, as mesmas cores lisas do Gliese One. Só no ecrã */
+G.fundoApp = function(){
+  return G.D.defs.fundo === 'ondas' ? '' : '<style id="g1-app-liso">@media screen{html:root{background:#eef0f3;--g1-card:#fff;--g1-card2:#f7f8fa;--g1-vidro:none;--g1-borda:1px solid #dfe3e8;--g1-sh:0 1px 2px rgba(13,31,45,.04)}' +
+    '#g1-fundo{display:none!important}html:root #g1-side{background:#fff}html:root .g1-barra{background:linear-gradient(180deg,rgba(238,240,243,.92),rgba(238,240,243,.7) 70%,rgba(238,240,243,0))!important}html:root body::before{background:#eef0f3}}</style>';
+};
 /* prepara o HTML de uma app: shim do Gliese Link no início do <head>, tema no fim */
 G.appTemKit = function(html){ return String(lerMeta(html).kit || '') === '1'; };
 G.prepararApp = function(html, id, shimTxt){
   html = G.trocarHubTexto(html); shimTxt += G.SHIM_VOLTAR;   /* v0.80: documentos no visor, com saída */
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head([^>]*)>/i, '<head$1>' + shimTxt) : shimTxt + html;
   /* apps refeitas com o kit Gliese One (v8/v4…) já têm o design certo: sem tema por cima */
-  if(G.appTemKit(html)) return html;
-  var t = G.temaApp(id), i = html.search(/<\/head>/i);
+  var t = (G.appTemKit(html) ? '' : G.temaApp(id)) + G.fundoApp(), i = html.search(/<\/head>/i);
   return i >= 0 ? html.slice(0, i) + t + html.slice(i) : html + t;
 };
 
